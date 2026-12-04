@@ -17,8 +17,7 @@ const chip = (text) => (text ? `<span class="brief-chip">${esc(text)}</span>` : 
 const errorLine = (error) => (error ? `<p class="brief-error">${esc(error)}</p>` : '');
 
 function kumioHtml(kumio, today) {
-  return `<div class="brief-sec"><div class="brief-sechead"><h3 class="brief-k">Kumio</h3>${chip(kumioChip(kumio.startDate, today))}</div>
-    ${kumio.focus ? `<p class="brief-focus">${esc(kumio.focus)}</p>` : ''}</div>`;
+  return `<div class="brief-sec"><div class="brief-sechead"><h3 class="brief-k">Kumio</h3>${chip(kumioChip(kumio.startDate, today))}</div></div>`;
 }
 
 function vrsHtml(vrs, today, now) {
@@ -39,7 +38,7 @@ export function briefCardHtml(state, {
   const { kumio, vrs } = brief;
   const updated = updatedLabel(brief, now);
   // Collapsed, the one line carries whatever matters most: a fix to make, an old brief, then the work itself.
-  const summary = open ? '' : error || (brief.stale && updated) || kumio.focus || vrs.top[0] || '';
+  const summary = open ? '' : error || (brief.stale && updated) || vrs.top[0] || '';
   const head = `<h2 class="brief-title"><button class="brief-head" data-action="toggleBrief" aria-expanded="${open}">
     <span class="brief-name">Today's work</span><span class="brief-sum">${esc(summary)}</span>${chevronRight}</button></h2>`;
   if (!open) return `<div class="panel brief-card">${head}</div>`;

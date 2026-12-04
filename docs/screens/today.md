@@ -94,7 +94,7 @@ Status: **built 2026-12-03.** Checked in a browser at 390 px in light and dark w
 Sits right after the workout card. Read-only: it never writes to Dropbox.
 
 - **Source:** `/myVault/_agent/brief/today.json`, written by the morning brief. `downloadText` in `dropbox.js` refuses any other path.
-- **Shows:** the Kumio focus on one line with a `Starts in 4 days` or `Week 1` chip, up to three VRS tasks, one chip with the next check-in and days to the demo, and an `Updated 7:05 AM` line. A brief for an earlier day reads `From Dec 3, sync your brief`.
+- **Shows:** Kumio with a `Starts in 4 days` or `Week 1` chip (the focus text is not shown), up to three VRS tasks, one chip with the next check-in and days to the demo, and an `Updated 7:05 AM` line. A brief for an earlier day reads `From Dec 3, sync your brief`.
 - **Collapse:** tap the header to fold the card to one line; remembered in `lifelog.briefOpen`.
 - **Fetching:** on app open and on return to the foreground, at most every 30 minutes while the app stays open. The last good copy is kept in `lifelog.brief`, so the card works offline.
 - **Typing is safe:** a new brief redraws Today only when no text field is on screen.

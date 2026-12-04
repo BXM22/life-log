@@ -225,6 +225,12 @@ test('card html: every brief string is escaped', () => {
   }
 });
 
+test('card html: the Kumio focus text is not shown, open or collapsed', () => {
+  const over = { kumio: { ...raw().kumio, focus: 'Hidden focus' } };
+  for (const open of [true, false]) assert.ok(!html(over, { brief: { open } }).includes('Hidden focus'));
+  assert.match(html(over), /Starts in|Week/);
+});
+
 test('card html: read-only, collapses, and shows stale and missing-scope lines', () => {
   assert.ok(!html().includes('<input'));
   assert.match(html(), /aria-expanded="true"/);
