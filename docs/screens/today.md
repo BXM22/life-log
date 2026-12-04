@@ -89,7 +89,7 @@ Quick daily logging and a glance at how today is going. Source: `src/ui/todayVie
 
 ## Today's work card (F73)
 
-Status: **built 2026-12-03.** Checked in a browser at 390 px in light and dark with a faked Dropbox reply; not yet on a phone or against real Dropbox.
+Status: **built 2026-12-03.** Checked in a browser at 390 px in light and dark, and confirmed working with real Dropbox.
 
 Sits right after the workout card. Read-only: it never writes to Dropbox.
 
