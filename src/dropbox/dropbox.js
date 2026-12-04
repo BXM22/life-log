@@ -1,9 +1,11 @@
 // Direct Dropbox upload with OAuth PKCE. No backend, no client secret.
 // Setup (once): create a Dropbox app with "Full Dropbox" access and the files.content.write
-// permission, then add this page's URL as a redirect URI (for example http://localhost:5173/index.html).
+// and files.content.read permissions, then add this page's URL as a redirect URI (for example
+// http://localhost:5173/index.html). After changing permissions, reconnect so the new sign-in has them.
 
 const STORE_KEY = 'lifelog.dropbox';
 export const DEFAULT_FOLDER = '/myVault/sources/life-log';
+export const BRIEF_PATH = '/myVault/_agent/brief/today.json';
 const BLOCK = 4 * 1024 * 1024;
 
 const load = () => {
@@ -116,4 +118,41 @@ export async function upload(filename, text, folder = DEFAULT_FOLDER) {
   const j = await res.json();
   const verified = j.size === bytes.length && j.content_hash === (await contentHash(bytes));
   return { path: j.path_display, verified };
+}
+
+const DOWNLOAD_ERRORS = {
+  not_found: 'No brief yet',
+  missing_scope: 'Turn on files.content.read in the Dropbox app console, then reconnect Dropbox.',
+  other: 'Could not load the brief from Dropbox.',
+};
+const downloadError = (code) => Object.assign(new Error(DOWNLOAD_ERRORS[code]), { code });
+
+/**
+ * Read the morning brief as text. Read only, and only BRIEF_PATH is allowed. Every failure throws an
+ * Error with a fixed message and a code: 'not_found', 'missing_scope' or 'other'.
+ */
+export async function downloadText(path) {
+  if (path !== BRIEF_PATH) throw downloadError('other');
+  let status;
+  let body;
+  try {
+    const res = await fetch('https://content.dropboxapi.com/2/files/download', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${await accessToken()}`,
+        'Dropbox-API-Arg': JSON.stringify({ path }),
+      },
+    });
+    body = await res.text();
+    if (res.ok) return body;
+    status = res.status;
+  } catch {
+    throw downloadError('other'); // offline, or sign-in failed
+  }
+  if (status === 409 && body.includes('path/not_found')) throw downloadError('not_found');
+  // Dropbox sends 401 when this sign-in lacks the scope, and 400 plain text when the app itself does.
+  if ((status === 401 && body.includes('missing_scope')) || (status === 400 && body.includes('required scope'))) {
+    throw downloadError('missing_scope');
+  }
+  throw downloadError('other');
 }

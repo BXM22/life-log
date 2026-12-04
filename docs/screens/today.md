@@ -87,6 +87,22 @@ Answered 2026-11-22: `state.wSession` now resets at the day start (`wSessionDay`
 
 Quick daily logging and a glance at how today is going. Source: `src/ui/todayView.js`, `todayWindows.js`, `logWindow.js`, `learnView.js`, `notesWindow.js`, `quickAddView.js`, `mealView.js`, `notesView.js`, `manageHabitsView.js`, `syncChip.js` (see "Where the code lives"). The old `studyView.js` and `practiceView.js` are gone.
 
+## Today's work card (F73)
+
+Status: **built 2026-12-03.** Checked in a browser at 390 px in light and dark with a faked Dropbox reply; not yet on a phone or against real Dropbox.
+
+Sits right after the workout card. Read-only: it never writes to Dropbox.
+
+- **Source:** `/myVault/_agent/brief/today.json`, written by the morning brief. `downloadText` in `dropbox.js` refuses any other path.
+- **Shows:** the Kumio focus on one line with a `Starts in 4 days` or `Week 1` chip, up to three VRS tasks, one chip with the next check-in and days to the demo, and an `Updated 7:05 AM` line. A brief for an earlier day reads `From Dec 3, sync your brief`.
+- **Collapse:** tap the header to fold the card to one line; remembered in `lifelog.briefOpen`.
+- **Fetching:** on app open and on return to the foreground, at most every 30 minutes while the app stays open. The last good copy is kept in `lifelog.brief`, so the card works offline.
+- **Typing is safe:** a new brief redraws Today only when no text field is on screen.
+- **Not connected:** no card. **Missing permission:** one dim line with the fix (turn on `files.content.read` in the Dropbox app console, then reconnect).
+- **Format:** every field in the JSON is required and dates are checked. If a new brief fails the check, the last good copy stays.
+
+Code: `src/logic/briefCard.js`, `src/ui/briefCard.js`, `src/styles/win-brief.css`, `tests/briefCard.test.js`.
+
 ## Workout redesign impact (mostly built)
 
 Status 2026-11-22: **mostly built** (F65, F67). Done: Switch and Pick a workout open the Switch sheet over Today (`wSessionPick`, `sheetLayer`); `Start workout` opens the first unfinished exercise (`startWorkout` sets `wEx`); the card and Workout read the same template and day-scoped `wSession`. Still open: the `Planned today` section and plan-driven card (F66), and the rest day / free day question below. The table is the original plan, kept for reference. Comes from the Workout v2 redesign (F53) and v3 polish (F67); see `workout.md`. Today stays the front door to the workout, so these links must keep working when Workout changes.

@@ -10,6 +10,7 @@ import { loadAutoSync, saveAutoSync } from '../logic/autoSync.js';
 import { loadAreas, saveAreas } from '../logic/areas.js';
 import { createLearnActions } from './learnActions.js';
 import { createAutoSync, createSyncNow } from './autoSync.js';
+import { createBriefSync } from './briefCard.js';
 import { syncChipHtml } from './syncChip.js';
 import { createManageHabitsActions } from './manageHabitsActions.js';
 import { loadSettings, saveSettings, normalizeSettings, isSeeded, markSeeded } from '../logic/settings.js';
@@ -145,7 +146,11 @@ function download(file) {
 const rest = createRestActions({ state, onChange: () => render() });
 const persistAreas = () => { try { saveAreas(localStorage, state.areas); } catch { /* storage blocked */ } };
 const practice = createPracticeActions({ state, saveEntries, saveFail, inputValue, today });
+// F73: a new brief redraws Today only when no text field is on screen, so a half-typed note is never lost.
+const TYPING = 'textarea, select, input:not([type="checkbox"]):not([type="hidden"])';
+const brief = createBriefSync({ state, render: () => { if (state.tab === 'today' && !$app.querySelector(TYPING)) render(); } });
 const actions = {
+  ...brief.actions,
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
   ...createWorkoutNavActions({ state, today }),
   ...createWorkoutSheetActions({ state, today }),
@@ -530,7 +535,7 @@ async function seedStarterHabits() {
 
 const autoSync = createAutoSync({ state, render, today, stamp: stampExport });
 const { syncNow } = createSyncNow({ state, render, stamp: stampExport });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') autoSync.run(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { autoSync.run(); brief.run(); } });
 
 // ---- boot ----
 syncTheme(); // before first paint from the module (inline head script already reduced FOUC)
@@ -570,6 +575,7 @@ async function boot() {
     state.msg = err.message;
     render();
   }
+  brief.run(); // after sign-in, so a reconnect that adds files.content.read is used right away
 }
 
 boot();

@@ -1,4 +1,4 @@
-// TODAY tab (F65 layout): habits hero, workout card, sync notice, Log/Learn/Notes panel, Recent row.
+// TODAY tab (F65 layout): habits hero, workout card, Today's work card (F73), sync notice, Log/Learn/Notes panel, Recent row.
 //   html:    todayView(state)
 //   actions: toggleHabit, toggleRestDay, openManageHabits, openTodayWin, wSheetOpen, wSessionClear, syncNow, tab, demo
 
@@ -16,6 +16,7 @@ import { todayWindow } from './todayWindows.js';
 import { quickAddButton, quickAddSheet } from './quickAddView.js';
 import { manageHabitsSheet } from './manageHabitsView.js';
 import { sheetLayer } from './workoutSheets.js';
+import { briefCardHtml } from './briefCard.js';
 
 const today = (state) => logicalDate(Date.now(), state.dayStartHour);
 const SWITCH = 'data-action="wSheetOpen" data-sheet="switch"';
@@ -87,6 +88,7 @@ export function todayView(state) {
   const s = id && sessionById(id);
   return `<div class="today">${habitsHero(state, day, Boolean(s))}
     ${workoutCard(state, s)}
+    ${briefCardHtml(state)}
     ${syncNoticeHtml(state)}
     ${rowsPanel(state, day)}
     ${recentRow(recent)}</div>
