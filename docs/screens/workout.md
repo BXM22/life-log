@@ -178,7 +178,7 @@ All "back" arrows return to the page that opened them, not always Today. Today i
 
 **12. Today, BJJ day.** BJJ is now an activity (see Activities), not part of "Before you lift". Its log sheet holds the `BJJ done today` check and the `Post-BJJ warm-up` list.
 
-**Activities (added 2026-11-17).** A separate card under "Before you lift": label `ACTIVITIES` with an `Edit` link, one row per activity scheduled today (name, status such as `Not yet`, `Done`, `3.1 mi · 2 sets`, chevron), and a dashed `+ Add activity`. Built in: BJJ (Mon and Wed, done check, post-BJJ warm-up) and Calisthenics (Mon push, Wed pull; its row opens the first calisthenics exercise, and its exercises stay in their own list below). Your own: name, days of the week (chips), and what to log (done check, distance in mi or km, sets and reps). Tap a row to open its log sheet; `Edit` opens the manage sheet to add, edit or remove. Removing BJJ or Calisthenics hides them everywhere; logs already saved stay in History. Stored in `localStorage` key `lifelog.activities` (this device only); each day's log is one `habit_check` entry per activity, so the done check counts toward streaks. Source: `src/logic/activities.js`, `src/ui/workoutActivities.js`, `src/ui/activityActions.js`.
+**Activities (added 2026-11-17).** A separate card under "Before you lift": label `ACTIVITIES` with an `Edit` link, one row per activity scheduled today (name, status such as `Not yet`, `Done`, `3.1 mi · 2 sets`, chevron), and a dashed `+ Add activity`. Built in: BJJ (Mon and Wed, done check, post-BJJ warm-up) and Calisthenics (Mon push, Wed pull; its row opens the first calisthenics exercise, and its exercises stay in their own list below). Your own: name, days of the week (chips), and what to log (done check, distance in mi or km, sets and reps). Tap a row to open its log sheet; `Edit` opens the manage sheet to add, edit or remove. Removing BJJ or Calisthenics hides them everywhere; logs already saved stay in History. Stored in `localStorage` key `lifelog.activities` (this device only); each day's log is one `habit_check` entry per activity, so the done check counts toward streaks. **BJJ and runs count as a workout (F76, 2026-12-07):** marking BJJ or a run done, or logging a run's distance, ticks the Workout habit (toast: `BJJ marked done. Workout habit ticked.`). Unlogging it unticks the habit only when nothing else counts that day (no working lift set, no other BJJ or run). Runs are matched by name (`run`, `running`, `jog`, `jiu-jitsu`; whole words, so `Brunch` does not count); Bike, Yoga and Calisthenics do not count. Code: `countsAsWorkout`, `workoutByActivity` in `activities.js`; the tick runs in `change()` in `activityActions.js` through `setWorkoutHabit` from `app.js`. Source: `src/logic/activities.js`, `src/ui/workoutActivities.js`, `src/ui/activityActions.js`.
 
 **13. Today, calisthenics day (Mon push, Wed pull).** The list splits into `LIFTS` and `CALISTHENICS · push`. Each calisthenics row shows its load type as a tag (Added weight, Assisted, or Calisthenics for seconds). Tapping opens the normal Exercise page with the Added/Assisted select.
 
@@ -431,5 +431,54 @@ Status: **built 2026-11-22**, checked at 390 px in light and dark (contrast scan
 
 ### Decisions (answered 2026-11-22)
 
-- A quick workout counts toward the Workout habit like any other: logged working sets count.
+- A quick workout counts toward the Workout habit like any other: logged working sets count. Since F75, Finish workout ticks it for you.
 - Name chips set the name only. Pre-filling exercises by muscle group is a possible later step.
+
+## Quick workout live page (F75, shipped 2026-12-07)
+
+Status: **built and shipped 2026-12-07** (cache v63). Checked in Chrome at 390 px in light and dark: start, add, log, repeat, finish, reload, Keep logging. Replaces the F72 flow after Start (the empty Workout page plus the Add for today sheet). The Switch sheet's Quick workout card and its name chips still work and now open this page too.
+
+### Why
+
+The F72 quick workout started empty, but logging took too many steps: a 5-field Add form per exercise, a separate Exercise page per lift, and no Finish button (the finish card only showed once every exercise counted as finished).
+
+### Flow
+
+1. **Start:** a `Quick workout` button on Today's workout card, next to `Start workout` or `Pick a workout` (one tap). It sets today's pick to `__quick`, starts the clock, opens Workout and puts the cursor in the add box. Undo in the toast puts the old pick back and stops the clock.
+2. **Live page** (`.qw-page`), top to bottom:
+   - **Run card** (butter in light, `--accent` in dark): `Quick workout`, a pulsing `Running` dot, the clock (64 px, weight 800, tabular figures; ticks once a second in place with no re-render), and `Started 5:58 PM. 2 exercises, 6 sets.`
+   - **Add an exercise:** one name box with library suggestions and an `Add` button; Enter adds. A library match fills in equipment, what you log and left/right (Pull-up asks for `Added lb`); anything else is weight x reps. Focus jumps to the new card's first box.
+   - **Exercise cards**, newest first: name, set count, an edit (pencil) button that opens the existing Edit exercise sheet, numbered mint set chips (`1 135 x 8`; warm-ups dashed), then one row of inputs (`Weight lb` / `Added lb`, `Reps` or `Seconds`, `Side` when per side) and `Log set`. Enter in a box logs the set. Inputs fill from the last set today, else your last working set ever, so repeating a set is one tap.
+   - **Finish workout:** a sticky outlined button above the tab bar.
+3. **Finish:** stops the clock, ticks the Workout habit when at least one working set was logged (Undo in the toast reopens and unticks), and shows the summary (lavender): `Workout done`, the duration (`42 min`), Exercises / Sets / Volume (lb, working sets with weight and reps), `New best:` when a set beats a record, each exercise with its sets, the habit line, `Back to Today`, `Save as template`, and `Keep logging`.
+4. **Today card while running:** `Quick workout running`, the live clock, `Switch` and `Resume workout`. After Finish: `Done in 42 min.` and `See summary`.
+
+The calisthenics block (BJJ days) does not appear on the quick page; it stays on the regular Workout page.
+
+### Data
+
+- Sets are ordinary `lift_set` entries with `session: '__quick'` (unchanged). Each exercise is a today-only extra (`lifelog.wExtras`), so Save as template works as in F72.
+- **Run:** localStorage `lifelog.quickRun` = `{ day, startAt, finishedAt, session }` (ms). View state only: never an entry, never exported. A run from another day is ignored.
+- **Survives the app closing:** today's pick (`wSession`) lives in memory, so after iOS closes the app it was lost (also true before F75). A run saved today now restores the pick to its `session`, so the live page and the Today card come back.
+- **Export:** a quick workout's heading carries its length, measured from the first to the last logged set: `### Quick workout (38 min)`. Under a minute or a single set adds nothing. Template workouts export exactly as before (golden tests unchanged).
+- **Known limit:** after a reload, `Keep logging` leaves the Workout habit ticked, because the app no longer knows whether Finish ticked it.
+
+### Look
+
+- One loud element: the clock. Everything else is white cards with a lavender border, charcoal type and mint set chips, using `forma.css` tokens so dark mode follows.
+- Inputs 48 px and buttons 48 to 56 px tall; tabular figures for the clock, sets and stats; visible focus ring (`--lav-line`); press scale .97; the pulse and press animations turn off under reduced motion.
+
+### Code
+
+| Part | Files |
+|---|---|
+| Run state, clock and duration text, summary | `src/logic/quickRun.js` (`loadRun`, `saveRun`, `startRun`, `finishRun`, `reopenRun`, `runElapsed`, `clockText`, `durationText`, `quickSets`, `quickSummary`) |
+| Export minutes | `quickMinutes` and the heading in `workoutMarkdown`, `src/logic/workout.js` |
+| Live page and summary | `src/ui/quickWorkoutPage.js` (`quickPage`) |
+| Actions `wQuickStart`, `qwResume`, `qwAdd`, `qwFinish`, `qwReopen`, `qwToday`; clock tick; Enter keys | `src/ui/quickWorkoutActions.js` |
+| Routing (quick session goes to the live page) | `src/ui/workoutView.js` |
+| Today card states and the Quick workout button | `src/ui/todayView.js` |
+| Workout habit tick (`setWorkoutHabit`, shared with F76) | `src/ui/app.js` |
+| Styles (`.qw-*`, plus `.wcard-btns` wrap and `.wcard-clock`) | `src/styles/w3-quick.css` |
+| Tests | `tests/quickRun.test.js` (7), `tests/workoutSwitch.test.js` (start test updated) |
+

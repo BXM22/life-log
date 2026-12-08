@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- feat: BJJ and runs tick the Workout habit (F76): marking one done (or a run's distance) in Activities ticks it; unlogging unticks only when nothing else counts that day. Tests 457 to 460 (2026-12-07)
+- feat: Quick workout live page (F75): one tap from Today, running clock, add by name, inline set logging prefilled from the last set, Finish workout summary that ticks the Workout habit, Save as template, Keep logging; survives the app closing; export heading shows minutes. New `quickRun.js`, `quickWorkoutPage.js`, `w3-quick.css`. Tests 450 to 457; cache v63 (2026-12-07)
 - feat: VRS card shows What's new (Eric's updates), 3 shown with its own Show more toggle. Tests 449 to 450; cache v62 (2026-12-07)
 - feat: Today in the Morning Brief layout (F74): Readiness, Habits (7-day dots), Sync and Body & practice cards on top, then a Today's work panel from `brief.json` with Kumio and VRS cards, tick-off Next up rows (view-only, never exported) and a collapsed Inbox; `today.json` stays the fallback. Brief tokens added to `forma.css`; the Today tab widens past 440 px at 900 px and up. Built by three parallel agents (logic, grid, work). New `brief.js`, `todayStats.js`, `todayGrid.js`, `workPanel.js`, `today-grid.css`, `today-work.css`. Tests 412 to 449; cache v61 (2026-12-07)
 - fix: Today's work card no longer shows the Kumio focus line; the start countdown stays (2026-12-03)
