@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: Edit or delete one set in Quick workout (F78): tap a set chip for Edit set N, Delete set N, Cancel. Edit reuses the card's Log set row (Save set N); delete has no confirm and offers Undo in the toast. Chips are 44 px buttons; Escape closes the menu, then cancels an edit. Built by two parallel agents (view, actions). Tests 463 to 477; cache v65 (2026-12-07)
 - feat: Sync now and Delete workout on the quick workout summary (F77). Delete asks first, removes every quick set, clears the clock and unticks the Workout habit unless BJJ or a run counts. Tests 460 to 463; cache v64 (2026-12-07)
 - feat: BJJ and runs tick the Workout habit (F76): marking one done (or a run's distance) in Activities ticks it; unlogging unticks only when nothing else counts that day. Tests 457 to 460 (2026-12-07)
 - feat: Quick workout live page (F75): one tap from Today, running clock, add by name, inline set logging prefilled from the last set, Finish workout summary that ticks the Workout habit, Save as template, Keep logging; survives the app closing; export heading shows minutes. New `quickRun.js`, `quickWorkoutPage.js`, `w3-quick.css`. Tests 450 to 457; cache v63 (2026-12-07)

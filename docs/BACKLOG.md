@@ -100,6 +100,7 @@ Smaller improvements to shipped features, from the design board ideas. Not mocke
 - [x] F75 Quick workout live page (Should). Built and shipped 2026-12-07. One tap on Today starts it; one page with a running clock, add-by-name, inline set logging prefilled from the last set, and Finish workout (summary, ticks the Workout habit, Save as template, Keep logging). Survives the app closing. Export heading shows minutes. Details in docs/screens/workout.md, section "Quick workout live page".
 - [x] F76 BJJ and runs count as a workout (Should). Built and shipped 2026-12-07. Marking BJJ or a run done (or logging a run's distance) ticks the Workout habit; unlogging unticks it only when nothing else counts that day. Details in docs/screens/workout.md, Activities.
 - [x] F77 Sync or delete after a quick workout (Should). Built 2026-12-07. The summary offers Sync now (existing upload) and Delete workout (confirm, then removes every quick set, unticks the habit). Details in docs/screens/workout.md, Quick workout live page.
+- [x] F78 Edit or delete a set in Quick workout (Should). Built 2026-12-07. Tap a set chip: Edit set N (fills the Log set row, Save set N) or Delete set N (Undo in the toast). Details in docs/screens/workout.md, F78.
 
 ## Update 2026-11-21: Today polish (F65) and weekly plans (F66)
 

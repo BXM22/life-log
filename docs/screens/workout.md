@@ -483,3 +483,30 @@ The calisthenics block (BJJ days) does not appear on the quick page; it stays on
 | Styles (`.qw-*`, plus `.wcard-btns` wrap and `.wcard-clock`) | `src/styles/w3-quick.css` |
 | Tests | `tests/quickRun.test.js` (7), `tests/workoutSwitch.test.js` (start test updated) |
 
+
+## Edit or delete a set in Quick workout (F78, shipped 2026-12-07)
+
+### Why
+
+A mistaken extra set could only be removed from the 6-second Undo toast or from History > All entries.
+
+### Flow
+
+1. Each logged set is a 44 px chip button (`Set N, 135 lb x 8. Options`). Tapping it opens a menu under that card's sets: `Edit set N`, `Delete set N` (red), `Cancel`. Tapping the same chip again closes it.
+2. **Edit:** the card's Log set row fills with that set's values (the draft is ignored), reads `Editing set N` with a Cancel link, and its button becomes `Save set N` (Enter still saves). Side is shown but cannot change. Bad input (0 reps) shows the error and stays in edit mode. Saving shows `Set N updated.`
+3. **Delete:** no confirm (Apple HIG: undo instead of alerts for common undoable actions). The set is tombstoned, the toast says `Set N removed. UNDO`, and Undo restores it with a stamp later than the tombstone.
+4. Escape closes the menu first, then cancels an edit. Changing tab clears both.
+
+### Sync
+
+Dropbox uploads never overwrite (`mode: 'add'`). An edited set that was already exported is dirty again and goes out in the next day file (`-2`); a deleted set stays in the file already in Dropbox. Same as History edits.
+
+### Code
+
+| Part | Files |
+|---|---|
+| Chip buttons, menu, edit mode (`setChip`, `setMenu`) | `src/ui/quickWorkoutPage.js` |
+| Actions `qwSetMenu`, `qwSetMenuClose`, `qwEditSet`, `qwEditCancel`, `qwSaveSet`, `qwDeleteSet`, `qwRestoreSet`; state `qwSetMenu`, `qwEditSet` (entry id or null) | `src/ui/quickWorkoutActions.js` (uses `parseEdit`, `editEntry`, `deleteEntry`) |
+| `inputValue` passed in; Escape and tab clearing | `src/ui/app.js` |
+| Styles (`.qw-set` 44 px, `.qw-setmenu`, `.is-open`, `.is-editing`) | `src/styles/w3-quick.css` |
+| Tests | `tests/quickSetView.test.js` (5), `tests/quickSetActions.test.js` (9) |
