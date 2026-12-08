@@ -1,0 +1,85 @@
+/* Quick workout live page (F75). Tokens from forma.css only, so dark mode follows. Every selector starts with .qw-
+   One loud element: the clock on the butter run card. Everything else is white cards and charcoal type. */
+
+.qw-page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+
+/* Run card: butter in light, --accent (butter) with --on-accent text in dark, same as the Quick workout card in the Switch sheet. */
+.qw-run { margin: 0 0 16px; padding: 16px 20px 20px; border-radius: 22px; background: #FEE1B6; color: #2F2F2F; }
+html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-accent); }
+.qw-run-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.qw-run-name { font-size: 15px; font-weight: 700; }
+.qw-live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+.qw-live i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; animation: qw-pulse 2s ease-in-out infinite; }
+@keyframes qw-pulse { 50% { opacity: .25; } }
+.qw-clock { margin: 4px 0 0; font-size: 64px; line-height: 1; font-weight: 800; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.qw-run-sub { margin: 8px 0 0; font-size: 13px; line-height: 18px; font-weight: 600; opacity: .8; }
+
+/* Add bar */
+.qw-add { margin: 0 0 16px; }
+.qw-add-l { display: block; margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--dim); }
+.qw-add-row { display: flex; gap: 8px; }
+.qw-add-in { flex: 1 1 auto; min-width: 0; height: 52px; padding: 0 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--field); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; }
+.qw-add-btn { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 52px; padding: 0 18px; border: 0; border-radius: 16px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+/* Exercise cards */
+.qw-list { display: grid; gap: 12px; }
+.qw-ex { padding: 16px; border: 1px solid var(--card-border, var(--hairline)); border-radius: 20px; background: var(--card, var(--panel)); }
+.qw-ex-head { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.qw-ex-name { flex: 1 1 auto; margin: 0; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; }
+.qw-ex-count { flex: none; font-size: 13px; font-weight: 700; color: var(--dim); }
+.qw-iconbtn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 22px; background: transparent; color: var(--dim); cursor: pointer; }
+.qw-sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; padding: 0; list-style: none; counter-reset: qw; }
+.qw-set { counter-increment: qw; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--mint, var(--pill)); color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qw-set::before { content: counter(qw); font-size: 12px; font-weight: 700; color: var(--text-dim, var(--dim)); }
+.qw-set.is-warm { background: transparent; border: 1px dashed var(--line); }
+.qw-hint { margin: 2px 0 12px; font-size: 13px; line-height: 18px; color: var(--dim); }
+
+/* Inline log row: inputs share the width, the button keeps its size. */
+.qw-log { display: flex; align-items: flex-end; gap: 8px; }
+.qw-field { flex: 1 1 0; min-width: 0; display: grid; gap: 4px; }
+.qw-field-sm { flex: 0 0 64px; }
+.qw-field-l { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--dim); }
+.qw-in { width: 100%; height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); color: var(--text); font: inherit; font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qw-logbtn { flex: none; height: 48px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+.qw-empty { padding: 20px; border: 1px dashed var(--line); border-radius: 20px; color: var(--dim); font-size: 15px; line-height: 22px; }
+.qw-empty p { margin: 0; }
+.qw-empty p + p { margin-top: 4px; }
+.qw-empty b { color: var(--text); }
+
+/* Sticky Finish bar, above the tab bar */
+.qw-finishbar { position: fixed; left: 0; right: 0; bottom: calc(var(--tabbar-h, 76px) + env(safe-area-inset-bottom)); z-index: 20; display: flex; justify-content: center; padding: 12px 24px; background: linear-gradient(to top, var(--bg) 60%, transparent); pointer-events: none; }
+.qw-finish { pointer-events: auto; width: 100%; max-width: 392px; height: 56px; border: 2px solid var(--accent); border-radius: 28px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+/* Summary */
+.qw-done { padding: 20px; border-radius: 22px; background: var(--lav); border: 1px solid var(--lav-line); }
+.qw-done-k { margin: 0; font-size: 15px; font-weight: 700; color: var(--dim); }
+.qw-done-time { margin: 4px 0 16px; font-size: 48px; line-height: 52px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.qw-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.qw-stat { padding: 12px; border-radius: 16px; background: var(--card, var(--panel)); }
+.qw-stat dt { font-size: 12px; font-weight: 700; color: var(--dim); }
+.qw-stat dd { margin: 2px 0 0; font-size: 20px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.qw-stat dd { white-space: nowrap; }
+.qw-stat dd small { font-size: 13px; font-weight: 700; color: var(--dim); }
+.qw-pr { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--mint, var(--pill)); font-size: 14px; font-weight: 700; }
+.qw-done-list { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.qw-done-list li { display: grid; gap: 2px; }
+.qw-done-list b { font-size: 15px; }
+.qw-done-list span { font-size: 14px; color: var(--dim); font-variant-numeric: tabular-nums; }
+.qw-habit { margin: 0 0 16px; font-size: 14px; font-weight: 600; color: var(--dim); }
+.qw-done-btns { display: grid; gap: 8px; }
+.qw-done-btns .btn { margin: 0; }
+.qw-reopen { justify-self: center; min-height: 44px; }
+
+/* Press feedback and focus */
+.qw-add-btn:active, .qw-logbtn:active, .qw-finish:active { transform: scale(.97); }
+.qw-add-btn, .qw-logbtn, .qw-finish { transition: transform 120ms ease-out; touch-action: manipulation; }
+.qw-page :focus-visible { outline: 3px solid var(--lav-line); outline-offset: 2px; }
+
+@media (max-width: 360px) { .qw-clock { font-size: 52px; } .qw-logbtn { padding: 0 12px; } }
+@media (prefers-reduced-motion: reduce) { .qw-live i { animation: none; } .qw-add-btn, .qw-logbtn, .qw-finish { transition: none; } }
+
+/* Today's workout card (F75): room for Start, Quick workout and Rest day; the running clock reads like the live page. */
+.wcard-btns { flex-wrap: wrap; }
+.wcard-clock { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.wcard-top + .wcard-btns { margin-top: 16px; }

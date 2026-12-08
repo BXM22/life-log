@@ -4,7 +4,7 @@
 //   data { session, exercise, kind: 'warmup' | 'working', weight, reps, seconds, side: 'L' | 'R' | null }
 // One entry per set, so each set can be edited, deleted, exported and wiped like any other entry.
 
-import { scheduleFor, sessionById, getSessions } from './template.js';
+import { scheduleFor, sessionById, getSessions, isQuickId } from './template.js';
 import { logicalDate } from './dates.js';
 
 /** Weekday of a YYYY-MM-DD date, 0 = Sunday. */
@@ -150,6 +150,13 @@ export function progressionPrompt(last, exercise) {
 }
 
 /** Markdown lines for the workout sets in one day's entries. Empty array when there are none. */
+/** Whole minutes from the first to the last set of a quick workout (F75); 0 under a minute. */
+export function quickMinutes(sets) {
+  if (sets.length < 2) return 0;
+  const times = sets.map((e) => e.updatedAt);
+  return Math.floor((Math.max(...times) - Math.min(...times)) / 60000);
+}
+
 export function workoutMarkdown(dayEntries) {
   const sets = liveSets(dayEntries).sort((a, b) => a.updatedAt - b.updatedAt);
   if (!sets.length) return [];
@@ -162,7 +169,8 @@ export function workoutMarkdown(dayEntries) {
   }
   const lines = ['## Workout'];
   for (const [id, byEx] of bySession) {
-    lines.push(`### ${sessionById(id)?.name ?? id}`);
+    const mins = isQuickId(id) ? quickMinutes([...byEx.values()].flat()) : 0;
+    lines.push(`### ${sessionById(id)?.name ?? id}${mins ? ` (${mins} min)` : ''}`);
     for (const [name, list] of byEx) {
       const warm = list.filter((e) => e.data.kind === 'warmup').map((e) => setText(e.data));
       const work = list.filter((e) => e.data.kind === 'working').map((e) => setText(e.data));

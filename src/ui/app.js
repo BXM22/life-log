@@ -2,7 +2,7 @@ import { buildExport } from '../logic/exportBuilder.js';
 import { mergeRecords, recordsMarkdown } from '../logic/records.js';
 import { markExported, planWipe } from '../logic/wipeEligibility.js';
 import { logicalDate } from '../logic/dates.js';
-import { addHabit, toggleCheck, toggleRestDay, starterHabits } from '../logic/habits.js';
+import { addHabit, toggleCheck, toggleRestDay, starterHabits, isChecked } from '../logic/habits.js';
 import { computeStats, emptyStats } from '../logic/retainedStats.js';
 import { newEntry as makeEntry, parseWeight, parseEdit, editEntry, deleteEntry } from '../logic/entries.js';
 import { demoEntries } from '../logic/demo.js';
@@ -147,6 +147,16 @@ const rest = createRestActions({ state, onChange: () => render() });
 const persistAreas = () => { try { saveAreas(localStorage, state.areas); } catch { /* storage blocked */ } };
 const practice = createPracticeActions({ state, saveEntries, saveFail, inputValue, today });
 // F73: a new brief redraws Today only when no text field is on screen, so a half-typed note is never lost.
+// F75: Finish on a quick workout ticks the Workout habit; Keep logging unticks it. Returns true when it changed.
+async function setWorkoutHabit(done) {
+  const habit = state.habits.find((h) => h.id === 'workout');
+  if (!habit || isChecked(state.entries, habit, today()) === done) return false;
+  const e = toggleCheck(state.entries, habit, today(), Date.now());
+  try { await saveEntries([e]); } catch (err) { state.msg = saveFail(err); return false; }
+  const i = state.entries.findIndex((x) => x.id === e.id);
+  if (i >= 0) state.entries[i] = e; else state.entries.push(e);
+  return true;
+}
 const TYPING = 'textarea, select, input:not([type="checkbox"]):not([type="hidden"])';
 const brief = createBriefSync({ state, render: () => { if (state.tab === 'today' && !$app.querySelector(TYPING)) render(); } });
 const actions = {
@@ -154,7 +164,7 @@ const actions = {
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
   ...createWorkoutNavActions({ state, today }),
   ...createWorkoutSheetActions({ state, today }),
-  ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); } }),
+  ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); }, setWorkoutHabit }),
   ...createWorkoutHistoryActions({ state }),
   ...createActivityActions({ state, saveEntries, saveFail, inputValue, today }),
   ...createLibraryActions({ state, today }),

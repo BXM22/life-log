@@ -82,7 +82,7 @@ test('wSwitchTo switches today in one tap and wSwitchUndo restores the old pick'
   assert.equal(state.wSession, 'lower');
 });
 
-test('wQuickStart starts a named quick workout on the Workout tab with Add exercise open', () => {
+test('wQuickStart starts a named quick workout on the live page with its clock running (F75)', () => {
   const state = { tab: 'today', wSheet: 'switch', todayWin: 'log' };
   const a = quickActions(state);
   a.wQuickLabel({ dataset: { label: 'upper' } });
@@ -94,8 +94,10 @@ test('wQuickStart starts a named quick workout on the Workout tab with Add exerc
   assert.equal(state.wSession, '__quick:pull');
   assert.equal(state.wSessionDay, day);
   assert.equal(state.tab, 'workout');
-  assert.equal(state.wSheet, 'add');
+  assert.equal(state.wSheet, null); // the live page has its own add box, no sheet
   assert.equal(state.todayWin, null);
+  assert.equal(state.qwRun.day, day);
+  assert.equal(state.qwRun.finishedAt, null);
 });
 
 test('sessionFromExtras makes a unique template with default targets', () => {

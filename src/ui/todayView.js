@@ -6,7 +6,8 @@ import { logicalDate } from '../logic/dates.js';
 import { isChecked, isRestDay } from '../logic/habits.js';
 import { liveEntries } from '../logic/entries.js';
 import * as workout from '../logic/workout.js';
-import { sessionById } from '../logic/template.js';
+import { sessionById, isQuickId } from '../logic/template.js';
+import { runElapsed, clockText, durationText } from '../logic/quickRun.js';
 import { recentHeader, logSummary, learnSummary, notesSummary } from '../logic/todayWin.js';
 import { esc } from './format.js';
 import { chevronRight, swapIcon } from './icons.js';
@@ -29,18 +30,35 @@ function restButton(state) {
   return `<button class="btn secondary" data-action="toggleRestDay">${rest ? 'Undo rest day' : 'Rest day'}</button>`;
 }
 
-function workoutCard(state, s) {
+const QUICK = '<button class="btn secondary wcard-quick" data-action="wQuickStart">Quick workout</button>';
+
+// F75: today's quick workout, running (live clock, Resume) or finished (duration).
+function quickCard(state, s, day) {
+  const run = state.qwRun && state.qwRun.day === day ? state.qwRun : null;
+  if (run?.finishedAt) {
+    return `<div class="panel wcard"><p class="wcard-k">Today's workout</p><h2 class="wcard-name">${esc(s.name)}</h2>
+      <p class="wcard-focus">Done in ${esc(durationText(runElapsed(run, Date.now())))}.</p>
+      <div class="wcard-btns"><button class="btn secondary" data-action="qwResume">See summary</button></div></div>`;
+  }
+  const clock = run ? `<span class="wcard-clock" data-qw-clock data-start="${run.startAt}">${clockText(runElapsed(run, Date.now()))}</span>` : '';
+  return `<div class="panel wcard"><div class="wcard-top"><div><p class="wcard-k">Quick workout running</p><h2 class="wcard-name">${clock || esc(s.name)}</h2></div>
+      <button class="btn secondary wcard-switch" ${SWITCH}>${swapIcon}<span>Switch</span></button></div>
+    <div class="wcard-btns"><button class="btn" data-action="qwResume">Resume workout</button></div></div>`;
+}
+
+function workoutCard(state, s, day) {
   const from = typeof workout.switchedFrom === 'function' ? workout.switchedFrom(state) : null;
+  if (s && isQuickId(s.id)) return quickCard(state, s, day);
   if (!s) {
     return `<div class="panel wcard"><p class="wcard-k">Today's workout</p>
       <p class="wcard-focus">No lifting scheduled. BJJ, rest or a walk.</p>
-      <div class="wcard-btns"><button class="btn" ${SWITCH}>Pick a workout</button>${restButton(state)}</div></div>`;
+      <div class="wcard-btns"><button class="btn" ${SWITCH}>Pick a workout</button>${QUICK}${restButton(state)}</div></div>`;
   }
   return `<div class="panel wcard"><div class="wcard-top"><div><p class="wcard-k">Today's workout</p><h2 class="wcard-name">${esc(s.name)}</h2></div>
       <button class="btn secondary wcard-switch" ${SWITCH}>${swapIcon}<span>Switch</span></button></div>
     <p class="wcard-focus">${esc(s.focus)}</p>
     ${from ? `<p class="wcard-from">Switched from ${esc(from)} <button class="linkbtn" data-action="wSessionClear">Undo</button></p>` : ''}
-    <div class="wcard-btns"><button class="btn" data-action="startWorkout">Start workout</button>${restButton(state)}</div></div>`;
+    <div class="wcard-btns"><button class="btn" data-action="startWorkout">Start workout</button>${QUICK}${restButton(state)}</div></div>`;
 }
 
 function rowsPanel(state, day) {
@@ -63,7 +81,7 @@ export function todayView(state) {
   const id = workout.pickedFor(state, day) || workout.sessionForDate(day, state.planDays); // today's pick (incl. a quick workout), else the schedule
   const s = id && sessionById(id);
   return `<div class="today">${todayGridHtml(state, { day, now: Date.now() })}
-    ${workoutCard(state, s)}
+    ${workoutCard(state, s, day)}
     ${workPanelHtml(state)}
     ${rowsPanel(state, day)}
     ${recentRow(recent)}</div>
