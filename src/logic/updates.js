@@ -1,5 +1,6 @@
 // Recent updates shown in Settings > WHAT'S NEW. Newest first. Add a line here when you ship something you'd notice.
 export const UPDATES = [
+  { date: '2026-12-07', text: 'Today matches your morning brief: Readiness, Body & practice, Habits (with 7-day dots) and Sync cards on top, then Kumio and VRS work cards with tick-off Next up rows. Ticks only mark your view; they are never logged or exported.' },
   { date: '2026-12-03', text: 'Today\'s work: a new card on Today shows your work priorities from your morning brief, with your next check-in and countdowns. Tap it to fold it to one line. Needs Dropbox connected.' },
   { date: '2026-11-22', text: 'Switch today\'s workout is clearer: what is on now sits at the top, one tap switches (with Undo), and Quick workout lets you start empty, add exercises as you go and save it as a template.' },
   { date: '2026-11-22', text: 'History, Sync and Settings have a new look. History has pages for Weight, Habits, Lift progress and All entries (with search). Sync walks you through export, confirm and wipe in three steps. Settings groups everything, with its own Rest timer and Dropbox pages.' },
