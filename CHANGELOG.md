@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: navigation phase 1 (Apple HIG review): the phone's Back (Android button, browser back, iOS back swipe; a left-edge swipe in the iOS home-screen app) closes the top menu, sheet or page instead of leaving the app; every sub-page uses one back control (chevron + parent name, `backButton` in `format.js`); Today's pages hide the big header like other sub-pages; switching tabs keeps open pages, typed set drafts and scroll position, and tapping the current tab goes back to its main screen. New `logic/backNav.js` (layer table, `topLayer`, `tabSwitchReset`) and `ui/backNav.js`. Tests 477 to 485; cache v66 (2026-12-07)
 - feat: Edit or delete one set in Quick workout (F78): tap a set chip for Edit set N, Delete set N, Cancel. Edit reuses the card's Log set row (Save set N); delete has no confirm and offers Undo in the toast. Chips are 44 px buttons; Escape closes the menu, then cancels an edit. Built by two parallel agents (view, actions). Tests 463 to 477; cache v65 (2026-12-07)
 - feat: Sync now and Delete workout on the quick workout summary (F77). Delete asks first, removes every quick set, clears the clock and unticks the Workout habit unless BJJ or a run counts. Tests 460 to 463; cache v64 (2026-12-07)
 - feat: BJJ and runs tick the Workout habit (F76): marking one done (or a run's distance) in Activities ticks it; unlogging unticks only when nothing else counts that day. Tests 457 to 460 (2026-12-07)
