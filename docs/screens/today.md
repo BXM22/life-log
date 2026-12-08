@@ -1,12 +1,72 @@
 # Today tab (v2)
 
-Status: **built** (backlog F60, all five steps, 2026-11-19; polish pass F65 built 2026-11-22, see "Main screen" below). Mock-ups are on the Design canvas "Life Log Today v2". The v1 layout is in git history (last v1 edit 2026-11-17).
+Status: **built** (backlog F60, all five steps, 2026-11-19; polish pass F65 built 2026-11-22; Morning Brief layout F74 built 2026-12-07, see the next section, which replaces the F65 main screen). Mock-ups are on the Design canvas "Life Log Today v2". The v1 layout is in git history (last v1 edit 2026-11-17).
 
 Not built from the original design: the Learn window's *Type* chips apply to non-Guitar areas only (a Guitar session ignores the type); Log window's "Guitar timer moved to Learn" row is still there (remove it after one release).
 
+## Morning Brief layout (F74)
+
+Status: **built 2026-12-07.** Checked in Chrome at 390 px (dark) and 1280 px (light) with the real `brief.json`, and confirmed working on the phone with real Dropbox. Replaces the F65 habits hero and sync notice; the workout card, Log/Learn/Notes panel and Recent row are unchanged.
+
+Goal: Today and the morning brief look like one system. The visual spec is `myVault/_agent/brief/morning-brief-reference.html` (its `.main-grid`, `.card`, `.hero`, `.work-kicker` and `#work-list`). Layout and styling only: logging, storage, the Dropbox export format and auto sync did not change, and the export golden-file tests still pass.
+
+### Main screen, top to bottom
+
+1. **Top cards** (`.tg-grid`). Each card is white with a 1 px lavender border, 18 px radius and a small kicker label above its title.
+   - **Readiness** (lavender hero): today's date, a ring with the share of today's habits done, and a weather line when the brief has one.
+   - **Habits:** one-tap checkboxes (`toggleHabit`, same as before), streak text, and 7 dots for the last 7 days: done (filled green), missed (red, a day with other entries but no check), no entry (hairline). Today stays "no entry" until it is ticked. `Manage habits` at the bottom. The F65 "After your workout" label is gone.
+   - **Sync:** `Last export 12 min ago` or `Never exported`, the number of days not exported, and `Sync now`.
+   - **Body & practice:** latest weight vs the 170 lb goal, lowest weight, guitar minutes this week, best BPM in the last 30 days.
+2. **Workout card**, unchanged from F65.
+3. **Today's work panel** (`.tw-panel`), from `brief.json`. `Updated 2 h ago` at the top right. A brief more than 48 h old, or for an earlier day, shows a plain note saying so; the data stays visible.
+   - **Kumio card:** project name, `Week N · M1 due <target>` colored by milestone state, `Standup due today` chip, kickoff line, Next up, What's new (3 shown, then `Show N more`), Waiting on Kumio, Open items.
+   - **VRS card:** `Milestone 1` with chips for the demo countdown and the next check-in (`Check-in Wed 9:30 AM · in 2 d`, worked out in LA time), week label, Next up, What's new (Eric's updates, same 3 + `Show N more`), deliverables as a tag/status list colored good/warn/bad, Waiting on Eric, and a dim repo line.
+   - **Inbox:** under both cards, collapsed by default; one line per item with its tag as a mint chip, plus the note.
+   - A section shows only when it has items.
+4. **Log / Learn / Notes panel** and **Recent row**, unchanged.
+
+### Widths
+
+| Width | Top cards | Work cards |
+|---|---|---|
+| under 900 px (phone) | 1 column: Readiness, Habits, Sync, Body | 1 column: Kumio, then VRS |
+| 900 px and up | 2 columns, Body spans the row with its 4 stats in one line | side by side |
+| 1200 px and up | 3 columns | side by side |
+| 1760 px and up | 4 columns: Readiness, Body, Habits, Sync | side by side |
+
+The breakpoints follow the brief. The app column is capped at 440 px for phone use; at 900 px and up the Today tab (`#app:has(.tg-grid)`) widens to 1760 px. Other tabs and the Log/Learn/Notes windows keep the cap.
+
+### Next up check-offs
+
+- Each row is a `<button role="checkbox" aria-checked>`, so Space and Enter work. Shows `short`, the `reason` underneath, and a `blocked` tag.
+- Ticks are view-only: saved in localStorage `lifelog.briefChecks`, keyed `forDate:card:index` (for example `2026-12-08:kumio:0`). They never create entries and never appear in exports. Keys more than 7 days older than the newest are dropped.
+- Other view state: `lifelog.briefInboxOpen` (Inbox open); What's new expansion is memory only (`state.brief.more`).
+
+### Data and fetching
+
+- **Source:** `/myVault/_agent/brief/brief.json` (the full brief), read-only. `downloadText` allows only this path and `today.json`.
+- **Fallback:** if `brief.json` is missing or will not parse, the app downloads `today.json` and shows the F73 card as before. If both fail (offline), the last good copies stay.
+- **Cache:** raw text in `lifelog.briefFull`; `state.briefWeather` comes from its `weather` block. Same timing as F73: on open and on return to the foreground, at most every 30 minutes.
+- **Parser:** `parseFullBrief` reads `work.kumio` and `work.vrs` (falling back to top-level `kumio`/`vrs`). Missing arrays become `[]`, missing strings `''`, and an unknown `schemaVersion` still renders what it can. The brief's `lifeLog` block is ignored: the top cards use Life Log's own data.
+
+### Design tokens
+
+Added to `forma.css` with dark values: `--card`, `--card-border`, `--border`, `--mint`, `--mint-mid`, `--text-dim`, `--good`, `--warn`, `--bad` (the brief's `--bg`, `--lav`, `--lav-line`, `--accent`, `--on-accent`, `--text` already matched). Colors come only from tokens, so dark mode follows.
+
+### Code
+
+| Part | Files |
+|---|---|
+| Brief parser, check-in countdown, check-off store | `src/logic/brief.js`, `tests/brief.test.js` |
+| Habit share, 7-day dots, body and sync stats | `src/logic/todayStats.js`, `tests/todayStats.test.js` |
+| Top cards | `src/ui/todayGrid.js`, `src/styles/today-grid.css`, `tests/todayGrid.test.js` |
+| Work panel | `src/ui/workPanel.js`, `src/styles/today-work.css`, `tests/workPanel.test.js` |
+| Fetch and actions (`briefCheck`, `briefMore`, `briefInbox`, `toggleBrief`) | `src/ui/briefCard.js`, `src/dropbox/dropbox.js` (`BRIEF_FULL_PATH`) |
+| Layout order | `src/ui/todayView.js` |
+
 ## Today polish, direction A (F65)
 
-Status: **built 2026-11-22.** Chosen 2026-11-21 from three mock-ups (A Tidy, B Day list, C Next up) on the Design canvas "Life Log Today v2", board "A Tidy: same parts, clearer". Not yet checked by eye on a phone in light and dark.
+Status: **built 2026-11-22; main screen replaced by F74 on 2026-12-07** (the habits hero and sync notice are gone; the workout card, rows panel and Recent row below still apply). Chosen 2026-11-21 from three mock-ups (A Tidy, B Day list, C Next up) on the Design canvas "Life Log Today v2", board "A Tidy: same parts, clearer". Not yet checked by eye on a phone in light and dark.
 
 ### Why
 
@@ -89,7 +149,7 @@ Quick daily logging and a glance at how today is going. Source: `src/ui/todayVie
 
 ## Today's work card (F73)
 
-Status: **built 2026-12-03.** Checked in a browser at 390 px in light and dark, and confirmed working with real Dropbox.
+Status: **built 2026-12-03; now the fallback.** Since F74 the Today's work panel reads `brief.json`; this card shows only when `brief.json` is missing or will not parse and `today.json` loads.
 
 Sits right after the workout card. Read-only: it never writes to Dropbox.
 
@@ -241,7 +301,8 @@ Unchanged from v1 except where noted.
 | Part | Files |
 |---|---|
 | Accordion (Habits, Recent), Quick add actions | `src/ui/todayActions.js` (`toggleSection`, `quickArea`, `quickMin`, `quickType`, `quickMore`) |
-| Today layout, hero, session card, rows | `src/ui/todayView.js`, `src/ui/todayWindows.js` |
+| Today layout, session card, rows | `src/ui/todayView.js`, `src/ui/todayWindows.js` |
+| Top cards, Today's work panel (F74) | `src/ui/todayGrid.js`, `src/ui/workPanel.js`, `src/logic/todayStats.js`, `src/logic/brief.js`, `src/ui/briefCard.js` |
 | Sync chip, Sync row, SYNC NOW | `src/logic/syncStatus.js`, `src/ui/syncChip.js`, `src/ui/autoSync.js` |
 | Log window | `src/ui/logWindow.js`, `src/ui/mealView.js`, `src/logic/logWin.js` |
 | Learn window and its actions | `src/ui/learnView.js`, `src/ui/learnActions.js`, `src/logic/areas.js` |
@@ -260,6 +321,6 @@ Unchanged from v1 except where noted.
 | Quick add sheet, collapsible helper | `src/ui/quickAddView.js`, `src/logic/quickAdd.js`, `src/ui/todayActions.js` |
 | Habits, streaks, rest day | `src/logic/habits.js`, `src/logic/retainedStats.js`, `src/logic/streaks.js` |
 | Entry shapes and validation | `src/logic/entries.js` |
-| Actions (`data-action`) | `toggleHabit`, `addHabit`, `deleteHabit`, `toggleRestDay`, `toggleSection`, `openManageHabits`, `closeManageHabits`, `syncNow`, `openTodayWin`, `closeTodayWin`, `logWeighIn`, `logMeal`, `logNote`, `exportNotes`, `pickArea`, `pickType`, `learnMin`, `logSession`, `toggleLearn`, `openAreaEdit`, `closeAreaEdit`, `saveArea`, `deleteArea`, `addStarterArea`, `practiceStart`, `practiceStop`, `practiceDiscard`, `openQuick`, `closeQuick`, `quickKind`, `quickArea`, `quickMin`, `quickType`, `quickMore`, `saveQuick`, `demo` |
-| Styles | `src/styles/forma.css` (loaded last), `main.css`, `today.css` |
-| Backlog items | F1 to F4, F9, F12, F13, F16, F17, F36, F41, F43, F49, F60, F61, F65, F68 in `docs/BACKLOG.md` |
+| Actions (`data-action`) | `toggleHabit`, `addHabit`, `deleteHabit`, `toggleRestDay`, `toggleSection`, `openManageHabits`, `closeManageHabits`, `syncNow`, `openTodayWin`, `closeTodayWin`, `logWeighIn`, `logMeal`, `logNote`, `exportNotes`, `pickArea`, `pickType`, `learnMin`, `logSession`, `toggleLearn`, `openAreaEdit`, `closeAreaEdit`, `saveArea`, `deleteArea`, `addStarterArea`, `practiceStart`, `practiceStop`, `practiceDiscard`, `openQuick`, `closeQuick`, `quickKind`, `quickArea`, `quickMin`, `quickType`, `quickMore`, `saveQuick`, `demo`, `briefCheck`, `briefMore`, `briefInbox`, `toggleBrief` |
+| Styles | `src/styles/forma.css`, `main.css`, `today.css`, `today-grid.css`, `today-work.css`, `win-brief.css` |
+| Backlog items | F1 to F4, F9, F12, F13, F16, F17, F36, F41, F43, F49, F60, F61, F65, F68, F73, F74 in `docs/BACKLOG.md` |
