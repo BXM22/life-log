@@ -1,14 +1,18 @@
 // Switch today's workout v2 and Quick workout (F72, docs/screens/workout.md).
 //   actions: wSwitchTo (data-id, one tap, offers Undo), wSwitchUndo, wQuickLabel (data-label), wQuickStart, wSaveQuick,
-//            F75 live page: qwAdd (reads #qw-name), qwFinish, qwReopen, qwToday, qwResume
+//            F75 live page: qwAdd (reads #qw-name), qwFinish, qwReopen, qwToday, qwResume,
+//            F77 summary: qwDeleteAsk, qwDeleteCancel, qwDelete (Sync uses the existing syncNow)
 //   state:   wSession / wSessionDay (today-only pick, shared with workoutSheetActions.js), wQuickLabel (chip key or null),
 //            undo ({ msg, action: 'wSwitchUndo', prev } while the toast shows; app.js runs undo.action),
 //            qwRun (today's run { day, startAt, finishedAt }, mirrored in localStorage lifelog.quickRun),
-//            qwTicked (true when Finish ticked the Workout habit, so Keep logging can untick it)
+//            qwTicked (true when Finish ticked the Workout habit, so Keep logging can untick it),
+//            qwConfirmDelete (true while the summary asks 'Delete this workout?')
 
 import { getSessions, setTemplate, sessionById, quickId, isQuickId, QUICK_LABELS } from '../logic/template.js';
 import { activeSessionId, pickedFor } from '../logic/workout.js';
 import { extrasFor, saveExtras, addExtra } from '../logic/extras.js';
+import { deleteEntry } from '../logic/entries.js';
+import { workoutByActivity } from '../logic/activities.js';
 import { sessionFromExtras } from '../logic/templateEdit.js';
 import { loadRun, saveRun, startRun, finishRun, reopenRun, runElapsed, clockText, durationText, quickSets } from '../logic/quickRun.js';
 
@@ -39,9 +43,9 @@ function bindKeys() {
 }
 
 // Focus after the re-render. Skipped outside a browser (tests).
-const focusLater = (find) => { if (typeof document !== 'undefined') setTimeout(() => find(document)?.focus(), 60); };
+const focusLater = (find) => { if (typeof document !== 'undefined') setTimeout(() => find(document)?.focus({ preventScroll: true }), 60); };
 
-export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail, setWorkoutHabit = async () => false }) {
+export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail, setWorkoutHabit = async () => false, saveEntries = async () => {} }) {
   state.wQuickLabel = null;
   state.qwRun = store() ? loadRun(store(), today()) : null;
   state.qwTicked = false;
@@ -132,6 +136,31 @@ export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail
       setRun(reopenRun(state.qwRun));
       if (state.qwTicked) { await setWorkoutHabit(false); state.qwTicked = false; }
       state.msg = 'Back to your workout. The clock kept running.';
+    },
+    // Discard the whole quick workout: every set (tombstoned like a deleted set, so it never exports again), today's
+    // exercises, the clock and the pick. The Workout habit is unticked unless BJJ or a run still counts today.
+    qwDeleteAsk: () => { state.qwConfirmDelete = true; state.msg = ''; focusLater((d) => { const box = d.querySelector('.qw-confirm'); box?.scrollIntoView({ block: 'center' }); return d.querySelector('[data-action="qwDeleteCancel"]'); }); },
+    qwDeleteCancel: () => { state.qwConfirmDelete = false; },
+    qwDelete: async () => {
+      const day = today();
+      const now = Date.now();
+      const gone = quickSets(state.entries, day).map((e) => deleteEntry(e, now));
+      try { if (gone.length) await saveEntries(gone); } catch (err) { state.msg = saveFail(err); return; }
+      const byId = new Map(gone.map((e) => [e.id, e]));
+      state.entries = state.entries.map((e) => byId.get(e.id) ?? e);
+      if (!workoutByActivity(state.entries, state.activities, day)) await setWorkoutHabit(false);
+      state.wExtras = { day, list: [] };
+      const s = store();
+      if (s) saveExtras(s, state.wExtras);
+      setRun(null);
+      state.qwConfirmDelete = false;
+      state.qwTicked = false;
+      state.undo = null;
+      state.pr = null;
+      state.wSession = null; state.wSessionDay = null; // back to today's plan
+      Object.assign(state, { tab: 'today', wEx: null, wSheet: null, wMenu: null });
+      state.msg = gone.length ? `Workout deleted: ${gone.length} ${gone.length === 1 ? 'set' : 'sets'} removed.` : 'Workout deleted.';
+      top();
     },
     qwToday: () => { Object.assign(state, { tab: 'today', wEx: null, wSheet: null, wMenu: null }); state.msg = ''; top(); },
 

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: Sync now and Delete workout on the quick workout summary (F77). Delete asks first, removes every quick set, clears the clock and unticks the Workout habit unless BJJ or a run counts. Tests 460 to 463; cache v64 (2026-12-07)
 - feat: BJJ and runs tick the Workout habit (F76): marking one done (or a run's distance) in Activities ticks it; unlogging unticks only when nothing else counts that day. Tests 457 to 460 (2026-12-07)
 - feat: Quick workout live page (F75): one tap from Today, running clock, add by name, inline set logging prefilled from the last set, Finish workout summary that ticks the Workout habit, Save as template, Keep logging; survives the app closing; export heading shows minutes. New `quickRun.js`, `quickWorkoutPage.js`, `w3-quick.css`. Tests 450 to 457; cache v63 (2026-12-07)
 - feat: VRS card shows What's new (Eric's updates), 3 shown with its own Show more toggle. Tests 449 to 450; cache v62 (2026-12-07)

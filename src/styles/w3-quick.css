@@ -23,13 +23,13 @@ html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-acc
 
 /* Exercise cards */
 .qw-list { display: grid; gap: 12px; }
-.qw-ex { padding: 16px; border: 1px solid var(--card-border, var(--hairline)); border-radius: 20px; background: var(--card, var(--panel)); }
+.qw-ex { padding: 16px; border: 1px solid var(--card-border, var(--hairline)); border-radius: 20px; background: var(--card); }
 .qw-ex-head { display: flex; align-items: center; gap: 8px; min-height: 44px; }
 .qw-ex-name { flex: 1 1 auto; margin: 0; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; }
 .qw-ex-count { flex: none; font-size: 13px; font-weight: 700; color: var(--dim); }
 .qw-iconbtn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 22px; background: transparent; color: var(--dim); cursor: pointer; }
 .qw-sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; padding: 0; list-style: none; counter-reset: qw; }
-.qw-set { counter-increment: qw; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--mint, var(--pill)); color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qw-set { counter-increment: qw; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--mint); color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .qw-set::before { content: counter(qw); font-size: 12px; font-weight: 700; color: var(--text-dim, var(--dim)); }
 .qw-set.is-warm { background: transparent; border: 1px dashed var(--line); }
 .qw-hint { margin: 2px 0 12px; font-size: 13px; line-height: 18px; color: var(--dim); }
@@ -56,12 +56,12 @@ html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-acc
 .qw-done-k { margin: 0; font-size: 15px; font-weight: 700; color: var(--dim); }
 .qw-done-time { margin: 4px 0 16px; font-size: 48px; line-height: 52px; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .qw-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
-.qw-stat { padding: 12px; border-radius: 16px; background: var(--card, var(--panel)); }
+.qw-stat { padding: 12px; border-radius: 16px; background: var(--card); }
 .qw-stat dt { font-size: 12px; font-weight: 700; color: var(--dim); }
 .qw-stat dd { margin: 2px 0 0; font-size: 20px; line-height: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .qw-stat dd { white-space: nowrap; }
 .qw-stat dd small { font-size: 13px; font-weight: 700; color: var(--dim); }
-.qw-pr { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--mint, var(--pill)); font-size: 14px; font-weight: 700; }
+.qw-pr { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--mint); font-size: 14px; font-weight: 700; }
 .qw-done-list { display: grid; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
 .qw-done-list li { display: grid; gap: 2px; }
 .qw-done-list b { font-size: 15px; }
@@ -70,6 +70,19 @@ html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-acc
 .qw-done-btns { display: grid; gap: 8px; }
 .qw-done-btns .btn { margin: 0; }
 .qw-reopen { justify-self: center; min-height: 44px; }
+/* F77: Sync, Delete and its confirm */
+.qw-sync { margin: 0 0 8px; width: 100%; }
+.qw-synced { margin: 0 0 12px; padding: 10px 14px; border-radius: 14px; background: var(--mint); font-size: 14px; font-weight: 700; }
+.qw-done-links { display: flex; justify-content: space-between; gap: 8px; }
+.qw-done-links .linkbtn { min-height: 44px; }
+.qw-del { color: var(--danger); }
+.qw-confirm { margin-top: 16px; padding: 16px; border-radius: 18px; border: 2px solid var(--danger); background: var(--card); }
+.qw-confirm-t { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.qw-confirm-d { margin: 0 0 12px; font-size: 14px; line-height: 20px; color: var(--dim); }
+.qw-confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qw-confirm-btns .btn { margin: 0; }
+button.btn.qw-danger { background: var(--danger); color: #FFFFFF; border: 0; }
+html[data-theme="dark"] button.btn.qw-danger { color: #17141C; }
 
 /* Press feedback and focus */
 .qw-add-btn:active, .qw-logbtn:active, .qw-finish:active { transform: scale(.97); }

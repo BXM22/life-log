@@ -1,5 +1,6 @@
 // Recent updates shown in Settings > WHAT'S NEW. Newest first. Add a line here when you ship something you'd notice.
 export const UPDATES = [
+  { date: '2026-12-07', text: 'After a quick workout, the summary has Sync now (uploads today to Dropbox) and Delete workout (removes every set from this phone and unticks the Workout habit, after you confirm).' },
   { date: '2026-12-07', text: 'BJJ and runs count as a workout: marking one done (or logging a run\'s distance) in Activities ticks your Workout habit, even on days you don\'t lift.' },
   { date: '2026-12-07', text: 'Quick workout is one tap from Today. It opens one page with a running clock: type an exercise, log weight and reps right there (the next set fills in), and tap Finish workout for a summary. Finishing ticks your Workout habit.' },
   { date: '2026-12-07', text: 'Today matches your morning brief: Readiness, Body & practice, Habits (with 7-day dots) and Sync cards on top, then Kumio and VRS work cards with tick-off Next up rows. Ticks only mark your view; they are never logged or exported.' },

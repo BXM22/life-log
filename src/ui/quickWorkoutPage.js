@@ -3,12 +3,14 @@
 // After Finish the page shows the summary instead.
 //   html:    quickPage(state)
 //   actions: qwAdd (reads #qw-name), logSet (data-i, data-kind; inputs w-i, r-i, s-i, sd-i, ld-i as on the Exercise page),
-//            editExtraOpen (data-name), qwFinish, qwReopen, qwToday, wSaveQuick, wMenuToggle, restOpen
+//            editExtraOpen (data-name), qwFinish, qwReopen, qwToday, wSaveQuick, wMenuToggle, restOpen,
+//            F77: syncNow, qwDeleteAsk, qwDeleteCancel, qwDelete
 //   clock:   [data-qw-clock] with data-start (ms); quickWorkoutActions.js ticks it once a second without a re-render.
 
 import { logicalDate } from '../logic/dates.js';
 import { lastWorking, setsFor, setText } from '../logic/workout.js';
-import { loadRun, runElapsed, clockText, durationText, quickSummary } from '../logic/quickRun.js';
+import { loadRun, runElapsed, clockText, durationText, quickSummary, quickSynced, quickSets } from '../logic/quickRun.js';
+import { isConnected } from '../dropbox/dropbox.js';
 import { prsOn } from '../logic/progress.js';
 import { isChecked } from '../logic/habits.js';
 import { workoutContext } from './workoutNavActions.js';
@@ -90,6 +92,23 @@ function addBar(state) {
   </div>`;
 }
 
+// F77: Sync now uploads today to Dropbox (the existing syncNow); once every set is in, the row says so instead.
+function syncRow(state, s, day) {
+  if (!s.setCount) return '';
+  if (quickSynced(state.entries, day)) return '<p class="qw-synced">Synced to Dropbox.</p>';
+  const connected = (() => { try { return isConnected(); } catch { return false; } })();
+  return `<button class="btn qw-sync" data-action="syncNow">${connected ? 'Sync now' : 'Connect Dropbox to sync'}</button>`;
+}
+
+function deleteConfirm(state, s, day) {
+  const synced = quickSets(state.entries, day).some((e) => e.exportedAt != null);
+  return `<div class="qw-confirm" role="alertdialog" aria-labelledby="qw-confirm-t" aria-describedby="qw-confirm-d">
+    <p class="qw-confirm-t" id="qw-confirm-t">Delete this workout?</p>
+    <p class="qw-confirm-d" id="qw-confirm-d">${s.setCount ? `${s.setCount} ${s.setCount === 1 ? 'set' : 'sets'} from ${s.exercises.length} ${s.exercises.length === 1 ? 'exercise' : 'exercises'} will be removed from this phone, and the Workout habit unticked.` : 'The clock and today\'s exercises will be cleared.'}${synced ? ' The copy already in Dropbox stays.' : ''} This can\'t be undone.</p>
+    <div class="qw-confirm-btns"><button class="btn secondary" data-action="qwDeleteCancel">Cancel</button><button class="btn qw-danger" data-action="qwDelete">Delete workout</button></div>
+  </div>`;
+}
+
 function summary(state, run, day) {
   const s = quickSummary(state.entries, day);
   const prs = prsOn(state.entries, state.stats, day).filter((p) => s.exercises.some((e) => e.name === p.exercise));
@@ -106,11 +125,14 @@ function summary(state, run, day) {
     <p class="qw-done-time">${durationText(runElapsed(run, Date.now()))}</p>
     <dl class="qw-stats">${stat('Exercises', s.exercises.length)}${stat('Sets', s.workingCount)}${stat('Volume', s.volume ? fmtLb(s.volume) : '—')}</dl>
     ${prLine}${list}${habitLine}
+    ${syncRow(state, s, day)}
     <div class="qw-done-btns">
-      <button class="btn" data-action="qwToday">Back to Today</button>
+      <button class="btn${s.setCount && !quickSynced(state.entries, day) ? ' secondary' : ''}" data-action="qwToday">Back to Today</button>
       ${s.exercises.length ? '<button class="btn secondary" data-action="wSaveQuick">Save as template</button>' : ''}
-      <button class="linkbtn qw-reopen" data-action="qwReopen">Keep logging</button>
+      <div class="qw-done-links"><button class="linkbtn" data-action="qwReopen">Keep logging</button>
+        <button class="linkbtn qw-del" data-action="qwDeleteAsk">Delete workout</button></div>
     </div>
+    ${state.qwConfirmDelete ? deleteConfirm(state, s, day) : ''}
   </section>`;
 }
 

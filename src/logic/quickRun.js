@@ -6,6 +6,7 @@
 import { liveEntries } from './entries.js';
 import { setText } from './workout.js';
 import { isQuickId } from './template.js';
+import { isDirty } from './exportBuilder.js';
 
 export const RUN_KEY = 'lifelog.quickRun';
 
@@ -84,3 +85,10 @@ export function quickSummary(entries, day) {
     volume: Math.round(volume),
   };
 }
+
+/** F77: true when today's quick workout has sets and every one is in Dropbox (exported, not edited since). */
+export function quickSynced(entries, day) {
+  const sets = quickSets(entries, day);
+  return sets.length > 0 && sets.every((e) => !isDirty(e));
+}
+

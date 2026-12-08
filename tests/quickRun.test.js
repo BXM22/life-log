@@ -110,3 +110,45 @@ test('Finish ticks the Workout habit only when a working set was logged; Keep lo
   await b.qwFinish();
   assert.deepEqual(calls2, []); // nothing logged, nothing ticked
 });
+
+// ---- F77: Sync and Delete on the summary ----
+import { quickSynced } from '../src/logic/quickRun.js';
+
+test('quickSynced: every quick set exported and not edited since', () => {
+  assert.equal(quickSynced([], day), false);
+  const a = { ...set('Bench press', 135, 8, T), exportedAt: T + 10 };
+  assert.equal(quickSynced([a], day), true);
+  assert.equal(quickSynced([a, set('Bench press', 155, 6, T + 20)], day), false); // a new set is not in Dropbox yet
+  assert.equal(quickSynced([{ ...a, updatedAt: T + 30 }], day), false); // edited after export
+});
+
+test('qwDelete tombstones every quick set, clears the run and pick, and unticks the habit', async () => {
+  const saved = [];
+  const calls = [];
+  const other = set('Squat', 225, 5, T, 'working', 'lower');
+  const state = { entries: [set('Bench press', 135, 8, T), set('Bench press', 155, 6, T + 1), other], tab: 'workout',
+    wSession: '__quick', wSessionDay: day, activities: [] };
+  const a = createQuickWorkoutActions({ state, today: () => day, saveFail: (e) => e.message, saveTemplate: async () => {},
+    setWorkoutHabit: async (d) => { calls.push(d); return true; }, saveEntries: async (es) => { saved.push(...es); } });
+  a.qwDeleteAsk();
+  assert.equal(state.qwConfirmDelete, true);
+  await a.qwDelete();
+  assert.equal(saved.length, 2);
+  assert.ok(saved.every((e) => e.deletedAt));
+  assert.equal(state.entries.find((e) => e.id === other.id).deletedAt, null); // template sets untouched
+  assert.equal(state.qwRun, null);
+  assert.equal(state.wSession, null);
+  assert.equal(state.tab, 'today');
+  assert.deepEqual(calls, [false]);
+  assert.match(state.msg, /2 sets removed/);
+});
+
+test('qwDelete keeps the Workout habit when BJJ still counts today', async () => {
+  const calls = [];
+  const bjj = { id: `bjj-${day}`, type: 'habit_check', date: day, deletedAt: null, updatedAt: T, data: { habit: 'BJJ', done: true } };
+  const state = { entries: [set('Bench press', 135, 8, T), bjj], activities: [{ id: 'bjj', name: 'BJJ', days: [1], done: true, distance: false, sets: false, unit: 'mi' }] };
+  const a = createQuickWorkoutActions({ state, today: () => day, saveFail: (e) => e.message, saveTemplate: async () => {},
+    setWorkoutHabit: async (d) => { calls.push(d); return true; }, saveEntries: async () => {} });
+  await a.qwDelete();
+  assert.deepEqual(calls, []);
+});

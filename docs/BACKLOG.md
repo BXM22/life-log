@@ -99,6 +99,7 @@ Smaller improvements to shipped features, from the design board ideas. Not mocke
 - [x] F74 Today in the Morning Brief layout (Should). Built 2026-12-07. Top cards (Readiness, Habits with 7-day dots, Sync, Body & practice) and a Today's work panel from `brief.json` (Kumio and VRS cards with tick-off Next up and What's new, collapsed Inbox), with `today.json` as the fallback. Ticks are view-only and never exported. Confirmed working on the phone with real Dropbox 2026-12-07. Details in docs/screens/today.md, section "Morning Brief layout".
 - [x] F75 Quick workout live page (Should). Built and shipped 2026-12-07. One tap on Today starts it; one page with a running clock, add-by-name, inline set logging prefilled from the last set, and Finish workout (summary, ticks the Workout habit, Save as template, Keep logging). Survives the app closing. Export heading shows minutes. Details in docs/screens/workout.md, section "Quick workout live page".
 - [x] F76 BJJ and runs count as a workout (Should). Built and shipped 2026-12-07. Marking BJJ or a run done (or logging a run's distance) ticks the Workout habit; unlogging unticks it only when nothing else counts that day. Details in docs/screens/workout.md, Activities.
+- [x] F77 Sync or delete after a quick workout (Should). Built 2026-12-07. The summary offers Sync now (existing upload) and Delete workout (confirm, then removes every quick set, unticks the habit). Details in docs/screens/workout.md, Quick workout live page.
 
 ## Update 2026-11-21: Today polish (F65) and weekly plans (F66)
 

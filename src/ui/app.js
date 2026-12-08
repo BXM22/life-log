@@ -164,7 +164,7 @@ const actions = {
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
   ...createWorkoutNavActions({ state, today }),
   ...createWorkoutSheetActions({ state, today }),
-  ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); }, setWorkoutHabit }),
+  ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); }, setWorkoutHabit, saveEntries }),
   ...createWorkoutHistoryActions({ state }),
   ...createActivityActions({ state, saveEntries, saveFail, inputValue, today, setWorkoutHabit }),
   ...createLibraryActions({ state, today }),
