@@ -1,0 +1,81 @@
+/* Today's work panel from the full morning brief (workPanel.js). Load after forma.css.
+   Colors come only from tokens; the --tw-* fallbacks cover a theme that has not defined a token yet.
+   Text rules start with .tw-panel so they beat forma.css `.panel p` and `h2`. */
+.tw-panel {
+  --tw-card: var(--card, var(--panel));
+  --tw-card-border: var(--card-border, var(--hairline));
+  --tw-mint: var(--mint, var(--pill));
+  --tw-dim: var(--text-dim, var(--dim));
+  --tw-good: var(--good, #2F6F5E);
+  --tw-warn: var(--warn, #8A5A00);
+  --tw-bad: var(--bad, #B3261E);
+  overflow-wrap: anywhere;
+}
+html[data-theme="dark"] .tw-panel {
+  --tw-good: var(--good, #8FD3BE);
+  --tw-warn: var(--warn, #F0C27A);
+  --tw-bad: var(--bad, #F2A29B);
+}
+
+.tw-panel .tw-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 16px; }
+.tw-panel .tw-name { margin: 0; font-size: var(--fs-head); line-height: var(--lh-head); font-weight: 700; letter-spacing: 0; color: var(--text); }
+.tw-panel .tw-updated { font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 600; color: var(--tw-dim); }
+.tw-panel .tw-stale { margin: 0 0 16px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--tw-card-border); background: var(--tw-card); color: var(--tw-warn); font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 600; }
+
+.tw-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 900px) { .tw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.tw-card { background: var(--tw-card); border: 1px solid var(--tw-card-border); border-radius: 18px; padding: 16px; color: var(--text); }
+.tw-inbox { margin-top: 20px; padding-top: 0; padding-bottom: 0; }
+
+.tw-panel .tw-kicker { margin: 0 0 2px; font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 600; color: var(--tw-dim); }
+.tw-panel .tw-title { margin: 0 0 8px; font-size: var(--fs-card); line-height: var(--lh-card); font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.tw-panel .tw-row { margin: 0; padding: 3px 0; font-size: var(--fs-body); line-height: var(--lh-body); color: var(--text); }
+.tw-panel .tw-dim, .tw-panel .tw-row.tw-dim { color: var(--tw-dim); font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.tw-panel .tw-ms { font-weight: 700; }
+.tw-panel .tw-repo { margin-top: 12px; }
+.tw-panel .tw-good { color: var(--tw-good); }
+.tw-panel .tw-warn { color: var(--tw-warn); }
+.tw-panel .tw-bad { color: var(--tw-bad); }
+
+.tw-panel .tw-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; }
+.tw-chip { display: inline-flex; align-items: center; min-height: 28px; padding: 2px 12px; border-radius: 999px; background: var(--tw-mint); color: var(--text); font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 700; }
+.tw-tag { display: inline-block; padding: 0 8px; border-radius: 999px; border: 1px solid currentColor; font-size: 12px; line-height: 18px; font-weight: 700; vertical-align: 1px; }
+
+.tw-sec { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--tw-card-border); }
+.tw-panel .tw-sub { margin: 0 0 4px; font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 700; letter-spacing: 0; color: var(--tw-dim); }
+.tw-list { margin: 0; padding-left: 20px; font-size: var(--fs-body); line-height: var(--lh-body); }
+.tw-list li { padding: 3px 0; }
+.tw-list li::marker { color: var(--tw-dim); }
+
+/* Check rows: a real button, so Space and Enter work through the app's click delegation. */
+.tw-check { display: flex; align-items: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 10px 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tw-check + .tw-check { border-top: 1px solid var(--tw-card-border); }
+.tw-box { flex: none; width: 22px; height: 22px; margin-top: 0; border: 2px solid var(--lav-line); border-radius: 50%; background: var(--tw-card); display: flex; align-items: center; justify-content: center; }
+.tw-check[aria-checked="true"] .tw-box { background: var(--accent); border-color: var(--accent); }
+.tw-check[aria-checked="true"] .tw-box::after { content: ''; width: 6px; height: 11px; margin-top: -2px; border: solid var(--on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.tw-ctext { flex: 1; min-width: 0; }
+.tw-short { font-size: var(--fs-body); line-height: var(--lh-body); font-weight: 700; }
+.tw-check[aria-checked="true"] .tw-short { text-decoration: line-through; color: var(--tw-dim); }
+.tw-why { display: block; font-size: var(--fs-meta); line-height: var(--lh-meta); font-weight: 500; color: var(--tw-dim); }
+
+.tw-deliv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: var(--fs-meta); line-height: var(--lh-meta); }
+.tw-deliv dt { font-weight: 700; white-space: nowrap; color: var(--text); }
+.tw-deliv dd { margin: 0; color: var(--text); }
+
+.tw-more { min-height: 44px; padding: 0 4px; margin-top: 2px; border: 0; background: transparent; color: var(--text); font: inherit; font-size: var(--fs-meta); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.tw-inbox-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.tw-inbox-name { font-weight: 700; }
+.tw-inbox-head .tw-dim { flex: 1; }
+.tw-inbox-head[aria-expanded="true"] .chev-ico { transform: rotate(90deg); }
+.tw-inbox-list { padding-left: 0; list-style: none; }
+.tw-inbox-list li { display: flex; gap: 8px; align-items: baseline; }
+.tw-inbox-list .tw-chip { flex: none; }
+.tw-inbox .tw-row.tw-dim { padding-bottom: 16px; }
+.tw-inbox-list:last-child { padding-bottom: 16px; }
+
+.tw-check:focus-visible, .tw-more:focus-visible, .tw-inbox-head:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 12px; }
+.tw-check:active, .tw-more:active, .tw-inbox-head:active { opacity: .75; }
+.tw-inbox-head .chev-ico { transition: transform .15s ease; }
+@media (prefers-reduced-motion: reduce) { .tw-inbox-head .chev-ico { transition: none; } }

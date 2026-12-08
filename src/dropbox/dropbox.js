@@ -6,6 +6,7 @@
 const STORE_KEY = 'lifelog.dropbox';
 export const DEFAULT_FOLDER = '/myVault/sources/life-log';
 export const BRIEF_PATH = '/myVault/_agent/brief/today.json';
+export const BRIEF_FULL_PATH = '/myVault/_agent/brief/brief.json';
 const BLOCK = 4 * 1024 * 1024;
 
 const load = () => {
@@ -128,11 +129,11 @@ const DOWNLOAD_ERRORS = {
 const downloadError = (code) => Object.assign(new Error(DOWNLOAD_ERRORS[code]), { code });
 
 /**
- * Read the morning brief as text. Read only, and only BRIEF_PATH is allowed. Every failure throws an
+ * Read the morning brief as text. Read only, and only BRIEF_PATH or BRIEF_FULL_PATH is allowed. Every failure throws an
  * Error with a fixed message and a code: 'not_found', 'missing_scope' or 'other'.
  */
 export async function downloadText(path) {
-  if (path !== BRIEF_PATH) throw downloadError('other');
+  if (path !== BRIEF_PATH && path !== BRIEF_FULL_PATH) throw downloadError('other');
   let status;
   let body;
   try {

@@ -1,40 +1,24 @@
-// TODAY tab (F65 layout): habits hero, workout card, Today's work card (F73), sync notice, Log/Learn/Notes panel, Recent row.
+// TODAY tab (Morning Brief layout): top cards (Readiness, Body & practice, Habits, Sync), workout card, Today's work panel, Log/Learn/Notes panel, Recent row.
 //   html:    todayView(state)
 //   actions: toggleHabit, toggleRestDay, openManageHabits, openTodayWin, wSheetOpen, wSessionClear, syncNow, tab, demo
 
 import { logicalDate } from '../logic/dates.js';
 import { isChecked, isRestDay } from '../logic/habits.js';
-import { streakWithStats } from '../logic/retainedStats.js';
 import { liveEntries } from '../logic/entries.js';
 import * as workout from '../logic/workout.js';
-import * as syncStatus from '../logic/syncStatus.js';
 import { sessionById } from '../logic/template.js';
-import { habitsHeader, recentHeader, logSummary, learnSummary, notesSummary } from '../logic/todayWin.js';
-import { esc, streakText } from './format.js';
+import { recentHeader, logSummary, learnSummary, notesSummary } from '../logic/todayWin.js';
+import { esc } from './format.js';
 import { chevronRight, swapIcon } from './icons.js';
 import { todayWindow } from './todayWindows.js';
 import { quickAddButton, quickAddSheet } from './quickAddView.js';
 import { manageHabitsSheet } from './manageHabitsView.js';
 import { sheetLayer } from './workoutSheets.js';
-import { briefCardHtml } from './briefCard.js';
+import { workPanelHtml } from './workPanel.js';
+import { todayGridHtml } from './todayGrid.js';
 
 const today = (state) => logicalDate(Date.now(), state.dayStartHour);
 const SWITCH = 'data-action="wSheetOpen" data-sheet="switch"';
-
-function habitsHero(state, day, scheduled) {
-  const done = state.habits.filter((h) => isChecked(state.entries, h, day)).length;
-  const rows = state.habits.map((h) => {
-    const checked = isChecked(state.entries, h, day);
-    const streak = streakText(streakWithStats(state.entries, h.name, day, state.stats));
-    const after = h.id === 'workout' && !checked && scheduled;
-    const right = after ? 'After your workout' : streak;
-    return `<div class="habit"><label class="check"><input type="checkbox" data-action="toggleHabit" data-habit="${esc(h.id)}" ${checked ? 'checked' : ''}>
-      <span>${esc(h.name)}</span></label>${right ? `<span class="streak">${esc(right)}</span>` : ''}</div>`;
-  }).join('');
-  const manage = `<button class="hero-manage" data-action="openManageHabits"><span>Manage habits</span>${chevronRight}</button>`;
-  if (!rows) return `<div class="panel hero"><h2 class="hero-title">No habits yet.</h2>${manage}</div>`;
-  return `<div class="panel hero"><h2 class="hero-title">${esc(habitsHeader(done, state.habits.length))}</h2>${rows}${manage}</div>`;
-}
 
 function restButton(state) {
   const habit = state.habits.find((h) => h.id === 'workout');
@@ -59,14 +43,6 @@ function workoutCard(state, s) {
     <div class="wcard-btns"><button class="btn" data-action="startWorkout">Start workout</button>${restButton(state)}</div></div>`;
 }
 
-function syncNoticeHtml(state) {
-  if (typeof syncStatus.syncNotice !== 'function') return '';
-  const n = syncStatus.syncNotice({ pending: syncStatus.waitingCount(state), lastExportAt: state.lastExportAt, storageProtected: !state.storageLine, now: Date.now() });
-  if (!n.show) return '';
-  return `<div class="syncnote"><div class="syncnote-txt"><b>${esc(n.title)}</b><span>${esc(n.hint)}</span></div>
-    <button class="btn secondary" data-action="syncNow">Sync now</button></div>`;
-}
-
 function rowsPanel(state, day) {
   const p = state.practice;
   const running = p && p.startAt != null ? (p.area || true) : false;
@@ -86,10 +62,9 @@ export function todayView(state) {
   const recent = liveEntries(state.entries);
   const id = workout.pickedFor(state, day) || workout.sessionForDate(day, state.planDays); // today's pick (incl. a quick workout), else the schedule
   const s = id && sessionById(id);
-  return `<div class="today">${habitsHero(state, day, Boolean(s))}
+  return `<div class="today">${todayGridHtml(state, { day, now: Date.now() })}
     ${workoutCard(state, s)}
-    ${briefCardHtml(state)}
-    ${syncNoticeHtml(state)}
+    ${workPanelHtml(state)}
     ${rowsPanel(state, day)}
     ${recentRow(recent)}</div>
     ${quickAddButton()}${quickAddSheet(state)}${manageHabitsSheet(state)}${sheetLayer(state)}`;

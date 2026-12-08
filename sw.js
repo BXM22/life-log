@@ -1,7 +1,7 @@
 // Life Log service worker: cache-first app shell so the app opens offline.
 // Shell files are fetched network-first (cache is the offline fallback), so deploys
 // show up on the next open without re-adding the bookmark. Bump CACHE only to drop stale entries.
-const CACHE = 'life-log-shell-v60';
+const CACHE = 'life-log-shell-v61';
 const FONT_CACHE = 'life-log-fonts-v1';
 
 const SHELL = [
@@ -26,6 +26,8 @@ const SHELL = [
   'src/styles/w3-history.css',
   'src/styles/w3-switch.css',
   'src/styles/win-brief.css',
+  'src/styles/today-grid.css',
+  'src/styles/today-work.css',
   'src/logic/quickAdd.js',
   'src/logic/studySubjects.js',
   'src/ui/quickAddView.js',
@@ -54,6 +56,10 @@ const SHELL = [
   'src/logic/autoSync.js',
   'src/ui/briefCard.js',
   'src/logic/briefCard.js',
+  'src/logic/brief.js',
+  'src/logic/todayStats.js',
+  'src/ui/todayGrid.js',
+  'src/ui/workPanel.js',
   'src/ui/syncChip.js',
   'src/logic/syncStatus.js',
   'src/ui/manageHabitsView.js',
