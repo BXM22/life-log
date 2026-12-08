@@ -70,7 +70,7 @@ function kumioCard(k, forDate, checks, more) {
   </section>`;
 }
 
-function vrsCard(v, forDate, checks, today, now) {
+function vrsCard(v, forDate, checks, today, now, more) {
   const chips = chip(daysUntilText(v.m1DemoStart, today)) + chip(checkInText(v.checkIn, now));
   const repo = v.repo ? [v.repo.branch, v.repo.lastCommit, v.repo.uncommitted ? `uncommitted: ${v.repo.uncommitted}` : '']
     .filter(Boolean).join(' · ') : '';
@@ -80,6 +80,7 @@ function vrsCard(v, forDate, checks, today, now) {
     ${chips ? `<p class="tw-chips">${chips}</p>` : ''}
     ${v.weekLabel ? `<p class="tw-row">${esc(v.weekLabel)}</p>` : ''}
     ${sec('Next up', checkRows(v.nextUp, forDate, 'vrs', checks))}
+    ${sec("What's new", whatsNewHtml(v.whatsNew, 'vrs', more))}
     ${sec('Deliverables', delivHtml(v.deliverables))}
     ${sec('Waiting on Eric', list(v.waitingOnEric))}
     ${repo ? `<p class="tw-row tw-dim tw-repo">${esc(repo)}</p>` : ''}
@@ -110,7 +111,7 @@ export function workPanelHtml(state, {
   const checks = readChecks();
   const cards = [
     full.kumio ? kumioCard(full.kumio, full.forDate, checks, b.more) : '',
-    full.vrs ? vrsCard(full.vrs, full.forDate, checks, today, now) : '',
+    full.vrs ? vrsCard(full.vrs, full.forDate, checks, today, now, b.more) : '',
   ].join('');
   return `<section class="panel tw-panel" aria-label="Today's work">
     <header class="tw-head"><h2 class="tw-name">Today's work</h2>${full.updatedText ? `<span class="tw-updated">${esc(full.updatedText)}</span>` : ''}</header>

@@ -31,6 +31,7 @@ const full = (over = {}) => ({
     },
     vrs: {
       checkIn: { weekday: 3, hour: 9, minute: 30 },
+      whatsNew: [1, 2, 3, 4].map((n) => ({ date: `12/0${n}`, source: 'Slack', sender: 'Eric', gist: `Eric says ${n}` })),
       m1DemoStart: '2026-12-10',
       weekLabel: 'Week 3: schema live',
       deliverables: [{ tag: 'M1-1 Adapter', status: 'Done', state: 'good' }, { tag: 'M1-3 Pipeline', status: 'Pending', state: 'warn' }],
@@ -119,6 +120,18 @@ test("What's new shows 3 and a toggle; briefMore expands it", async () => {
     const open = render(fullState({}, { more: { kumio: true } }));
     assert.match(open, /News 5/);
     assert.match(open, /Show less/);
+  });
+});
+
+test("VRS What's new shows 3 with its own toggle", async () => {
+  await withStorage(memoryStorage(), async () => {
+    const closed = render(fullState());
+    assert.match(closed, /Eric says 3/);
+    assert.doesNotMatch(closed, /Eric says 4/);
+    assert.match(closed, /data-action="briefMore" data-sec="vrs" aria-expanded="false">Show 1 more/);
+    const open = render(fullState({}, { more: { vrs: true } }));
+    assert.match(open, /Eric says 4/);
+    assert.doesNotMatch(open, /News 4/); // the Kumio list stays folded
   });
 });
 
