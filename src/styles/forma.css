@@ -38,6 +38,9 @@
   --dot: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --tabbar-h: 76px; /* bottom tab bar (about 75 px) + 1; Workout v2 pages reserve this plus safe area */
   --code: ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Morning Brief tokens (Today layout, shared with the brief) */
+  --card: #FFFFFF; --card-border: #CDB8DC; --border: #B9A3CA; --mint: #CCE5E3; --mint-mid: #A9CFCC;
+  --text-dim: #46424D; --good: #2F6F5E; --warn: #8A5A00; --bad: #B3261E;
 }
 
 /* Forma dark: warm surfaces, same peach accent (not Signalbox orange). */
@@ -70,6 +73,8 @@ html[data-theme="dark"] {
   --heat-hot: #B9A3CA;
   --bar-metal: #7D7390;
   --muted: #B3AABD;
+  --card: #221E2A; --card-border: #3A3347; --border: #6F6585; --mint: #233A39; --mint-mid: #35605D;
+  --text-dim: #B3AABD; --good: #7FC8B2; --warn: #E8B65A; --bad: #E57373;
 }
 
 html { background: var(--bg); }
