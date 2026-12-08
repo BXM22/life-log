@@ -1,0 +1,69 @@
+/* TODAY top row (Morning Brief layout): Readiness hero, Body & practice, Habits, Sync.
+   Tokens only (forma.css defines them for light and dark). Breakpoints follow the brief:
+   1 col < 900px, 2 cols, 3 cols >= 1200px (Body spans the row), 4 cols >= 1760px. */
+
+.tg-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: stretch; margin-bottom: 20px; }
+.tg-hero { order: 1; } .tg-habits { order: 2; } .tg-sync { order: 3; } .tg-body { order: 4; }
+@media (min-width: 900px) {
+  .tg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tg-body { grid-column: 1 / -1; }
+  .tg-body .tg-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) { .tg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1760px) {
+  .tg-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .tg-body { grid-column: auto; order: 2; } .tg-habits { order: 3; } .tg-sync { order: 4; }
+  .tg-body .tg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.tg-card { display: flex; flex-direction: column; min-width: 0; margin: 0; padding: 16px; background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; color: var(--text); }
+.tg-kicker { margin: 0 0 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-dim); }
+.tg-title { margin: 0 0 12px; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+
+/* 1. Readiness hero (the one lavender card) */
+.tg-hero { background: var(--lav); border-color: var(--lav-line); }
+.tg-ring-row { display: flex; align-items: center; gap: 14px; }
+.tg-ring { flex: none; }
+.tg-ring-track { stroke: var(--card-border); }
+.tg-ring-fill { stroke: var(--lav-line); transition: stroke-dashoffset .4s ease; }
+.tg-ring-txt { display: flex; flex-direction: column; }
+.tg-ring-pct { font-size: 28px; line-height: 34px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.tg-ring-sub { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+.tg-wx { margin: auto 0 0; padding-top: 12px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-dim); }
+
+/* 2. Body & practice */
+.tg-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.tg-stat { display: flex; flex-direction: column; min-width: 0; padding: 12px; border: 1px solid var(--card-border); border-radius: 14px; }
+.tg-stat-k { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-dim); }
+.tg-stat-v { margin-top: 2px; font-size: 22px; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+.tg-stat-s { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--text-dim); }
+
+/* 3. Habits */
+.tg-habit-list { margin: 0; padding: 0; list-style: none; }
+.tg-habit { display: flex; align-items: center; gap: 12px; padding: 4px 0; border-top: 1px solid var(--card-border); }
+.tg-habit:first-child { border-top: 0; }
+.tg-check { display: flex; flex: 1; align-items: center; gap: 12px; min-width: 0; min-height: 44px; cursor: pointer; }
+.tg-check input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.tg-habit-txt { display: flex; flex-direction: column; min-width: 0; }
+.tg-habit-name { overflow: hidden; font-size: 15px; line-height: 22px; font-weight: 700; color: var(--text); text-overflow: ellipsis; white-space: nowrap; }
+.tg-streak { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--text-dim); }
+.tg-dots { display: flex; flex: none; gap: 4px; }
+.tg-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--card-border); background: transparent; }
+.tg-dot.is-done { background: var(--good); border-color: var(--good); }
+.tg-dot.is-missed { border: 2px solid var(--bad); }
+.tg-dot.is-none { border-color: var(--card-border); }
+.tg-empty { margin: 0; font-size: 15px; color: var(--text-dim); }
+.tg-manage { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 44px; margin-top: auto; padding: 8px 0 0; border: 0; border-top: 1px solid var(--card-border); background: transparent; color: var(--text); font: inherit; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; }
+
+/* 4. Sync */
+.tg-sync-n { margin: 0 0 16px; font-size: 15px; line-height: 22px; color: var(--text-dim); }
+.tg-sync-n.is-pending { color: var(--warn); font-weight: 700; }
+.tg-sync .btn { min-height: 48px; margin: auto 0 0; padding: 0 20px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+
+.tg-card :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+
+@media (prefers-reduced-motion: reduce) { .tg-ring-fill { transition: none; } }
+
+/* Wide screens: the app column is capped at 440px for phone use. The Today tab (grid view, not a
+   Log/Learn/Notes window) widens so the brief's breakpoints have room. Other tabs keep the cap. */
+@media (min-width: 900px) { #app:has(.tg-grid) { max-width: 1760px; } }
