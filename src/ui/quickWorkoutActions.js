@@ -2,16 +2,20 @@
 //   actions: wSwitchTo (data-id, one tap, offers Undo), wSwitchUndo, wQuickLabel (data-label), wQuickStart, wSaveQuick,
 //            F75 live page: qwAdd (reads #qw-name), qwFinish, qwReopen, qwToday, qwResume,
 //            F77 summary: qwDeleteAsk, qwDeleteCancel, qwDelete (Sync uses the existing syncNow)
+//            F78 one set: qwSetMenu (data-id, toggles), qwSetMenuClose, qwEditSet (data-id), qwEditCancel,
+//            qwSaveSet (data-id, data-n, data-i; reads w-/r-/s-{i}), qwDeleteSet (data-id, data-n, offers Undo), qwRestoreSet
 //   state:   wSession / wSessionDay (today-only pick, shared with workoutSheetActions.js), wQuickLabel (chip key or null),
 //            undo ({ msg, action: 'wSwitchUndo', prev } while the toast shows; app.js runs undo.action),
 //            qwRun (today's run { day, startAt, finishedAt }, mirrored in localStorage lifelog.quickRun),
 //            qwTicked (true when Finish ticked the Workout habit, so Keep logging can untick it),
-//            qwConfirmDelete (true while the summary asks 'Delete this workout?')
+//            qwConfirmDelete (true while the summary asks 'Delete this workout?'),
+//            qwSetMenu (entry id whose set menu is open, or null), qwEditSet (entry id being edited inline, or null),
+//            undo ({ msg, action: 'qwRestoreSet', entry } after a single set is deleted; entry is the pre-delete set)
 
 import { getSessions, setTemplate, sessionById, quickId, isQuickId, QUICK_LABELS } from '../logic/template.js';
 import { activeSessionId, pickedFor } from '../logic/workout.js';
 import { extrasFor, saveExtras, addExtra } from '../logic/extras.js';
-import { deleteEntry } from '../logic/entries.js';
+import { deleteEntry, editEntry, parseEdit } from '../logic/entries.js';
 import { workoutByActivity } from '../logic/activities.js';
 import { sessionFromExtras } from '../logic/templateEdit.js';
 import { loadRun, saveRun, startRun, finishRun, reopenRun, runElapsed, clockText, durationText, quickSets } from '../logic/quickRun.js';
@@ -45,7 +49,8 @@ function bindKeys() {
 // Focus after the re-render. Skipped outside a browser (tests).
 const focusLater = (find) => { if (typeof document !== 'undefined') setTimeout(() => find(document)?.focus({ preventScroll: true }), 60); };
 
-export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail, setWorkoutHabit = async () => false, saveEntries = async () => {} }) {
+export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail, setWorkoutHabit = async () => false, saveEntries = async () => {},
+  inputValue = (id) => (typeof document !== 'undefined' ? document.getElementById(id)?.value ?? '' : '') }) {
   state.wQuickLabel = null;
   state.qwRun = store() ? loadRun(store(), today()) : null;
   state.qwTicked = false;
@@ -57,6 +62,13 @@ export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail
   const goWorkout = () => Object.assign(state, { tab: 'workout', todayWin: null, restOpen: false, libWin: false, tWin: false, tScreen: null, wHistory: false, wEx: null, wSheet: null, wMenu: null });
   const prevPick = () => ({ session: state.wSession ?? null, day: state.wSessionDay ?? null });
   const closeSheet = () => { state.wSheet = null; state.wSheetPick = null; state.wMenu = null; };
+  const liveSet = (id) => state.entries.find((e) => e.id === id && e.type === 'lift_set' && !e.deletedAt);
+  // Save one changed entry and swap it into state.entries. False (with the message set) when the save fails.
+  const putEntry = async (e) => {
+    try { await saveEntries([e]); } catch (err) { state.msg = saveFail(err); return false; }
+    state.entries = state.entries.map((x) => (x.id === e.id ? e : x));
+    return true;
+  };
 
   return {
     // Template card tap: switch today right away, keep the old pick for Undo.
@@ -161,6 +173,44 @@ export function createQuickWorkoutActions({ state, today, saveTemplate, saveFail
       Object.assign(state, { tab: 'today', wEx: null, wSheet: null, wMenu: null });
       state.msg = gone.length ? `Workout deleted: ${gone.length} ${gone.length === 1 ? 'set' : 'sets'} removed.` : 'Workout deleted.';
       top();
+    },
+    // F78: fix one logged set. The ... menu offers Edit (inline boxes in the card) and Delete (Undo in the toast).
+    qwSetMenu: (el) => { const id = el.dataset.id; state.qwSetMenu = state.qwSetMenu === id ? null : id; state.qwEditSet = null; },
+    qwSetMenuClose: () => { state.qwSetMenu = null; },
+    qwEditSet: (el) => {
+      const id = el.dataset.id;
+      state.qwEditSet = id; state.qwSetMenu = null; state.msg = '';
+      focusLater((d) => d.querySelector(`[data-id="${String(id).replace(/["\\]/g, '\\$&')}"]`)?.closest('.qw-ex')?.querySelector('.qw-in'));
+    },
+    qwEditCancel: () => { state.qwEditSet = null; },
+    qwSaveSet: async (el) => {
+      const entry = liveSet(el.dataset.id);
+      if (!entry) { state.qwEditSet = null; return; }
+      const i = el.dataset.i;
+      const r = parseEdit(entry, { weight: inputValue(`w-${i}`), reps: inputValue(`r-${i}`), seconds: inputValue(`s-${i}`) });
+      if (r.error) { state.msg = r.error; return; } // stay in edit mode so the user can fix it
+      if (!(await putEntry(editEntry(entry, r.data, Date.now())))) return;
+      state.qwEditSet = null;
+      state.pr = null;
+      state.msg = `Set ${el.dataset.n} updated.`;
+    },
+    qwDeleteSet: async (el) => {
+      const entry = liveSet(el.dataset.id);
+      if (!entry) { state.qwSetMenu = null; return; }
+      if (!(await putEntry(deleteEntry(entry, Date.now())))) return;
+      state.qwSetMenu = null; state.qwEditSet = null; state.pr = null;
+      state.msg = `Set ${el.dataset.n} removed.`;
+      state.undo = { msg: state.msg, action: 'qwRestoreSet', entry };
+    },
+    // Undo: bring the set back. Stamped from the current tombstone so the restore always wins over the delete.
+    qwRestoreSet: async () => {
+      const entry = state.undo?.entry;
+      state.undo = null;
+      if (!entry) return;
+      const tomb = state.entries.find((e) => e.id === entry.id) ?? entry;
+      if (!(await putEntry(editEntry(tomb, entry.data, Date.now())))) return;
+      state.pr = null;
+      state.msg = 'Set restored.';
     },
     qwToday: () => { Object.assign(state, { tab: 'today', wEx: null, wSheet: null, wMenu: null }); state.msg = ''; top(); },
 

@@ -5,6 +5,8 @@
 //   actions: qwAdd (reads #qw-name), logSet (data-i, data-kind; inputs w-i, r-i, s-i, sd-i, ld-i as on the Exercise page),
 //            editExtraOpen (data-name), qwFinish, qwReopen, qwToday, wSaveQuick, wMenuToggle, restOpen,
 //            F77: syncNow, qwDeleteAsk, qwDeleteCancel, qwDelete
+//            F78: qwSetMenu (data-id, data-n), qwSetMenuClose, qwEditSet (data-id, data-n, data-i), qwDeleteSet (data-id, data-n),
+//            qwSaveSet (data-id, data-n, data-i; same inputs as logSet), qwEditCancel. Reads state.qwSetMenu / state.qwEditSet (entry id | null).
 //   clock:   [data-qw-clock] with data-start (ms); quickWorkoutActions.js ticks it once a second without a re-render.
 
 import { logicalDate } from '../logic/dates.js';
@@ -45,6 +47,28 @@ function prefill(state, i, ex, today) {
   };
 }
 
+/** F78: editing a logged set fills the row from that set, not from the draft. */
+function fromEntry(d) {
+  return { w: val(d.weight), r: val(d.reps), s: val(d.seconds), sd: d.side === 'R' ? 'R' : 'L', ld: d.load ?? 'resistance' };
+}
+
+/** F78: one logged set as a button that opens its Edit / Delete menu. n is its 1-based place in today's sets. */
+export function setChip(e, n, { open = false, editing = false } = {}) {
+  const text = setText(e.data);
+  const cls = `qw-set${e.data.kind === 'warmup' ? ' is-warm' : ''}${open ? ' is-open' : ''}${editing ? ' is-editing' : ''}`;
+  return `<li><button type="button" class="${cls}" data-action="qwSetMenu" data-id="${esc(e.id)}" data-n="${n}" aria-haspopup="menu" aria-expanded="${open}" aria-label="Set ${n}, ${esc(text)}. Options">${esc(text)}</button></li>`;
+}
+
+/** F78: the menu under a card's sets for the set you tapped. i is the exercise index (for the edit row). */
+export function setMenu(e, n, i) {
+  const id = esc(e.id);
+  return `<div class="qw-setmenu" role="menu" aria-label="Set ${n} options">
+    <button type="button" class="qw-setmenu-btn" role="menuitem" data-action="qwEditSet" data-id="${id}" data-n="${n}" data-i="${i}">Edit set ${n}</button>
+    <button type="button" class="qw-setmenu-btn is-danger" role="menuitem" data-action="qwDeleteSet" data-id="${id}" data-n="${n}">Delete set ${n}</button>
+    <button type="button" class="qw-setmenu-btn is-quiet" role="menuitem" data-action="qwSetMenuClose">Cancel</button>
+  </div>`;
+}
+
 function field(id, label, value, attrs) {
   return `<label class="qw-field" for="${id}"><span class="qw-field-l">${label}</span>
     <input id="${id}" class="qw-in" ${attrs} value="${esc(value)}" autocomplete="off" data-qw-set></label>`;
@@ -53,25 +77,31 @@ function field(id, label, value, attrs) {
 function exCard(state, x, day) {
   const { ex, i } = x;
   const today = setsFor(state.entries, day, ex.name);
-  const v = prefill(state, i, ex, today);
+  const menuN = today.findIndex((e) => e.id === state.qwSetMenu) + 1;
+  const editN = today.findIndex((e) => e.id === state.qwEditSet) + 1;
+  const editing = editN ? today[editN - 1] : null;
+  const v = editing ? fromEntry(editing.data) : prefill(state, i, ex, today);
   const cali = ex.equipment === 'calisthenics';
   const inputs = [];
   if (ex.mode !== 'bodyweight' || cali) inputs.push(field(`w-${i}`, cali ? 'Added lb' : 'Weight lb', v.w, 'type="number" inputmode="decimal" min="0" max="1000" step="2.5"'));
   if (ex.mode === 'timed') inputs.push(field(`s-${i}`, 'Seconds', v.s, 'type="number" inputmode="numeric" min="1" max="3600"'));
   else inputs.push(field(`r-${i}`, 'Reps', v.r, 'type="number" inputmode="numeric" min="1" max="100"'));
   const side = ex.perSide ? `<label class="qw-field qw-field-sm" for="sd-${i}"><span class="qw-field-l">Side</span>
-      <select id="sd-${i}" class="qw-in">${['L', 'R'].map((s) => `<option ${v.sd === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>` : '';
+      <select id="sd-${i}" class="qw-in"${editing ? ' disabled' : ''}>${['L', 'R'].map((s) => `<option ${v.sd === s ? 'selected' : ''}>${s}</option>`).join('')}</select></label>` : '';
   const load = cali ? `<input type="hidden" id="ld-${i}" value="${esc(v.ld)}">` : '';
   const sets = today.length
-    ? `<ol class="qw-sets" aria-label="${esc(ex.name)} sets">${today.map((e) => `<li class="qw-set${e.data.kind === 'warmup' ? ' is-warm' : ''}">${esc(setText(e.data))}</li>`).join('')}</ol>`
+    ? `<ol class="qw-sets" aria-label="${esc(ex.name)} sets">${today.map((e, k) => setChip(e, k + 1, { open: k + 1 === menuN, editing: k + 1 === editN })).join('')}</ol>${menuN ? setMenu(today[menuN - 1], menuN, i) : ''}`
     : `<p class="qw-hint">${lastWorking(state.entries, state.stats, ex.name) ? 'Filled in from last time.' : 'No sets yet.'}</p>`;
   const edit = x.kind === 'extra'
     ? `<button class="qw-iconbtn" data-action="editExtraOpen" data-name="${esc(ex.name)}" aria-label="Edit ${esc(ex.name)}">${PEN}</button>` : '';
   return `<article class="qw-ex" aria-label="${esc(ex.name)}">
     <header class="qw-ex-head"><h2 class="qw-ex-name">${esc(ex.name)}</h2>${today.length ? `<span class="qw-ex-count">${plural(today.length, 'set')}</span>` : ''}${edit}</header>
     ${sets}
-    <div class="qw-log">${inputs.join('')}${side}${load}
-      <button class="qw-logbtn" data-action="logSet" data-kind="working" data-i="${i}">Log set</button></div>
+    ${editing ? `<div class="qw-editbar"><span class="qw-editbar-t">Editing set ${editN}</span><button class="linkbtn qw-editcancel" data-action="qwEditCancel">Cancel</button></div>` : ''}
+    <div class="qw-log${editing ? ' is-editing' : ''}">${inputs.join('')}${side}${load}
+      ${editing
+    ? `<button class="qw-logbtn" data-action="qwSaveSet" data-id="${esc(editing.id)}" data-n="${editN}" data-i="${i}">Save set ${editN}</button>`
+    : `<button class="qw-logbtn" data-action="logSet" data-kind="working" data-i="${i}">Log set</button>`}</div>
   </article>`;
 }
 

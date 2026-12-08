@@ -164,7 +164,7 @@ const actions = {
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
   ...createWorkoutNavActions({ state, today }),
   ...createWorkoutSheetActions({ state, today }),
-  ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); }, setWorkoutHabit, saveEntries }),
+  ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); }, setWorkoutHabit, saveEntries, inputValue }),
   ...createWorkoutHistoryActions({ state }),
   ...createActivityActions({ state, saveEntries, saveFail, inputValue, today, setWorkoutHabit }),
   ...createLibraryActions({ state, today }),
@@ -189,7 +189,7 @@ const actions = {
     clearTemplate: async () => { if (state.storageOk) await clearTemplate(); },
   }),
 
-  tab: (el) => { expireSessionPick(state); state.tab = el.dataset.tab; state.msg = ''; state.editId = null; state.histWin = null; state.syncModal = null; state.wipeTick = false; state.restOpen = false; state.todayWin = null; state.manageHabits = false; state.wEx = null; state.wDraft = {}; state.wSheet = null; state.wAct = null; state.wActForm = null; state.wMenu = null; state.plates = null; state.tWin = false; state.libWin = false; state.svPage = null; state.stPage = null; state.stSheet = null; state.stDayPick = null; state.libEdit = null; state.tScreen = null; state.tplDraft = null; state.tEdit = null; state.wHistory = false; window.scrollTo(0, 0); },
+  tab: (el) => { expireSessionPick(state); state.tab = el.dataset.tab; state.msg = ''; state.editId = null; state.histWin = null; state.syncModal = null; state.wipeTick = false; state.restOpen = false; state.todayWin = null; state.manageHabits = false; state.wEx = null; state.wDraft = {}; state.wSheet = null; state.wAct = null; state.wActForm = null; state.wMenu = null; state.plates = null; state.tWin = false; state.libWin = false; state.svPage = null; state.stPage = null; state.stSheet = null; state.stDayPick = null; state.libEdit = null; state.tScreen = null; state.tplDraft = null; state.tEdit = null; state.wHistory = false; state.qwSetMenu = null; state.qwEditSet = null; window.scrollTo(0, 0); },
 
   dismissMsg: () => { state.msg = ''; },
 
@@ -503,10 +503,10 @@ $app.addEventListener('click', (ev) => {
   if (!el || el.disabled || el.tagName === 'SELECT' || el.tagName === 'INPUT') return;
   dispatch(el);
 });
-// Escape closes the open dropdown first, then the open sheet (Workout v2).
+// Escape closes the open dropdown first, then a Quick workout set menu or set edit (F78), then the open sheet (Workout v2).
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
-  if (state.wMenu) { actions.wMenuClose(); render(); } else if (state.wSheet) { actions.wSheetClose(); render(); } else if (state.stSheet) { actions.stSheetClose(); render(); } else if (state.syncModal) { actions.closeModal(); render(); } else if (state.tab === 'history' && state.editId) { actions.cancelEdit(); render(); }
+  if (state.wMenu) { actions.wMenuClose(); render(); } else if (state.qwSetMenu) { actions.qwSetMenuClose(); render(); } else if (state.qwEditSet) { actions.qwEditCancel(); render(); } else if (state.wSheet) { actions.wSheetClose(); render(); } else if (state.stSheet) { actions.stSheetClose(); render(); } else if (state.syncModal) { actions.closeModal(); render(); } else if (state.tab === 'history' && state.editId) { actions.cancelEdit(); render(); }
 });
 $app.addEventListener('scroll', rest.onScroll, true); // the rest-time wheels scroll without a re-render
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rest.resume(); });

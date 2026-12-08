@@ -28,10 +28,31 @@ html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-acc
 .qw-ex-name { flex: 1 1 auto; margin: 0; font-size: 18px; line-height: 24px; font-weight: 800; letter-spacing: -0.01em; }
 .qw-ex-count { flex: none; font-size: 13px; font-weight: 700; color: var(--dim); }
 .qw-iconbtn { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; border-radius: 22px; background: transparent; color: var(--dim); cursor: pointer; }
-.qw-sets { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; padding: 0; list-style: none; counter-reset: qw; }
-.qw-set { counter-increment: qw; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border-radius: 16px; background: var(--mint); color: var(--text); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.qw-sets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px; padding: 0; list-style: none; counter-reset: qw; }
+.qw-sets > li { display: flex; }
+/* F78: each set is a button that opens Edit / Delete. 44px tall for touch; the border is always there so states never shift layout. */
+.qw-set { counter-increment: qw; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid transparent; border-radius: 22px; background: var(--mint); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; touch-action: manipulation; transition: transform 120ms ease-out, border-color 120ms ease-out; }
 .qw-set::before { content: counter(qw); font-size: 12px; font-weight: 700; color: var(--text-dim, var(--dim)); }
 .qw-set.is-warm { background: transparent; border: 1px dashed var(--line); }
+.qw-set:active { transform: scale(.97); }
+.qw-set.is-open { border: 1px solid var(--text); }
+.qw-set.is-editing { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.qw-set.is-editing::before { color: inherit; opacity: .7; }
+.qw-page .qw-set:focus-visible { outline: 3px solid var(--lav-line); outline-offset: 2px; }
+
+/* F78: the set menu sits right under the chips, inside the card. */
+.qw-setmenu { display: flex; flex-wrap: wrap; gap: 8px; margin: -4px 0 12px; padding: 8px; border: 1px solid var(--line); border-radius: 18px; background: var(--field); animation: qw-menu-in 160ms ease-out; }
+@keyframes qw-menu-in { from { opacity: 0; transform: translateY(-4px); } }
+.qw-setmenu-btn { flex: 1 1 auto; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--text); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.qw-setmenu-btn.is-danger { border-color: var(--danger); color: var(--danger); }
+.qw-setmenu-btn.is-quiet { flex: 0 1 auto; border-color: transparent; background: transparent; color: var(--dim); }
+.qw-setmenu-btn:active { transform: scale(.97); }
+
+/* F78: editing a set. The note names which set, Cancel backs out; the row below keeps its shape. */
+.qw-editbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 4px; }
+.qw-editbar-t { font-size: 13px; font-weight: 700; color: var(--text); }
+.qw-editcancel { min-height: 44px; }
+.qw-log.is-editing select:disabled { opacity: .5; cursor: not-allowed; }
 .qw-hint { margin: 2px 0 12px; font-size: 13px; line-height: 18px; color: var(--dim); }
 
 /* Inline log row: inputs share the width, the button keeps its size. */
@@ -90,7 +111,7 @@ html[data-theme="dark"] button.btn.qw-danger { color: #17141C; }
 .qw-page :focus-visible { outline: 3px solid var(--lav-line); outline-offset: 2px; }
 
 @media (max-width: 360px) { .qw-clock { font-size: 52px; } .qw-logbtn { padding: 0 12px; } }
-@media (prefers-reduced-motion: reduce) { .qw-live i { animation: none; } .qw-add-btn, .qw-logbtn, .qw-finish { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .qw-live i { animation: none; } .qw-add-btn, .qw-logbtn, .qw-finish, .qw-set { transition: none; } .qw-setmenu { animation: none; } }
 
 /* Today's workout card (F75): room for Start, Quick workout and Rest day; the running clock reads like the live page. */
 .wcard-btns { flex-wrap: wrap; }
