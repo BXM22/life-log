@@ -166,7 +166,7 @@ const actions = {
   ...createWorkoutSheetActions({ state, today }),
   ...createQuickWorkoutActions({ state, today, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); }, setWorkoutHabit }),
   ...createWorkoutHistoryActions({ state }),
-  ...createActivityActions({ state, saveEntries, saveFail, inputValue, today }),
+  ...createActivityActions({ state, saveEntries, saveFail, inputValue, today, setWorkoutHabit }),
   ...createLibraryActions({ state, today }),
   ...createWorkoutExtrasActions({ state, today }),
   ...createTemplateTagsActions({ state, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); } }),

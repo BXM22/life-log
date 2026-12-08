@@ -3,9 +3,11 @@
 // State: activities (list), wAct (id open in the log sheet), wActForm (null | { id|null }), wSheet = 'activity' | 'actmgr'.
 
 import { addActivity, updateActivity, removeActivity, loadActivities, saveActivities, findActivity, activityLog,
-  applyActivityChange, parseDistance, parseReps } from '../logic/activities.js';
+  applyActivityChange, parseDistance, parseReps, countsAsWorkout, workoutByActivity } from '../logic/activities.js';
 
-export function createActivityActions({ state, saveEntries, saveFail, inputValue, today }) {
+// F76: a BJJ session or a run ticks the Workout habit (setWorkoutHabit from app.js, returns true when it changed).
+// Unlogging it unticks the habit only when nothing else counts that day: no working lift set and no other BJJ or run.
+export function createActivityActions({ state, saveEntries, saveFail, inputValue, today, setWorkoutHabit = async () => false }) {
   state.activities = loadActivities(localStorage);
   state.wAct = null;
   state.wActForm = null;
@@ -27,6 +29,14 @@ export function createActivityActions({ state, saveEntries, saveFail, inputValue
     const i = state.entries.findIndex((x) => x.id === e.id);
     if (i >= 0) state.entries[i] = e; else state.entries.push(e);
     state.msg = msg;
+    if (!countsAsWorkout(a)) return;
+    const day = today();
+    if (workoutByActivity(state.entries, state.activities, day)) {
+      if (await setWorkoutHabit(true)) state.msg = `${msg} Workout habit ticked.`;
+    } else {
+      const lifted = state.entries.some((x) => x.type === 'lift_set' && x.date === day && !x.deletedAt && x.data?.kind === 'working');
+      if (!lifted && await setWorkoutHabit(false)) state.msg = `${msg} Workout habit unticked.`;
+    }
   }
 
   return {

@@ -112,6 +112,19 @@ export function activityLog(entries, a, date) {
   return { done: Boolean(d.done), distance: d.distance ?? null, unit: d.unit ?? a.unit, sets: Array.isArray(d.sets) ? d.sets : [] };
 }
 
+/** F76: BJJ and runs count as a workout on their own. Matched by id (BJJ) or name (run, running, jog, jiu-jitsu). */
+const WORKOUT_NAMES = /\b(bjj|jiu[\s-]?jitsu|ju[\s-]?jitsu|run|running|jog|jogging)\b/i;
+export const countsAsWorkout = (a) => Boolean(a) && (a.id === 'bjj' || WORKOUT_NAMES.test(a.name ?? ''));
+
+/** True when a BJJ session or a run is logged for the date (marked done, or a distance entered). */
+export function workoutByActivity(entries, list, date) {
+  return listOrDefaults(list).some((a) => {
+    if (!countsAsWorkout(a)) return false;
+    const l = activityLog(entries, a, date);
+    return l.done || (l.distance != null && l.distance > 0);
+  });
+}
+
 /** One-line status for the Today row. */
 export function activityStatus(entries, a, date) {
   const l = activityLog(entries, a, date);

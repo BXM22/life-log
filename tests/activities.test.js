@@ -75,3 +75,51 @@ test('parseDistance and parseReps', () => {
   assert.deepEqual(parseReps('12'), { value: 12 });
   assert.ok(parseReps('0').error && parseReps('2.5').error && parseReps('').error);
 });
+
+// ---- F76: BJJ and runs count as a workout ----
+import { countsAsWorkout, workoutByActivity, applyActivityChange as applyF76 } from '../src/logic/activities.js';
+import { createActivityActions } from '../src/ui/activityActions.js';
+
+test('BJJ and runs count as a workout; other activities do not', () => {
+  assert.equal(countsAsWorkout({ id: 'bjj', name: 'BJJ' }), true);
+  assert.equal(countsAsWorkout({ id: 'a1', name: 'Run' }), true);
+  assert.equal(countsAsWorkout({ id: 'a2', name: 'Morning running' }), true);
+  assert.equal(countsAsWorkout({ id: 'a3', name: 'Jiu-jitsu' }), true);
+  assert.equal(countsAsWorkout({ id: 'a4', name: 'Bike' }), false);
+  assert.equal(countsAsWorkout({ id: 'cali', name: 'Calisthenics' }), false);
+  assert.equal(countsAsWorkout({ id: 'a5', name: 'Brunch' }), false); // "run" only as a word
+});
+
+test('a run counts when done or when a distance is logged', () => {
+  const run = { id: 'r', name: 'Run', days: [], done: true, distance: true, sets: false, unit: 'mi' };
+  const list = [run];
+  const d = '2026-12-07';
+  assert.equal(workoutByActivity([], list, d), false);
+  const byDist = [applyF76([], run, d, { distance: 3.1 }, 1)];
+  assert.equal(workoutByActivity(byDist, list, d), true);
+  const byDone = [applyF76([], run, d, { done: true }, 1)];
+  assert.equal(workoutByActivity(byDone, list, d), true);
+  assert.equal(workoutByActivity(byDone, list, '2026-12-08'), false);
+});
+
+test('marking BJJ done ticks the Workout habit; unmarking unticks it unless you lifted', async () => {
+  const mem = new Map();
+  globalThis.localStorage = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, String(v)), removeItem: (k) => mem.delete(k) };
+  const d = '2026-12-07';
+  const calls = [];
+  const state = { entries: [] };
+  const a = createActivityActions({ state, saveEntries: async () => {}, saveFail: (e) => e.message, inputValue: () => '', today: () => d,
+    setWorkoutHabit: async (done) => { calls.push(done); return true; } });
+  state.wAct = 'bjj';
+  await a.aToggleDone();
+  assert.deepEqual(calls, [true]);
+  assert.match(state.msg, /Workout habit ticked/);
+  await a.aToggleDone();
+  assert.deepEqual(calls, [true, false]);
+  // With a working lift set logged today, unmarking BJJ leaves the habit alone.
+  state.entries.push({ id: 's1', type: 'lift_set', date: d, deletedAt: null, updatedAt: 1, data: { kind: 'working', exercise: 'Bench', session: 'upper_a' } });
+  await a.aToggleDone();
+  await a.aToggleDone();
+  assert.deepEqual(calls, [true, false, true]);
+  delete globalThis.localStorage;
+});
