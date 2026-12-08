@@ -4,6 +4,8 @@ import { markExported, planWipe } from '../logic/wipeEligibility.js';
 import { logicalDate } from '../logic/dates.js';
 import { addHabit, toggleCheck, toggleRestDay, starterHabits, isChecked } from '../logic/habits.js';
 import { computeStats, emptyStats } from '../logic/retainedStats.js';
+import { tabSwitchReset } from '../logic/backNav.js';
+import { createBackNav } from './backNav.js';
 import { newEntry as makeEntry, parseWeight, parseEdit, editEntry, deleteEntry } from '../logic/entries.js';
 import { demoEntries } from '../logic/demo.js';
 import { loadAutoSync, saveAutoSync } from '../logic/autoSync.js';
@@ -189,7 +191,15 @@ const actions = {
     clearTemplate: async () => { if (state.storageOk) await clearTemplate(); },
   }),
 
-  tab: (el) => { expireSessionPick(state); state.tab = el.dataset.tab; state.msg = ''; state.editId = null; state.histWin = null; state.syncModal = null; state.wipeTick = false; state.restOpen = false; state.todayWin = null; state.manageHabits = false; state.wEx = null; state.wDraft = {}; state.wSheet = null; state.wAct = null; state.wActForm = null; state.wMenu = null; state.plates = null; state.tWin = false; state.libWin = false; state.svPage = null; state.stPage = null; state.stSheet = null; state.stDayPick = null; state.libEdit = null; state.tScreen = null; state.tplDraft = null; state.tEdit = null; state.wHistory = false; state.qwSetMenu = null; state.qwEditSet = null; window.scrollTo(0, 0); },
+  // Nav plan phase 1: switching tabs keeps open pages and typed drafts; tapping the current tab goes back to its main screen.
+  tab: (el) => {
+    expireSessionPick(state);
+    const next = el.dataset.tab;
+    tabScroll[navGroup(state.tab)] = window.scrollY;
+    const same = navGroup(next) === navGroup(state.tab);
+    Object.assign(state, tabSwitchReset(state, next));
+    pendingScroll = same ? 0 : (tabScroll[navGroup(next)] ?? 0);
+  },
 
   dismissMsg: () => { state.msg = ''; },
 
@@ -480,15 +490,20 @@ function render() {
   const tabs = NAV.map(([t, text]) =>
     `<button class="tab" data-action="tab" data-tab="${t}" ${navGroup(state.tab) === t ? 'aria-current="page"' : ''}>${icon(t)}<span>${text}</span></button>`).join('');
   const undo = state.undo && state.undo.msg === state.msg ? state.undo : null; // only while the message that offered it is showing
-  const page = state.tab === 'workout' && state.restOpen ? restPage(state) : `${(state.tab === 'history' && state.histWin) || (state.tab === 'settings' && state.stPage) || ((state.tab === 'export' || state.tab === 'wipe') && svSubpage(state)) || (state.tab === 'workout' && !state.tScreen && !state.tWin && !state.libWin && !state.wHistory) ? '' : header()}${prBanner(state)}${views[state.tab](state)}`;
+  const page = state.tab === 'workout' && state.restOpen ? restPage(state) : `${(state.tab === 'today' && state.todayWin) || (state.tab === 'history' && state.histWin) || (state.tab === 'settings' && state.stPage) || ((state.tab === 'export' || state.tab === 'wipe') && svSubpage(state)) || (state.tab === 'workout' && !state.tScreen && !state.tWin && !state.libWin && !state.wHistory) ? '' : header()}${prBanner(state)}${views[state.tab](state)}`;
   $app.innerHTML = `${page}
     ${state.msg ? `<button class="toast" data-action="${undo ? (undo.action || 'undoSet') : 'dismissMsg'}" role="status">${esc(state.msg)}${undo ? ' <b class="toast-undo">UNDO</b>' : ''}</button>` : ''}
     <nav class="tabbar" aria-label="Main">${tabs}</nav>`;
   if (state.tab === 'workout' && state.restOpen) positionWheels(state);
   clearTimeout(toastTimer);
   if (state.msg && (state.msg.length < 60 || undo)) toastTimer = setTimeout(() => { state.msg = ''; state.undo = null; $app.querySelector('.toast')?.remove(); }, 6000);
+  if (pendingScroll != null) { window.scrollTo(0, pendingScroll); pendingScroll = null; }
+  backNav.sync();
 }
 let toastTimer = 0;
+const tabScroll = {}; // last scroll position per tab, restored when you come back
+let pendingScroll = null;
+const backNav = createBackNav({ state, actions, render });
 
 async function dispatch(el) {
   const fn = actions[el.dataset.action];

@@ -27,3 +27,15 @@ export function label(e) {
   if (e.type === 'lift_set') return `${e.data.exercise} ${e.data.kind === 'warmup' ? '(warm-up) ' : ''}${setText(e.data)}`;
   return `${e.data.habit} ${e.data.done ? (e.data.rest ? 'rest day' : 'done') : 'missed'}`;
 }
+
+const CHEVRON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+
+/**
+ * The one back control for every sub-page (nav plan phase 1): a chevron plus the parent's name, top left.
+ * label is the spoken name ('Back to History'); the visible text is the parent ('History').
+ */
+export function backButton(action, label, cls = '') {
+  const parent = String(label).replace(/^Back to (the )?/i, '');
+  const text = parent.charAt(0).toUpperCase() + parent.slice(1);
+  return `<button class="back-link${cls ? ` ${cls}` : ''}" data-action="${esc(action)}" aria-label="${esc(label)}">${CHEVRON}<span class="back-text">${esc(text)}</span></button>`;
+}

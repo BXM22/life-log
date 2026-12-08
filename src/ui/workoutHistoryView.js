@@ -6,13 +6,11 @@ import { workoutDays } from '../logic/workoutHistory.js';
 import { groupHistoryDays } from '../logic/workoutPlan.js';
 import { weekday } from '../logic/workout.js';
 import { logicalDate } from '../logic/dates.js';
-import { esc } from './format.js';
+import { esc, backButton } from './format.js';
 
 const MAX_DAYS = 60;
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-const backButton = (action, label) =>
-  `<button class="back-link" data-action="${action}" aria-label="${label}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>`;
 
 const setChips = (ex) => [
   ...ex.warmup.map((t) => `<span class="w2-set warm" title="Warm-up">${esc(t)}</span>`),

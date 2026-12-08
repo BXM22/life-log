@@ -7,7 +7,7 @@
 import { PRESETS, WHEEL_MINUTES, WHEEL_SECONDS, fmt, remaining, toWheel } from '../logic/rest.js';
 import { logicalDate } from '../logic/dates.js';
 import { nextSetInfo } from '../logic/restNext.js';
-import { esc } from './format.js';
+import { esc, backButton } from './format.js';
 
 export const ITEM = 40; // px height of one wheel row; keep in sync with .wheel i in main.css
 export const RING = 615.8; // circumference of the progress ring (r = 98)
@@ -60,7 +60,7 @@ export function restPage(state) {
   const chips = PRESETS.map((s) => `<button class="rest-chip" data-action="restPreset" data-s="${s}" ${(running ? r.total : r.seconds) === s ? 'aria-pressed="true"' : ''}>${fmt(s)}</button>`).join('');
   return `<section class="restpage w2-restpage" id="rest">
     <div class="rest-head">
-      <button class="rest-back" data-action="restClose" aria-label="Back to workout"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      ${backButton('restClose', 'Back to workout')}
       <h1>Rest timer</h1>
       <span class="rest-spacer"></span>
     </div>

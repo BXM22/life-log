@@ -10,7 +10,7 @@ import { setDots, setsComplete } from '../logic/workoutPlan.js';
 import { bestSet, recentBest } from '../logic/records.js';
 import { prsOn } from '../logic/progress.js';
 import { restChip } from './restView.js';
-import { esc } from './format.js';
+import { esc, backButton } from './format.js';
 import { editForm } from './historyView.js';
 import { platesPanel } from './platesView.js';
 import { EQUIP_TEXT } from './templateView.js';
@@ -18,7 +18,7 @@ import { workoutContext } from './workoutNavActions.js';
 import { todayPage } from './workoutToday.js';
 
 const svg = (d, s = 24) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const BACK = `<button class="back-link" data-action="wCloseEx" aria-label="Back to workout">${svg('<path d="M15 5l-7 7 7 7"/>')}</button>`;
+const BACK = backButton('wCloseEx', 'Back to workout');
 const DOTS_ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>';
 
 function stepper(id, field, i, label, value, attrs) {

@@ -4,11 +4,10 @@
 import { nudgeMeters, nudgeDue, loadLastBackup } from '../logic/backupNudge.js';
 import { buildReview, reviewMarkdown, isReviewDay } from '../logic/weeklyReview.js';
 import { logicalDate } from '../logic/dates.js';
-import { esc } from './format.js';
+import { esc, backButton } from './format.js';
 
 const svg = (d, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 export const ICON = {
-  back: svg('<path d="M15 5l-7 7 7 7"/>', 24),
   chev: svg('<path d="M9 5l7 7-7 7"/>', 20),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>', 18),
   lock: svg('<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>', 18),
@@ -42,7 +41,7 @@ export function copiesCard(state) {
 }
 
 /** Sub-page header: 44px back button and a 22px title. */
-export const pageHead = (action, label, title) => `<div class="backrow"><button class="back-link" data-action="${action}" aria-label="${esc(label)}">${ICON.back}</button></div>
+export const pageHead = (action, label, title) => `<div class="backrow">${backButton(action, label)}</div>
   <h2 class="subtitle">${esc(title)}</h2>`;
 
 /** Bottom sheet over a scrim. Tapping the scrim runs closeAction. */
