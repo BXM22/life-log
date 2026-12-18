@@ -166,7 +166,8 @@ button.btn.qw-danger { border-radius: var(--r-btn); }
 .w2-page > .w2-list { gap: 0; margin: 0 0 12px; overflow: hidden; border-radius: var(--r-card); background: var(--panel); }
 .w2-page > .w2-list .w2-row, .w2-page > .w2-list .w2-row.extra { border-radius: 0; background: transparent; box-shadow: none; }
 .w2-page > .w2-list .w2-row + .w2-row { border-top: 1px solid var(--hairline); }
-.w2-page > .w2-list .w2-row.current, .w2-page > .w2-list .w2-row.extra.current { box-shadow: inset 3px 0 0 var(--accent); }
+.w2-page > .w2-list .w2-row.current, .w2-page > .w2-list .w2-row.extra.current { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.w2-page > .w2-list .w2-row.current .w2-name { font-weight: 600; }
 .w2-actions { display: flex; gap: 12px; margin: 0 0 12px; }
 .w2-actions > .w2-next, .w2-actions > .w2-alldone, .w2-actions > .w2-card { flex: 1; width: auto; margin: 0; min-width: 0; }
 .w2-actions > .w2-add { flex: none; width: auto; min-width: 84px; margin: 0; padding: 0 22px; }
