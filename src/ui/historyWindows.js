@@ -88,7 +88,7 @@ function peaks(state, names, today) {
       <text class="hv-pname" x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${esc(shortLift(p.n))}</text>`;
   }).join('');
   const label = `Estimated 1RM by lift: ${top.map((p) => `${p.n} ${p.v} lb`).join(', ')}.`;
-  return `<section class="hv-peaks" aria-label="Lift peaks"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="hv-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6A878"/><stop offset="1" stop-color="#E6A878" stop-opacity=".25"/></linearGradient></defs>${shapes}</svg></section>`;
+  return `<section class="hv-peaks" aria-label="Lift peaks"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="hv-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6A878"/><stop offset="1" stop-color="#E6A878" stop-opacity=".1"/></linearGradient><linearGradient id="hv-pg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3EAD3" stop-opacity=".3"/><stop offset="1" stop-color="#F3EAD3" stop-opacity=".04"/></linearGradient></defs>${shapes}</svg></section>`;
 }
 
 export function liftWindow(state, today) {

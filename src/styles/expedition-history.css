@@ -102,7 +102,7 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 /* Lift progress: headline over overlapping translucent peaks that run edge to edge; the highest one in the accent. The numbers card is kept for screen readers. */
 .hv-peaks { margin: 0 -24px 12px; }
 .hv-peaks svg { display: block; width: 100%; height: auto; }
-.hv-peak-shape { fill: rgba(243, 234, 211, .2); }
+.hv-peak-shape { fill: url(#hv-pg2); }
 .hv-peak-shape.top { fill: url(#hv-pg); }
 .hv-ptext { fill: var(--text); font-size: 16px; font-weight: 500; }
 .hv-pname { fill: var(--text); font-size: 13px; }
@@ -161,3 +161,14 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 .hv-list .hv-row { background: none; border-radius: 0; min-height: 60px; }
 .hv-list .hv-row + .hv-row { border-top: 1px solid var(--hairline); }
 .hv-list .hv-row .hv-rmain b { font-weight: 500; }
+
+/* History, Lift progress and All entries: warm gradient with contour lines, pinned to the screen so it never clips. */
+.hv-page:not(.hv-habits):not(:has(.hv-peak)) { isolation: isolate; }
+.hv-page:not(.hv-habits):not(:has(.hv-peak))::before,
+.hv-page:not(.hv-habits):not(:has(.hv-peak))::after { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.hv-page:not(.hv-habits):not(:has(.hv-peak))::before { background: linear-gradient(180deg, #7A7553 0%, #5E563F 34%, #3F352A 70%, #2A211B 100%); }
+.hv-page:not(.hv-habits):not(:has(.hv-peak))::after { background: url(../../art/logcontour.png) -480px 0 / 1500px auto no-repeat; opacity: .13; }
+.hv-page:has(.hv-list)::after { background-position: -430px 200px; opacity: .08; }
+.hv-top { position: relative; z-index: 1; }
+/* Boards on the contour pages are warm and a little see-through, like the mockup. */
+.hv-page:not(.hv-habits):not(:has(.hv-peak)) { --panel: rgba(46, 36, 28, .62); --field: rgba(46, 36, 28, .55); }
