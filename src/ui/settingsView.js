@@ -17,7 +17,7 @@ import { backButton } from './templateTagsView.js';
 import { UPDATES, RECENT_UPDATES_SHOWN } from '../logic/updates.js';
 
 export const REST_LENGTHS = [45, 60, 90, 120, 180];
-const THEME_LABEL = { system: 'System', light: 'Light', dark: 'Dark' };
+const THEME_LABEL = { system: 'Match phone', light: 'Dawn', dark: 'Night' };
 export const hourLabel = (h) => (h === 0 ? 'Midnight' : `${h}:00 AM`);
 const planText = (n) => (n === 3 ? 'Tue Upper A, Thu Lower, Sat Upper B' : 'Tue Upper A, Thu Lower, Sat Upper B, Sun Upper C');
 
@@ -63,7 +63,7 @@ function rootView(state) {
   const msg = installMessage(state.installKind);
   const connected = isConnected();
   const theme = `<section class="st-hero" aria-label="Appearance">
-      <div class="st-rowhead"><span class="st-ico">${ICON.theme}</span><span class="st-text"><b>Theme</b><small>System follows your phone. Light and Dark stay fixed.</small></span></div>
+      <div class="st-rowhead"><span class="st-ico">${ICON.theme}</span><span class="st-text"><b>Theme</b><small>Match phone follows your phone. Dawn and Night stay fixed.</small></span></div>
       ${seg('setTheme', THEME_OPTIONS, state.theme, 'Theme', (t) => THEME_LABEL[t] || t)}
     </section>`;
   const day = group('Your day', `

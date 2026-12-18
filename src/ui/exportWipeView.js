@@ -14,6 +14,15 @@ import { renderBackupPanel } from './backupPanel.js';
 import { esc } from './format.js';
 import { ICON, copiesCard, reviewPage, pageHead, sheet, backupDue, backupMeter, meterWhen, modal } from './syncView.js';
 
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+/** Headline for the top of the Sync root: how many entries are waiting. Copy only. */
+export function syncHeadline(state) {
+  const n = state.entries.filter((e) => e.type !== 'note' && isDirty(e)).length;
+  if (!n) return 'Nothing waiting to send';
+  return `${NUM[n] ?? n} ${n === 1 ? 'entry' : 'entries'} ready to send`;
+}
+
 export const waiting = (state) => state.entries.filter((e) => e.type !== 'note' && isDirty(e)).length; // notes are sent from TODAY
 export const wipeOpts = (state) => ({ now: Date.now(), keepDays: state.keepDays, dayStartHour: state.dayStartHour });
 
@@ -141,7 +150,7 @@ function wipePage(state) {
     </div>${confirm}`;
 }
 
-const backupPage = (state) => `${pageHead('svBack', 'Back to sync', 'Backup and restore')}${renderBackupPanel(state)}`;
+const backupPage = (state) => `${pageHead('svBack', 'Back to sync', 'Backup and restore', 'Pack a spare before you climb')}${renderBackupPanel(state)}`;
 
 export function exportView(state) {
   const page = svSubpage(state);
@@ -151,7 +160,8 @@ export function exportView(state) {
   else if (page === 'review') body = reviewPage(state);
   else if (page === 'backup') body = backupPage(state);
   else body = `${copiesCard(state)}${freeUpCard(state)}${moreCard(state)}${state.syncModal === 'dropbox' && !isConnected() ? dropboxModal() : ''}`;
-  return `<div class="sv-x${page ? ` sv-page sv-${page}` : ' sv-root'}">${body}</div>`;
+  const ART = { wipe: 'rocks', review: 'dusk', backup: 'night' };
+  return `<div class="sv-x${page ? ` sv-page sv-${page}` : ' sv-root'}"${ART[page] ? ` data-art="${ART[page]}"` : ''}>${body}</div>`;
 }
 
 /** The old Wipe sub-tab id lands on the same screen. */

@@ -13,7 +13,7 @@ import { settingsView } from './settingsView.js';
 import { workoutView } from './workoutView.js';
 import { todayView } from './todayView.js';
 import { positionWheels, restPage } from './restView.js';
-import { exportView, wipeView, svSubpage } from './exportWipeView.js';
+import { exportView, wipeView, svSubpage, syncHeadline } from './exportWipeView.js';
 
 // Bottom tab bar: five top-level screens. Export and Wipe share the Sync tab (one screen since Sync v2).
 export const NAV = [['today', 'TODAY'], ['workout', 'WORKOUT'], ['history', 'HISTORY'], ['export', 'SYNC'], ['settings', 'SETTINGS']];
@@ -46,6 +46,8 @@ export function createShell({ state, $app, today }) {
       ? new Date(`${today()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
       : `Life Log · ${d}`;
     if (state.tab === 'history' && !state.histWin) return `<header class="top hv-top"><p class="hv-hl">${esc(historyHeadline(state, today()))}</p><h1>History</h1></header>`;
+    if ((state.tab === 'export' || state.tab === 'wipe') && !svSubpage(state)) return `<header class="top sv-top"><p class="hv-hl">${esc(syncHeadline(state))}</p><h1>Sync</h1></header>`;
+    if (state.tab === 'settings' && !state.stPage) return `<header class="top st-top"><p class="hv-hl">Set your pace</p><h1>Settings</h1></header>`;
     return `<header class="top"><span class="kicker">${esc(kicker)}</span><h1>${TITLES[state.tab]}</h1>${state.tab === 'today' ? syncChipHtml(state) : ''}</header>`;
   }
 

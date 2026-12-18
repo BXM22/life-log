@@ -41,8 +41,8 @@ export function copiesCard(state) {
 }
 
 /** Sub-page header: 44px back button and a 22px title. */
-export const pageHead = (action, label, title) => `<div class="backrow">${backButton(action, label)}</div>
-  <h2 class="subtitle">${esc(title)}</h2>`;
+export const pageHead = (action, label, title, headline = '') => `<div class="backrow">${backButton(action, label)}</div>
+  ${headline ? `<p class="hv-hl">${esc(headline)}</p>` : ''}<h2 class="subtitle">${esc(title)}</h2>`;
 
 /** Bottom sheet over a scrim. Tapping the scrim runs closeAction. */
 export const sheet = (title, body, closeAction) => `<div class="sv-sheet" role="dialog" aria-modal="true" aria-labelledby="sv-sheet-title">

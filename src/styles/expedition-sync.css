@@ -1,0 +1,137 @@
+/* Expedition v2, stage 7: Sync, Export, Wipe, Weekly review, Backup, Settings, Dropbox setup.
+   Loaded after expedition-history.css. Styling only; every hook, step, lock and checkbox wording is unchanged. */
+
+/* Picture pages: the picture is pinned behind the page like the mockup (width-fit, cropped to a height, fading into a solid base). */
+.sv-top, .sv-page[data-art] { isolation: isolate; position: relative; }
+.sv-top::before, .sv-page[data-art]::before {
+  content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;
+  background: var(--fade), var(--art) center var(--art-y, 0) / 100% auto no-repeat var(--art-base);
+}
+.sv-top { --art: url(../../art/ilow.jpg); --art-y: -196px; --art-base: #2A211B; --h: calc(100vw * 330 / 390);
+  --fade: linear-gradient(180deg, rgba(20, 15, 10, .25) 0, rgba(20, 15, 10, 0) calc(var(--h) * .26), rgba(20, 15, 10, .1) calc(var(--h) * .5), #5A513C var(--h), #2A211B calc(var(--h) + 400px)); }
+.sv-page[data-art="rocks"] { --art: url(../../art/ihigh.jpg); --art-y: -30px; --art-base: #1A130E; --h: calc(100vw * 700 / 390);
+  --fade: linear-gradient(180deg, rgba(20, 15, 10, .25) 0, rgba(20, 15, 10, 0) calc(var(--h) * .26), rgba(20, 15, 10, .1) calc(var(--h) * .6), #1A130E var(--h)); }
+.sv-page[data-art="dusk"] { --art: url(../../art/dusk.jpg); --art-y: -90px; --art-base: #22150E; --h: calc(100vw * 500 / 390);
+  --fade: linear-gradient(180deg, rgba(20, 15, 10, .25) 0, rgba(20, 15, 10, 0) calc(var(--h) * .26), rgba(20, 15, 10, .1) calc(var(--h) * .4), #22150E var(--h)); }
+.sv-page[data-art="night"] { --art: url(../../art/inight.jpg); --art-y: -60px; --art-base: #0E0F10; --h: calc(100vw * 480 / 390);
+  --fade: linear-gradient(180deg, rgba(20, 15, 10, .25) 0, rgba(20, 15, 10, 0) calc(var(--h) * .26), rgba(20, 15, 10, .1) calc(var(--h) * .6), #0E0F10 var(--h)); }
+
+/* Headline over the picture, page name under it in the accent. */
+.sv-top { display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 6px; min-height: calc(100vw * 330 / 390 - 40px); padding-top: 24px; color: #FFFCF3; }
+.sv-top .hv-hl, .sv-page .hv-hl { order: 1; margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: #FFFCF3; text-wrap: balance; text-shadow: 0 1px 10px rgba(0, 0, 0, .45); }
+.sv-top h1 { order: 2; margin: 0 0 12px; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
+.sv-page[data-art] .backrow { position: absolute; top: 0; left: 0; margin: 0; z-index: 2; }
+.sv-page[data-art] { padding-top: calc(100vw * 0.5); }
+.sv-page[data-art="rocks"] { padding-top: calc(100vw * 0.78); }
+.sv-page .hv-hl { margin-bottom: 6px; }
+.sv-page[data-art] h2.subtitle { margin: 0 0 14px; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
+
+/* Boards: radius 12, no outline, sentence-case headings. */
+.sv-card { border: 0; border-radius: var(--r-card); background: var(--panel); box-shadow: none; color: var(--text); }
+.sv-card.sv-accent, .sv-card.sv-danger-card { background: var(--panel); }
+.sv-card.sv-danger-card { border: 1px solid var(--bad); }
+.sv-head { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; color: var(--text); }
+.sv-pill { border-radius: var(--r-tag); background: var(--shade); color: var(--text); font-weight: 500; }
+.sv-pill.late, .sv-tag { background: #A8382A; color: #fff; border-radius: var(--r-tag); font-weight: 500; }
+.sv-tag.ok, .sv-tag.neutral { background: var(--shade); color: var(--text); }
+.sv-card-title { font-weight: 600; }
+.sv-sub, .sv-step-txt span, .sv-hero-txt span, .sv-list span { color: var(--text); font-weight: 400; }
+.sv-note, .sv-row-txt span, .sv-meter-top span, .sv-lbl { color: var(--dim); font-weight: 400; }
+.sv-step-txt b, .sv-row-txt b, .sv-hero-txt b, .sv-meter-top b, .sv-list b { font-weight: 500; }
+.sv-step-txt b { font-size: 16px; line-height: 22px; }
+.sv-copies { padding: 16px; }
+.sv-bar { height: 4px; border-radius: 2px; background: var(--shade); }
+.sv-bar i { border-radius: 2px; background: var(--accent); }
+.sv-bar i.warn { background: var(--accent); }
+.sv-bar i.due, .sv-bar i.never { background: #E8824B; }
+
+/* Steps: small rounded squares joined by a dotted line, the next one in the accent. */
+.sv-num { width: 28px; height: 28px; border-radius: 8px; border: 1.5px solid var(--dim); background: transparent; color: var(--text); font-size: 14px; font-weight: 500; }
+.sv-step.active .sv-num { border-color: var(--accent); background: var(--accent); color: var(--on-accent); }
+.sv-step.done .sv-num { border-color: var(--accent); background: transparent; color: var(--accent); }
+.sv-step.locked .sv-num { border-style: solid; color: var(--dim); }
+.sv-step:not(:last-child)::before { left: 13px; top: 32px; width: 0; border-left: 2px dotted var(--dim); background: none; opacity: .6; }
+.sv-step-txt { padding-top: 3px; }
+html[data-theme="dark"] .sv-step:not(.active) .sv-num { background: transparent; }
+
+/* Rows: one board, hairlines, small icon square. */
+.sv-row-txt b { font-size: 16px; line-height: 22px; }
+.sv-ico, .sv-hero .sv-ico { border-radius: var(--r-chip); background: var(--shade); color: var(--text); }
+.sv-ico.ok { background: var(--shade); color: var(--accent); }
+.sv-link { border: 0; border-radius: var(--r-btn); background: var(--field); color: var(--text); font-weight: 500; }
+.sv-x button.btn.sv-outline-danger, .sv-danger-zone .btn.danger[data-action="openWipe"] { background: transparent; color: #F2B3A6; border: 1.5px solid var(--bad); }
+.sv-x button.btn.danger[data-action="wipe"] { background: #A8382A; color: #fff; border: 0; }
+.sv-big { color: #F2B3A6; font-weight: 600; }
+.sv-pre { border: 0; border-radius: var(--r-card); background: var(--panel); color: var(--text); }
+.sv-danger-zone { border-top: 0; }
+.sv-list li { border-bottom-color: var(--hairline); }
+
+/* Sheets (Is the file in Dropbox?, Wipe N entries?). */
+.sv-sheet-card { background: var(--panel-2); }
+.sv-sheet-card h2 { font-size: 30px; line-height: 31px; font-weight: 600; }
+.sv-warn svg { color: #F2B3A6; }
+.sv-check { padding: 14px; border-radius: var(--r-card); background: var(--field); }
+.sv-check span { font-weight: 400; }
+
+/* Settings: "Set your pace" over the olive gradient, one board per group. */
+.st-top { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 24px; }
+.st-top .hv-hl { order: 1; margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: #FFFCF3; }
+.st-top h1 { order: 2; margin: 0 0 12px; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
+.st-page .st-card, .st-page .st-hero { border: 0; border-radius: var(--r-card); background: var(--panel); box-shadow: none; }
+.st-hero { margin-top: 0; }
+.st-group { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; color: var(--text); }
+.st-group span { border-radius: var(--r-tag); background: var(--shade); color: var(--text); font-weight: 500; }
+.st-ico { border-radius: var(--r-chip); background: var(--shade); color: var(--text); }
+.st-hero .st-ico { background: var(--shade); }
+.st-text b { font-weight: 500; }
+.st-text small, .st-note, .st-val { font-weight: 400; }
+.st-text small { color: var(--dim); }
+.st-seg { border: 0; border-radius: var(--r-btn); background: var(--shade); }
+.st-seg-btn { border-radius: var(--r-chip); color: var(--text); font-weight: 500; }
+.st-seg-btn[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.st-chip { border: 0; border-radius: var(--r-chip); background: var(--shade); color: var(--text); font-weight: 500; }
+.st-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+input.st-switch { background: var(--shade); box-shadow: inset 0 0 0 1.5px var(--dim); }
+input.st-switch:checked { background: var(--accent); box-shadow: none; }
+input.st-switch:checked::after { background: var(--on-accent); }
+.st-device { background: var(--panel-2); }
+.st-device .st-ico { background: var(--shade); }
+.st-news time { color: var(--dim); }
+.st-sheet { background: var(--panel-2); }
+
+/* Sync root: no section headings, like the mockup. Two copies side by side, the steps and the rows on their own boards. */
+.sv-root .sv-head { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sv-copies { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 14px 16px; background: var(--panel); }
+.sv-copies .sv-meter + .sv-meter { margin: 0; padding: 0; border: 0; }
+.sv-copies .sv-meter-top { display: grid; gap: 2px; margin-bottom: 8px; }
+.sv-copies .sv-meter-top b { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--dim); }
+.sv-copies .sv-meter-top span { margin: 0; font-size: 16px; line-height: 22px; color: var(--text); }
+.sv-copies .sv-tag { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.sv-step-txt span { font-size: 13px; line-height: 18px; color: var(--dim); }
+.sv-step.active .sv-step-txt span { color: var(--dim); }
+.sv-step.locked .sv-step-txt b, .sv-step.todo .sv-step-txt b, .sv-step.done .sv-step-txt b { font-weight: 500; }
+.sv-step-txt button.btn { margin-top: 10px; min-height: 48px; }
+
+/* Long sub-lines wrap instead of cutting off; page names stay readable over the picture. */
+.sv-row.static .sv-row-txt span { white-space: normal; overflow: visible; }
+.sv-page[data-art] h2.subtitle { text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+
+/* Sheets sit above the tab bar so Cancel is never covered; one drag handle; the warning is plain text like the mockup. */
+.sv-sheet { z-index: 120; }
+.sv-grab { display: none; }
+.sv-warn.warn { padding: 0; border: 0; background: transparent; color: var(--text); }
+.sv-sheet-card .btn.secondary { border: 0; background: transparent; color: var(--text); }
+.sv-x button.btn.danger[data-action="wipe"]:disabled { opacity: .4; }
+/* The picture pages form their own stacking layer, so while a sheet is open the page rises above the tab bar. */
+.sv-page[data-art]:has(.sv-sheet) { z-index: 100; }
+
+/* Narrow phones (320 px): rows wrap their tag or button under the text, and Settings drops the small icons so text keeps a readable width. */
+@media (max-width: 359px) {
+  .sv-row { flex-wrap: wrap; }
+  .sv-row .sv-row-txt { flex: 1 1 150px; }
+  .sv-row .sv-tag, .sv-row .sv-link { margin-left: 52px; margin-right: auto; }
+  .sv-sub { overflow-wrap: anywhere; }
+  .st-switchrow .st-ico, .st-device .st-ico { display: none; }
+  .st-news { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+.st-seg-btn { padding: 0 6px; font-size: 15px; }
