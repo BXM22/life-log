@@ -135,3 +135,9 @@ input.st-switch:checked::after { background: var(--on-accent); }
   .st-news { flex-direction: column; align-items: flex-start; gap: 4px; }
 }
 .st-seg-btn { padding: 0 6px; font-size: 15px; }
+
+/* Page titles on the picture pages sit on a solid plate in the page's own base colour, so they read on any part of the picture. */
+.sv-page[data-art] .hv-hl, .sv-page[data-art] h2.subtitle { background: var(--art-base); text-shadow: none; }
+.sv-page[data-art] .hv-hl { margin: 0; padding: 14px 14px 2px; border-radius: var(--r-card) var(--r-card) 0 0; }
+.sv-page[data-art] .hv-hl + h2.subtitle { margin: 0 0 14px; padding: 0 14px 14px; border-radius: 0 0 var(--r-card) var(--r-card); }
+.sv-page[data-art] h2.subtitle:not(.hv-hl + h2) { width: fit-content; margin: 0 0 14px; padding: 8px 14px; border-radius: var(--r-card); }
