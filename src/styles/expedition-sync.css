@@ -4,7 +4,7 @@
 /* Picture pages: the picture is pinned behind the page like the mockup (width-fit, cropped to a height, fading into a solid base). */
 .sv-top, .sv-page[data-art] { isolation: isolate; position: relative; }
 .sv-top::before, .sv-page[data-art]::before {
-  content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh;
+  content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100vh + env(safe-area-inset-top)); height: calc(100lvh + env(safe-area-inset-top));
   background: var(--fade), var(--art) center var(--art-y, 0) / 100% auto no-repeat var(--art-base);
 }
 .sv-top { --art: url(../../art/ilow.jpg); --art-y: -196px; --art-base: #2A211B; --h: calc(100vw * 330 / 390);

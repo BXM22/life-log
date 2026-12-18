@@ -59,7 +59,7 @@
 /* Weight: the peak picture is the whole background. The route sits on it in the same frame, so the marker stays on the mountain at any screen size. */
 .hv-page:has(.hv-peak) { isolation: isolate; }
 .hv-peak { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 360px); margin: 0 0 12px; }
-.hv-peak::before { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: #170E0A; }
+.hv-peak::before { content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100vh + env(safe-area-inset-top)); height: calc(100lvh + env(safe-area-inset-top)); background: #170E0A; }
 .hv-route { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: auto; aspect-ratio: 390 / 700; }
 .hv-rline { fill: none; stroke: #FFFCF3; stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; }
 .hv-rnode { fill: var(--bg); stroke: #FFFCF3; stroke-width: 2; }
@@ -74,7 +74,7 @@
 .hv-habits { isolation: isolate; }
 /* The island sits at the top and the picture's colour fills the whole screen behind the page, under the status bar and down to the bottom edge. */
 .hv-aerial { position: relative; margin: calc(-16px - env(safe-area-inset-top)) -24px 0; height: calc(100vw * 330 / 390); }
-.hv-aerial::before { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: var(--bg); }
+.hv-aerial::before { content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100vh + env(safe-area-inset-top)); height: calc(100lvh + env(safe-area-inset-top)); background: var(--bg); }
 .hv-aerial canvas.isl { position: fixed; z-index: -1; top: 0; left: 0; display: block; width: 100%; aspect-ratio: 390 / 330; background: var(--bg); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .hv-habits .backrow { position: absolute; top: 0; left: 0; margin: 0; z-index: 2; }
 .hv-habits .hv-phead { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: -64px 0 16px; position: relative; z-index: 1; }
@@ -165,7 +165,7 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 /* History, Lift progress and All entries: warm gradient with contour lines, pinned to the screen so it never clips. */
 .hv-page:not(.hv-habits):not(:has(.hv-peak)) { isolation: isolate; }
 .hv-page:not(.hv-habits):not(:has(.hv-peak))::before,
-.hv-page:not(.hv-habits):not(:has(.hv-peak))::after { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; }
+.hv-page:not(.hv-habits):not(:has(.hv-peak))::after { content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100vh + env(safe-area-inset-top)); height: calc(100lvh + env(safe-area-inset-top)); pointer-events: none; }
 .hv-page:not(.hv-habits):not(:has(.hv-peak))::before { background: linear-gradient(180deg, #7A7553 0%, #5E563F 34%, #3F352A 70%, #2A211B 100%); }
 .hv-page:not(.hv-habits):not(:has(.hv-peak))::after { background: url(../../art/logcontour.png) -480px 0 / 1500px auto no-repeat; opacity: .13; }
 .hv-page:has(.hv-list)::after { background-position: -430px 200px; opacity: .08; }
