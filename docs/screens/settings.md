@@ -7,8 +7,8 @@ Preferences stored on this device only (`src/logic/settings.js`). Source: `src/u
 Each section is an H2 overline, a grouped cream card of 56 px rows (label left, value or control right) and an optional small note under it.
 
 1. **APPEARANCE**
-   - `Theme`: select `System`, `Light`, or `Dark` (default System).
-   - Note: "System follows your phone setting. Light and Dark stay fixed."
+   - `Theme`: select `Match phone`, `Dawn` or `Night` (stored as `system`, `light`, `dark`; default Match phone).
+   - Note: "Match phone follows your phone. Dawn and Night stay fixed."
    - Stored as `theme` in `lifelog.settings`. Applied via `src/logic/theme.js` (`data-theme` on `html`, `color-scheme`, `theme-color` meta, iOS status bar).
 2. **TRAINING AND DAYS**
    - `Keep last days after a wipe`: select 0, 3, 7, 14 (default 7).

@@ -26,7 +26,26 @@ Today, Settings, History and Sync each have a "Workout redesign impact" section.
 - **Windows:** several features open as a full screen with a back control instead of a modal (Today's Log and Study, Workout's Templates and rest timer, History's Personal records and All entries). Confirmations (wipe, Dropbox setup) are centered modals. The quick-add sheet is a bottom sheet.
 - **Persistence rule:** everything is stored on the device (IndexedDB for entries and templates, localStorage for small settings). Nothing leaves the phone unless exported.
 
-## Design tokens (Forma style, `src/styles/forma.css`)
+## Expedition v2 look (2026-12-18, supersedes the token table below)
+
+The app is restyled, not rebuilt. `src/styles/expedition.css` loads after the older CSS and remaps the tokens; `expedition-parts.css`, `-today.css`, `-workout.css`, `-history.css` and `-sync.css` follow, one per area. Old class names and every `data-action`, id and aria label are unchanged (`node scripts/ui-contract.mjs --check` guards them).
+
+| Token | Dawn (light) / Night (dark) | Use |
+|---|---|---|
+| `--accent` | `#F3EAD3` | primary buttons, active tab, chosen chips |
+| `--on-accent` | `#2A211B` | text on the accent |
+| `--panel`, `--panel-2`, `--field` | warm browns, see-through on picture screens | boards, rows, inputs |
+| `--r-sheet`, `--r-card`, `--r-btn`, `--r-chip`, `--r-tag` | 18, 12, 12, 10, 6 px | corners |
+| Font | National Park | all text |
+
+Rules that bite:
+- **Pictures** live in `art/` and must be listed in `SHELL` in `sw.js`. In CSS custom properties write `url(../../art/x.jpg)` (it resolves against the stylesheet).
+- **Pinned backdrops** (History, Lifts, All entries, Weight, Habits, Sync pages) are fixed `::before`/`::after` layers at `z-index: -1` inside an isolated page, starting one safe-area above the screen. A page that has one must not clip them with `overflow` or a transform on an ancestor.
+- **Status bar strip:** iPhone tints the bar from the fixed element at the top edge, not from a picture. `body::before` in `expedition.css` carries each picture's top color through `--topfill`; add a `html:has(...)` line there for any new picture screen.
+- **Themes:** Settings shows Match phone, Dawn and Night. Stored values stay `system`, `light`, `dark`.
+- The mockups (`docs/expedition-v2/`) are not committed: they show real logs.
+
+## Design tokens (Forma style, `src/styles/forma.css`) - older, kept for history
 
 | Token | Value | Use |
 |---|---|---|

@@ -87,7 +87,7 @@ h1 { font-size: var(--fs-title); line-height: 34px; font-weight: 800; text-trans
 .top { margin: 0 0 24px; }
 .kicker { margin-bottom: 0; font-size: var(--fs-meta); line-height: 18px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--dim); }
 h2 { margin: 0 0 12px; font-size: var(--fs-meta); line-height: 16px; font-weight: 700; color: var(--dim); }
-.big, .hero .big { font-weight: 800; letter-spacing: -0.02em; }
+.big { font-weight: 800; letter-spacing: -0.02em; }
 button, .tab { letter-spacing: 0; }
 small { font-size: var(--fs-meta); font-weight: 600; color: var(--dim); }
 .lbl { font-size: var(--fs-meta); font-weight: 700; color: var(--dim); }
@@ -97,10 +97,6 @@ small { font-size: var(--fs-meta); font-weight: 600; color: var(--dim); }
 .panel p { line-height: 22px; }
 .note { color: var(--dim); font-size: var(--fs-meta); line-height: 18px; font-weight: 600; }
 
-/* Today hero: peach card, big count, ink progress. */
-.hero { background: #EEDEF6; color: #2F2F2F; border-radius: 24px; }
-.hero .big { font-size: var(--fs-num); line-height: 52px; margin: 0 0 2px; color: #2F2F2F; }
-.hero p { margin: 0 0 12px; color: #2F2F2F; font-size: var(--fs-body); font-weight: 600; letter-spacing: 0; text-transform: none; }
 .pips i { background: var(--peach-mid); }
 .pips i.on { background: var(--ink); }
 

@@ -1,5 +1,6 @@
 // Recent updates shown in Settings > WHAT'S NEW. Newest first. Add a line here when you ship something you'd notice.
 export const UPDATES = [
+  { date: '2026-12-18', text: 'New look across the app (Expedition): warm Dawn and Night colors, mountain and island pictures on History, Weight, Habits, Lift progress and Sync, and a new History headline. Your data, exports, backups and wipe rules are unchanged. Theme names are now Match phone, Dawn and Night; your choice is kept.' },
   { date: '2026-12-07', text: 'Back works like an app now: your phone\'s back gesture or button closes the page you opened instead of leaving Life Log. Switching tabs keeps your place, and tapping the tab you are on takes you to its main screen.' },
   { date: '2026-12-07', text: 'Logged an extra set by mistake? In a quick workout, tap the set to edit or delete it. Delete has Undo in the message at the bottom.' },
   { date: '2026-12-07', text: 'After a quick workout, the summary has Sync now (uploads today to Dropbox) and Delete workout (removes every set from this phone and unticks the Workout habit, after you confirm).' },
