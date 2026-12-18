@@ -53,3 +53,10 @@ test('the cache key changes when a habit is ticked', () => {
   const a = rowsKey(islandRows([], HABITS, '2026-12-09', 3)); const b = rowsKey(islandRows([check(HABITS[0], '2026-12-09')], HABITS, '2026-12-09', 3));
   assert.notEqual(a, b);
 });
+
+import { islandWords } from '../src/logic/islandText.js';
+test('islandWords says land, water and days not on this phone', () => {
+  assert.equal(islandWords({ land: 9, water: 8, unknown: 14 }), '9 days on land, 8 days under water, 14 days not on this phone');
+  assert.equal(islandWords({ land: 1, water: 0, unknown: 0 }), '1 day on land, 0 days under water');
+  assert.equal(islandWords({ land: 0, water: 0, unknown: 0 }), 'No days to show yet');
+});

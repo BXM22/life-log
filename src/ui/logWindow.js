@@ -31,7 +31,7 @@ function weighSection(state, day) {
 
 export function logWindow(state, day) {
   const p = parts(day);
-  return `${winHeader({ title: 'Log', summary: `Your weight and meals for ${p.dow}, ${p.label}.` })}
+  return `${winHeader({ title: 'Log', summary: `Your weight and meals for ${p.dow}, ${p.label}.`, art: 'eggs' })}
     ${weighSection(state, day)}
     ${mealPanel(state, day)}
     <button class="win-log-learn" data-action="openTodayWin" data-win="learn">Guitar and the practice timer are in Learn</button>`;

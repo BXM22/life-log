@@ -1,7 +1,7 @@
 // Life Log service worker: cache-first app shell so the app opens offline.
 // Shell files are fetched network-first (cache is the offline fallback), so deploys
 // show up on the next open without re-adding the bookmark. Bump CACHE only to drop stale entries.
-const CACHE = 'life-log-shell-v68';
+const CACHE = 'life-log-shell-v69';
 const FONT_CACHE = 'life-log-fonts-v1';
 
 const SHELL = [
@@ -32,6 +32,17 @@ const SHELL = [
   'src/styles/expedition.css',
   'src/styles/expedition-parts.css',
   'src/ui/motion.js',
+  'src/ui/islandHtml.js',
+  'src/logic/islandText.js',
+  'art/peak.jpg',
+  'art/dusk.jpg',
+  'art/hills.jpg',
+  'art/strings.jpg',
+  'art/keys.jpg',
+  'art/roof.jpg',
+  'art/eggs.jpg',
+  'art/plate.jpg',
+  'src/styles/expedition-today.css',
   'src/ui/shell.js',
   'src/ui/appState.js',
   'fonts/national-park-latin-400-normal.woff2',

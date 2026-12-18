@@ -17,6 +17,7 @@ import { manageHabitsSheet } from './manageHabitsView.js';
 import { sheetLayer } from './workoutSheets.js';
 import { workPanelHtml } from './workPanel.js';
 import { todayGridHtml } from './todayGrid.js';
+import { islandHtml } from './islandHtml.js';
 
 const today = (state) => logicalDate(Date.now(), state.dayStartHour);
 const SWITCH = 'data-action="wSheetOpen" data-sheet="switch"';
@@ -52,11 +53,13 @@ function workoutCard(state, s, day) {
   if (!s) {
     return `<div class="panel wcard"><p class="wcard-k">Today's workout</p>
       <p class="wcard-focus">No lifting scheduled. BJJ, rest or a walk.</p>
+      ${islandHtml(state, 'day', day)}
       <div class="wcard-btns"><button class="btn" ${SWITCH}>Pick a workout</button>${QUICK}${restButton(state)}</div></div>`;
   }
   return `<div class="panel wcard"><div class="wcard-top"><div><p class="wcard-k">Today's workout</p><h2 class="wcard-name">${esc(s.name)}</h2></div>
       <button class="btn secondary wcard-switch" ${SWITCH}>${swapIcon}<span>Switch</span></button></div>
     <p class="wcard-focus">${esc(s.focus)}</p>
+    ${islandHtml(state, 'day', day)}
     ${from ? `<p class="wcard-from">Switched from ${esc(from)} <button class="linkbtn" data-action="wSessionClear">Undo</button></p>` : ''}
     <div class="wcard-btns"><button class="btn" data-action="startWorkout">Start workout</button>${QUICK}${restButton(state)}</div></div>`;
 }
