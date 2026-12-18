@@ -105,3 +105,55 @@ button.btn.wcard-switch span { position: absolute; width: 1px; height: 1px; over
 .win-learn-remove, .win-danger { color: var(--bad); }
 
 @media (prefers-reduced-motion: reduce) { .tg-check input { transition: none; } }
+
+/* Today follows the Expedition v2 mockup: pinned contour backdrop, centred header, recent days peeking above the workout card, habit markers in one row.
+   The page is always Night, like the other contour pages. Markup and hooks are unchanged; the order is set here. */
+.today { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: 12px; color: var(--text);
+  --panel: rgba(46, 36, 28, .62); --panel-2: rgba(20, 14, 8, .3); --field: rgba(46, 36, 28, .55); --shade: rgba(20, 14, 8, .34);
+  --text: #FFFCF3; --dim: #E2D9C6; --text-dim: #E2D9C6; --accent: #F3EAD3; --on-accent: #2A211B; --hairline: rgba(255, 252, 243, .16); }
+.today::before { content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100vh + env(safe-area-inset-top)); height: calc(100lvh + env(safe-area-inset-top)); pointer-events: none;
+  background: linear-gradient(180deg, #7A7553 0%, #5E563F 34%, #3F352A 70%, #2A211B 100%); }
+#app:has(.today) { max-width: 440px; }
+.tg-grid { display: contents; }
+.today .recent, .today .recent-empty { order: -3; }
+.today .wcard { order: -2; }
+.today .tg-habits { order: -1; }
+.today .tg-hero { order: 1; } .today .tg-body { order: 2; } .today .tg-sync { order: 3; }
+.today .prows { order: 4; }
+.today > * { margin: 0; }
+
+.top.today-top { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 2px 8px; margin: 0 0 22px; min-height: 46px; text-align: center; color: #FFFCF3; }
+.today-top h1 { grid-column: 2; grid-row: 1; margin: 0; font-size: 20px; line-height: 24px; font-weight: 400; letter-spacing: -.012em; text-transform: none; color: #FFFCF3; }
+.today-top .kicker { grid-column: 2; grid-row: 2; margin: 0; font-size: 13px; line-height: 18px; color: #F1EBDA; }
+.today-top .syncchip { grid-column: 1; grid-row: 1 / span 2; justify-self: start; max-width: 100%; min-height: 46px; padding: 0 12px; border-radius: 11px; background: #2F2A20; color: #FFFCF3; font-size: 13px; line-height: 16px; text-align: left; }
+.qa-fab { position: absolute; top: calc(16px + env(safe-area-inset-top)); bottom: auto; width: 46px; height: 46px; border-radius: 11px; background: #2F2A20; color: #FFFCF3; font-size: 26px; box-shadow: none; }
+
+/* Recent entries: the top card of the stack, peeking above the workout card. */
+.today .recent { position: relative; z-index: 0; width: auto; align-items: flex-start; min-height: 76px; margin: 10px 14px -34px; padding: 14px 18px 0 14px; border-radius: 12px 12px 0 0; background: #564E3A; box-shadow: 0 -10px 0 -4px #4C4332; color: #FFFCF3; }
+.today .recent-t { font-size: 16px; font-weight: 400; }
+.today .recent-n { font-size: 13px; color: #EDE5D3; line-height: 22px; }
+
+/* Workout card as the hero. */
+.today .wcard { position: relative; z-index: 1; padding: 18px 10px 10px; border-radius: 18px; background: linear-gradient(180deg, #5F523E, #43372A); box-shadow: 0 -14px 34px rgba(20, 14, 8, .3); }
+.today .wcard-top, .today .wcard > .wcard-k, .today .wcard-focus, .today .wcard-from, .today .wcard > .wcard-name, .today .wcard .isl-words { padding: 0 8px 0 12px; }
+.today .wcard-name { font-size: 32px; line-height: 36px; }
+.today .wcard-focus { margin: 9px 0 0; font-size: 16px; line-height: 22px; }
+.today .wcard canvas.isl { margin: 15px 0 0; }
+.today .wcard-btns { margin-top: 10px; }
+.today .wcard-btns .btn[data-action="startWorkout"] { display: inline-flex; align-items: center; justify-content: center; }
+.today .wcard-btns .btn[data-action="startWorkout"]::before { content: ''; flex: none; width: 12px; height: 14px; margin-right: 10px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+
+/* Habits: markers in one row, name and streak under each. */
+.today .tg-habits .tg-kicker { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.today .tg-habits { padding: 4px 16px 16px; }
+.today .tg-habits .tg-title { margin: 0; min-height: 44px; display: flex; align-items: center; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: 0; }
+.today .tg-habit-list { display: grid; grid-template-columns: repeat(auto-fill, 54px); justify-content: space-between; gap: 14px 0; margin: 0 -1px 4px; }
+.today .tg-habit { display: block; padding: 0; border: 0; }
+.today .tg-check { flex-direction: column; align-items: center; gap: 7px; min-height: 0; }
+.today .tg-habit-txt { align-items: center; text-align: center; }
+.today .tg-habit-name { font-size: 13px; line-height: 16px; font-weight: 400; white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.today .tg-streak { font-size: 11px; line-height: 14px; }
+.today .tg-dots { justify-content: center; gap: 2px; margin-top: 6px; }
+.today .tg-dot { width: 5px; height: 5px; border-width: 1px; }
+.today .tg-dot.is-missed { border-width: 1px; }
+.today .tg-manage { margin-top: 12px; }

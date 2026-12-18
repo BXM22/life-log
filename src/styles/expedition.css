@@ -42,7 +42,7 @@ canvas[data-island="map"], canvas[data-island="aerial"] { background: var(--sea)
 /* Status bar tint. iPhone colours the strip behind the clock from the fixed element at the very top of the screen,
    and ignores a picture. This strip carries the top colour of the picture on each screen so the bar blends in. */
 body::before { content: ''; position: fixed; z-index: -1; top: 0; left: 0; right: 0; height: calc(env(safe-area-inset-top) + 2px); background-color: var(--topfill, transparent); pointer-events: none; }
-html:has(.hv-page) { --topfill: #7A7553; }
+html:has(.hv-page), html:has(.today) { --topfill: #7A7553; }
 html:has(.hv-peak) { --topfill: #42483F; }
 html:has(.hv-habits) { --topfill: #6E624E; }
 html:has(.sv-top) { --topfill: #605A4E; }
