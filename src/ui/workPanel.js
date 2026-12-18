@@ -119,5 +119,6 @@ export function workPanelHtml(state, {
     ${b.error ? `<p class="tw-stale">${esc(b.error)}</p>` : ''}
     ${cards ? `<div class="tw-grid">${cards}</div>` : ''}
     ${inboxCard(full.inbox, b.inboxOpen === true)}
+    <p class="tw-note">Ticks here are only for today. They never go into your log or exports.</p>
   </section>`;
 }

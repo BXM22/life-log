@@ -162,3 +162,38 @@ button.btn.wcard-switch span { position: absolute; width: 1px; height: 1px; over
 .today .wcard-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .today .wcard-btns .btn { width: 100%; min-width: 0; padding: 0 12px; }
 .today .wcard-btns .btn:first-child, .today .wcard-btns .btn:nth-child(2):last-child { grid-column: 1 / -1; }
+
+/* Today's work: picture cards with the name over the picture, boxed ticks, a Blocked tag, an Inbox row and a footnote. */
+.today .tw-panel { padding: 0; background: none; border-radius: 0; }
+.today .tw-panel .tw-head { margin: 0 2px 10px; align-items: center; }
+.today .tw-panel .tw-name { font-size: 20px; line-height: 26px; font-weight: 400; letter-spacing: -.012em; }
+.today .tw-panel .tw-updated { font-size: 13px; font-weight: 400; color: var(--dim); }
+.today .tw-grid { gap: 12px; }
+.today .tw-card { padding: 0 16px 8px; border-radius: 12px; background: var(--panel); overflow: hidden; }
+.today .tw-card[data-art] { padding-top: 62px; background: linear-gradient(180deg, rgba(20, 14, 8, .05), rgba(20, 14, 8, .7)) top / 100% 150px no-repeat, var(--art) top / 100% 150px no-repeat, var(--panel); }
+.today .tw-card[data-art] .tw-kicker { margin: 0; font-size: 28px; line-height: 32px; font-weight: 400; letter-spacing: -.012em; color: #FFFCF3; }
+.today .tw-card[data-art] .tw-title { margin: 0; font-size: 15px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: #F0E8D8; }
+.today .tw-card[data-art] .tw-row.tw-ms { padding: 0 0 22px; font-size: 13px; line-height: 18px; font-weight: 400; color: #FFFCF3; }
+.today .tw-card[data-art] .tw-chips { margin-top: -6px; }
+.today .tw-chip { border-radius: var(--r-tag); background: rgba(20, 14, 8, .34); font-weight: 400; }
+.today .tw-sec { border-top-color: var(--hairline); }
+.today .tw-panel .tw-sub { font-weight: 400; color: var(--dim); }
+.today .tw-box { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid rgba(243, 234, 211, .6); background: transparent; }
+.today .tw-check[aria-checked="true"] .tw-box { background: var(--accent); border-color: var(--accent); }
+.today .tw-check[aria-checked="true"] .tw-box::after { width: 5px; height: 10px; margin-top: -2px; }
+.today .tw-short { font-weight: 400; font-size: 16px; }
+.today .tw-check[aria-checked="true"] .tw-short { text-decoration: none; color: var(--dim); }
+.today .tw-why { font-size: 13px; font-weight: 400; color: var(--dim); }
+.today .tw-tag { align-self: center; padding: 3px 10px; border: 0; border-radius: var(--r-tag); background: #7A5A3F; color: #FFFCF3; font-size: 12px; font-weight: 400; }
+.today .tw-inbox { margin-top: 12px; padding: 0 12px; }
+.today .tw-inbox-head::before { content: ''; flex: none; width: 40px; height: 40px; border-radius: 10px; background: rgba(20, 14, 8, .34) center / 20px no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23FFFCF3' stroke-width='1.600' stroke-linejoin='round'%3E%3Cpath d='M6 4h12v16l-4-3H6z'/%3E%3C/svg%3E"); }
+.today .tw-inbox-name { font-weight: 400; font-size: 15px; }
+.today .tw-inbox-head .tw-dim { font-size: 12px; }
+.today .tw-note { margin: 12px 0 0; padding: 14px 16px; border-radius: 12px; background: var(--panel); font-size: 13px; line-height: 18px; color: #F0E8D8; }
+.today .tw-card[data-art] { display: flex; flex-direction: column; }
+.today .tw-card[data-art] > .tw-row { order: 2; }
+.today .tw-card[data-art="roof"] > .tw-row:not(.tw-repo) { padding: 0 0 22px; font-size: 13px; line-height: 18px; font-weight: 400; color: #FFFCF3; }
+.today .tw-card[data-art] > .tw-chips { order: 3; margin: 0 0 8px; }
+.today .tw-card[data-art] > .tw-sec { order: 5; }
+.today .tw-card[data-art] > .tw-repo { order: 6; }
+.today .tw-tag { text-transform: capitalize; }
