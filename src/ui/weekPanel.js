@@ -137,7 +137,7 @@ function peakRoute(hist, latest) {
   const me = routePoint(routeShare(latest.weight_lb, high, GOAL_WEIGHT));
   const top = ROUTE[ROUTE.length - 1];
   const label = (x, y, text, anchor = 'start') => `<text class="hv-rtext" x="${x}" y="${y}" text-anchor="${anchor}">${esc(text)}</text>`;
-  return `<svg class="hv-route" viewBox="0 0 390 560" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  return `<svg class="hv-route" viewBox="0 0 390 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
     <image href="art/peak.jpg" x="0" y="0" width="390" height="700" preserveAspectRatio="xMidYMid slice"/>
     <polyline class="hv-rline" points="${ROUTE.map((p) => p.join(',')).join(' ')}"/>
     ${ROUTE.map((p) => `<circle class="hv-rnode" cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}
@@ -178,8 +178,7 @@ export function weightPage(state, today) {
 
 export function streaksPanel(state, today) {
   const list = allStreaks(state.entries, state.habits ?? [], today);
-  const rows = list.map((s) => `<div class="hv-row static"><span class="hv-ticon${s.current ? ' hot' : ''}" aria-hidden="true">${ICON.flame}</span>
-    <span class="hv-rmain"><b>${esc(s.name)}</b><small>Best ${s.best} day${s.best === 1 ? '' : 's'}</small></span>
-    <span class="hv-streak">${s.current}<small> day${s.current === 1 ? '' : 's'}</small></span></div>`).join('');
-  return `<h3 class="hv-sec hv-out">Streaks<span class="hv-count">${list.length}</span></h3><div class="hv-list">${rows}</div>`;
+  const rows = list.map((s) => `<div class="hv-srow"><b>${esc(s.name)}</b>
+    <span class="hv-streak${s.current ? ' hot' : ''}">${s.current} day${s.current === 1 ? '' : 's'}</span><small>best ${s.best}</small></div>`).join('');
+  return `<h3 class="hv-sec hv-out">Streaks<span class="hv-count">${list.length}</span></h3><div class="hv-card hv-streaks">${rows}</div>`;
 }

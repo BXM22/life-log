@@ -28,9 +28,9 @@ export const ICON = {
   trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M9.5 17h5"/>', 22),
 };
 
-export function pageHead(title, count = null) {
+export function pageHead(title, count = null, headline = null) {
   return `<div class="backrow">${backButton('closeHistWin', 'Back to History')}</div>
-    <div class="hv-phead"><h2 class="subtitle">${esc(title)}</h2>${count == null ? '' : `<span class="hv-pcount" aria-label="${esc(count)} total">${esc(count)}</span>`}</div>`;
+    <div class="hv-phead">${headline ? `<p class="hv-hl">${esc(headline)}</p>` : ''}<h2 class="subtitle">${esc(title)}</h2>${count == null ? '' : `<span class="hv-pcount" aria-label="${esc(count)} total">${esc(count)}</span>`}</div>`;
 }
 
 export function windowBack(title, sub) {

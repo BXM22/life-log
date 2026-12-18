@@ -56,28 +56,44 @@
 .hv-proj-halo { opacity: .25; }
 .hv-proj-note { background: var(--shade); border-radius: var(--r-chip); color: var(--text); }
 
-/* Weight: the peak picture with the route up to the goal. */
-.hv-peak { position: relative; margin: 4px -24px 12px; }
-.hv-route { display: block; width: 100%; height: auto; aspect-ratio: 390 / 560; background: var(--bg); -webkit-mask-image: linear-gradient(transparent, #000 22%); mask-image: linear-gradient(transparent, #000 22%); }
+/* Weight: the peak picture is the whole background. The route sits on it in the same frame, so the marker stays on the mountain at any screen size. */
+.hv-page:has(.hv-peak) { isolation: isolate; }
+.hv-peak { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 360px); margin: 0 0 12px; }
+.hv-route { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; background: var(--bg); }
 .hv-rline { fill: none; stroke: #FFFCF3; stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; }
 .hv-rnode { fill: var(--bg); stroke: #FFFCF3; stroke-width: 2; }
 .hv-rme { fill: var(--accent); stroke: #FFFCF3; stroke-width: 3; }
 .hv-rtext { fill: #FFFCF3; font-size: 14px; font-weight: 500; paint-order: stroke; stroke: rgba(20, 14, 8, .6); stroke-width: 3px; }
-.hv-peak::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 58%; background: linear-gradient(180deg, transparent, rgba(20, 14, 8, .78)); pointer-events: none; }
-.hv-peak .hv-hero { position: absolute; z-index: 1; left: 24px; right: 24px; bottom: 0; margin: 0; padding: 0 0 8px; background: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.hv-peak::after { content: ''; position: fixed; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(20, 14, 8, .45), rgba(20, 14, 8, 0) 28%, rgba(20, 14, 8, 0) 50%, rgba(20, 14, 8, .78) 88%); pointer-events: none; }
+.hv-peak .hv-hero { width: 100%; margin: 0; padding: 0 0 8px; background: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .hv-peak .hv-hero .hv-kicker, .hv-peak .hv-hero .hv-big, .hv-peak .hv-hero .hv-herosub { color: #FFFCF3; }
 
-/* Habits: the island from above, then the contour map with names at the left and dates below. */
-.hv-aerial { margin: 0 -24px 12px; }
-.hv-aerial canvas.isl { display: block; width: 100%; aspect-ratio: 390 / 240; background: var(--bg); -webkit-mask-image: linear-gradient(#000 70%, transparent); mask-image: linear-gradient(#000 70%, transparent); }
-.hv-mapcard { padding: 14px 14px 10px; }
-.hv-mapbox { display: grid; grid-template-columns: 76px 1fr; gap: 8px; }
+/* Habits: the island fills the top of the screen with the Back button on it; headline, map board, one streaks board. */
+.hv-habits { position: relative; }
+.hv-aerial { margin: calc(-32px - env(safe-area-inset-top)) -24px 0; }
+.hv-aerial canvas.isl { display: block; width: 100%; aspect-ratio: 390 / 330; background: var(--bg); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.hv-habits .backrow { position: absolute; top: 0; left: 0; margin: 0; z-index: 2; }
+.hv-habits .hv-phead { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: -64px 0 16px; position: relative; z-index: 1; }
+.hv-hl { margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: var(--ink); text-wrap: balance; }
+.hv-habits .hv-phead h2.subtitle { order: 2; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; color: var(--accent); }
+.hv-maphead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+.hv-maphead b { font-size: 17px; line-height: 22px; font-weight: 600; }
+.hv-maphead span { color: var(--dim); font-size: 14px; }
+.hv-mapcard { padding: 16px 14px 12px; background: var(--panel-2); }
+.hv-mapbox { display: grid; grid-template-columns: 70px 1fr; gap: 8px; }
 .hv-mapnames { position: relative; }
 .hv-mapnames span { position: absolute; left: 0; right: 0; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 16px; color: var(--text); }
 canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-radius: 8px; background: var(--shade); }
-.hv-mapdates { position: relative; height: 22px; margin: 6px 0 0 84px; }
+.hv-mapdates { position: relative; height: 22px; margin: 6px 0 0 78px; }
 .hv-mapdates span { position: absolute; transform: translateX(-50%); color: var(--dim); font-size: 12px; line-height: 16px; white-space: nowrap; }
-.hv-mapcard .isl-words { margin: 8px 0 0; }
+.hv-mapcard .isl-words { margin: 8px 0 0; color: var(--dim); font-size: 13px; }
+.hv-streaks { padding: 4px 16px; }
+.hv-srow { display: grid; grid-template-columns: 1fr auto 64px; align-items: baseline; gap: 12px; padding: 14px 0; }
+.hv-srow + .hv-srow { border-top: 1px solid var(--hairline); }
+.hv-srow b { font-size: 16px; font-weight: 500; }
+.hv-srow .hv-streak { font-size: 16px; font-weight: 500; color: var(--text); }
+.hv-srow .hv-streak.hot { color: var(--accent); }
+.hv-srow small { color: var(--dim); font-size: 13px; text-align: right; }
 
 /* Lift progress: peaks as tall as each lift's best estimated 1RM. */
 .hv-peaks { margin: 0 0 12px; }
