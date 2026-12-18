@@ -64,10 +64,17 @@ function workoutCard(state, s, day) {
     <div class="wcard-btns"><button class="btn" data-action="startWorkout">Start workout</button>${QUICK}${restButton(state)}</div></div>`;
 }
 
+const ico = (d) => `<svg class="prow-ico" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  log: ico('<path d="M4 12h16a8 8 0 0 1-16 0zM9 8c0-1.500 1.500-1.500 1.500-3M13 8c0-1.500 1.500-1.500 1.500-3"/>'),
+  learn: ico('<path d="M20 4l-7 7M18.500 2.500l3 3M12.500 8.500c-1.500-1-3.500-.5-4 1.200-.3 1-1 1.300-2.200 1.500C3.500 11.800 2.500 14.500 4 17.500s5 4 7.500 2.500c1.800-1.100 1.600-2.700 2-3.700.4-1 1.500-1.200 2.200-2.300.8-1.400.2-3-1-4z"/>'),
+  notes: ico('<path d="M6 4h12v16l-4-3H6z"/>'),
+};
+
 function rowsPanel(state, day) {
   const p = state.practice;
   const running = p && p.startAt != null ? (p.area || true) : false;
-  const row = (win, title, text) => `<button class="prow" data-action="openTodayWin" data-win="${win}">
+  const row = (win, title, text) => `<button class="prow" data-action="openTodayWin" data-win="${win}">${ICONS[win]}
     <span class="prow-txt"><span class="prow-t">${title}</span><span class="prow-s">${esc(text)}</span></span>${chevronRight}</button>`;
   return `<div class="panel prows">${row('log', 'Log', logSummary(state.entries, day))}${row('learn', 'Learn', learnSummary(state.entries, day, running))}${row('notes', 'Notes', notesSummary(state.entries))}</div>`;
 }

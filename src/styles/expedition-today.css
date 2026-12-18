@@ -197,3 +197,44 @@ button.btn.wcard-switch span { position: absolute; width: 1px; height: 1px; over
 .today .tw-card[data-art] > .tw-sec { order: 5; }
 .today .tw-card[data-art] > .tw-repo { order: 6; }
 .today .tw-tag { text-transform: capitalize; }
+
+/* Condensed Today: Readiness lives in the Habits header, Sync shows only when something is waiting,
+   Body & practice is one strip, Log, Learn and Notes are three tiles, and the island is a wide strip. */
+.today .tg-hero { display: none; }
+.today .tg-sync.is-idle { display: none; }
+.today .tg-habhead { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.today .tg-habhead .tg-title { flex: 1; min-width: 0; }
+.today .tg-mini { flex: none; display: grid; place-items: center; width: 36px; height: 36px; }
+.today .tg-wx-in { flex: none; margin: 0; padding: 0; font-size: 13px; font-weight: 400; color: var(--dim); }
+.today .tg-habits .tg-title { min-height: 0; }
+
+.today .tg-body { padding: 12px 14px 14px; }
+.today .tg-body .tg-kicker { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.today .tg-body .tg-title { margin: 0 0 8px; font-size: 14px; line-height: 20px; font-weight: 400; letter-spacing: 0; color: var(--dim); }
+.today .tg-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.today .tg-stat { padding: 8px 8px 10px; border-radius: 10px; }
+.today .tg-stat-k { font-size: 11px; line-height: 14px; font-weight: 400; }
+.today .tg-stat-v { margin-top: 3px; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.01em; overflow-wrap: anywhere; }
+.today .tg-stat-s { font-size: 11px; line-height: 14px; }
+
+.today .prows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 0; background: none; border-radius: 0; }
+.today .prow { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 10px; min-height: 0; padding: 12px; border: 0; border-radius: 12px; background: var(--panel); text-align: left; color: var(--text); }
+.today .prow-ico { flex: none; width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: rgba(20, 14, 8, .34); box-sizing: border-box; }
+.today .prow .chev-ico, .today .prow > svg:last-child { display: none; }
+.today .prow-t { font-size: 15px; line-height: 20px; font-weight: 400; }
+.today .prow-s { font-size: 12px; line-height: 16px; overflow-wrap: anywhere; }
+
+.today .wcard canvas.isl { height: 112px; aspect-ratio: auto; object-fit: cover; object-position: center 58%; }
+.today .tg-mini .tg-ring-track { stroke: rgba(255, 252, 243, .22); }
+.today .tg-stat-v { font-size: 15px; white-space: nowrap; overflow-wrap: normal; }
+.today .tg-stat { padding: 8px 6px 10px; }
+
+/* Sync, when something is waiting: one compact row with the button on the right. */
+.today .tg-sync { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; padding: 12px 14px; }
+.today .tg-sync > * { grid-column: 1; margin: 0; }
+.today .tg-sync .tg-kicker { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.today .tg-sync .tg-title { font-size: 15px; line-height: 20px; font-weight: 600; }
+.today .tg-sync .tg-sync-n { font-size: 13px; line-height: 18px; }
+.today .tg-sync .btn { grid-column: 2; grid-row: 1 / span 2; width: auto; min-height: 46px; padding: 0 18px; }
+.today .tg-habits { padding-top: 10px; }
+@media (max-width: 340px) { .today .tg-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

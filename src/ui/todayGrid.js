@@ -38,12 +38,12 @@ export function weatherLine(w) {
   return parts.join(' · ');
 }
 
-function ring(pct) {
+function ring(pct, size = 64) {
   const r = 26;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(100, num(pct) ?? 0));
   const off = c * (1 - p / 100);
-  return `<svg class="tg-ring" width="64" height="64" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  return `<svg class="tg-ring" width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
     <circle class="tg-ring-track" cx="32" cy="32" r="${r}" fill="none" stroke-width="7"/>
     <circle class="tg-ring-fill" cx="32" cy="32" r="${r}" fill="none" stroke-width="7" stroke-linecap="round"
       stroke-dasharray="${c.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 32 32)"/>
@@ -116,9 +116,11 @@ function habitsCard(state, day) {
       ${dots(state, h, day)}
     </li>`;
   }).join('');
-  const { done = 0, total = 0 } = habitShare(state.entries, state.habits, day) || {};
+  const { done = 0, total = 0, pct = 0 } = habitShare(state.entries, state.habits, day) || {};
+  const wx = weatherLine(state.briefWeather);
   return `<section class="tg-card tg-habits" aria-label="Habits">${kicker('Habits')}
-    <h2 class="tg-title">${done} of ${total} done</h2>
+    <div class="tg-habhead"><span class="tg-mini" role="img" aria-label="${esc(`${Math.round(num(pct) ?? 0)} percent of habits done`)}">${ring(pct, 36)}</span>
+      <h2 class="tg-title">${done} of ${total} done</h2>${wx ? `<span class="tg-wx tg-wx-in">${esc(wx)}</span>` : ''}</div>
     <ul class="tg-habit-list">${rows}</ul>${manage}</section>`;
 }
 
@@ -126,7 +128,7 @@ function syncCard(state, now) {
   const s = syncStats({ entries: state.entries, lastExportAt: state.lastExportAt, now }) || {};
   const n = num(s.unexportedDays) ?? 0;
   const pending = n > 0 ? `${n} ${n === 1 ? 'day' : 'days'} not exported` : 'Everything exported';
-  return `<section class="tg-card tg-sync" aria-label="Sync">
+  return `<section class="tg-card tg-sync${n > 0 ? '' : ' is-idle'}" aria-label="Sync">
     ${kicker('Sync')}
     <h2 class="tg-title">${esc(s.agoText || 'Never synced')}</h2>
     <p class="tg-sync-n${n > 0 ? ' is-pending' : ''}">${esc(pending)}</p>
