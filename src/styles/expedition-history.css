@@ -117,3 +117,6 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
   .hv-row .hv-rmain { flex: 1 1 130px; }
   .hv-row .hv-tag { margin-left: 56px; margin-right: auto; }
 }
+
+/* Habits: the mockup shows the streaks board without a heading; keep it for screen readers. */
+.hv-habits .hv-sec.hv-out { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
