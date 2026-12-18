@@ -115,7 +115,7 @@ test('editForm (used by Workout) keeps its in-place markup', () => {
   const html = editForm(weigh(TODAY, 180));
   assert.match(html, /id="ed-w"/);
   assert.match(html, /data-action="saveEdit"/);
-  assert.match(html, />SAVE</);
+  assert.match(html, />Save</);
 });
 
 test('actions: open pages, filter, edit from a weigh-in, delete through the confirm', async () => {

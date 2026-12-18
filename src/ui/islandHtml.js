@@ -5,9 +5,13 @@ import { islandSummary } from '../logic/islandField.js';
 import { islandWords } from '../logic/islandText.js';
 import { esc } from './format.js';
 
+/** The facts of the picture as one sentence, or '' if it cannot be made. */
+export function islandSentence(state, day) {
+  try { return islandWords(islandSummary(islandRows(state.entries, state.habits, day))); } catch { return ''; }
+}
+
 /** view: 'day' | 'night' | 'aerial' | 'map'. `text: false` leaves the sentence out when the screen already says it. */
 export function islandHtml(state, view, day, { text = true, cls = '' } = {}) {
-  let words = '';
-  try { words = islandWords(islandSummary(islandRows(state.entries, state.habits, day))); } catch { words = ''; }
+  const words = islandSentence(state, day);
   return `<canvas class="isl ${cls}" data-island="${view}" role="img" aria-label="${esc(`Your last 31 days: ${words}`)}"></canvas>${text && words ? `<p class="isl-words">${esc(words)}</p>` : ''}`;
 }
