@@ -14,6 +14,7 @@ import { esc } from './format.js';
 import { EQUIP_TEXT } from './templateView.js';
 import { workoutContext } from './workoutNavActions.js';
 import { restChip } from './restView.js';
+import { swapIcon } from './icons.js';
 import { switchedFrom } from '../logic/workout.js';
 
 const CHEV = '<svg class="w2-chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
@@ -135,7 +136,7 @@ export function todayPage(state) {
   const finished = list.filter((x) => !isOpen(state, x, day));
   const open = !!state.wDoneOpen;
   const rows = (items) => items.map((x) => row(state, x, day, current)).join('');
-  const addBtn = '<button class="w2-add" data-action="wSheetOpen" data-sheet="add">+ Add exercise for today</button>';
+  const addBtn = '<button class="w2-add" data-action="wSheetOpen" data-sheet="add" aria-label="Add exercise for today">Add</button>';
   const doneFold = finished.length
     ? `<div class="w2-fold"><button class="w2-foldbtn" data-action="wDoneToggle" aria-expanded="${open}"><span>Done</span><span class="w2-count">${finished.length}</span>${CHEV.replace('class="w2-chev"', `class="w2-chev w2-foldchev${open ? ' open' : ''}"`)}</button>${open ? `<div class="w2-list">${rows(finished)}</div>` : ''}</div>`
     : '';
@@ -145,21 +146,19 @@ export function todayPage(state) {
   let body;
   if (!list.length && quick) body = `<div class="w2-card sw-empty"><b>Add your first exercise</b><p>Pick one from your library or type a new one. Add more as you go.</p><button class="btn" data-action="wSheetOpen" data-sheet="add">Add exercise</button></div>`;
   else if (!list.length) body = `<div class="w2-card"><p>No exercises yet. Open Switch, then Edit on this template to add some.</p></div>${addBtn}`;
-  else body = `${todo.length ? `<h2 class="w2-label">Up next</h2><div class="w2-list">${rows(todo)}</div>` : ''}${doneFold}${addBtn}${saveBtn}`;
+  else body = `${todo.length ? `<h2 class="w2-label w2-sr">Up next</h2><div class="w2-list">${rows(todo)}</div>` : ''}${doneFold}<div class="w2-actions">${cont}${addBtn}</div>${saveBtn}`;
 
   const warm = warmRow(state, session, day);
   return `<div class="w2-page" data-art="hills">
-    <header class="w2-head"><div><span class="w2-over">Life log · ${esc(dateLabel(day))}</span><h1>Workout</h1></div>
+    <header class="w2-head"><button class="w2-icon w2-swapbtn" data-action="wSheetOpen" data-sheet="switch" aria-label="Switch template">${swapIcon}</button>
       <div class="w2-headact">${restChip(state)}
       <button class="w2-icon" data-action="wMenuToggle" data-menu="today" aria-label="Workout menu" aria-haspopup="menu">${DOTS_ICON}</button></div></header>
-    <section class="w2-card w2-tpl">
-      <div class="w2-tplhead"><div><span class="w2-sub">${quick ? 'Quick workout, today only' : from ? `Switched from ${esc(from)}` : 'Active template'}</span><b class="w2-tplname">${esc(session.name)}</b></div>
-        <button class="w2-switch" data-action="wSheetOpen" data-sheet="switch" aria-label="Switch template">Switch</button></div>
+    <section class="w2-tpl w2-today-hero" aria-label="Workout">
+      <h1 class="w2-tplname"><span class="w2-sr">Workout, ${esc(dateLabel(day))}: </span>${esc(session.name)}</h1>
+      <p class="w2-sub w2-tplsub">${quick ? 'Quick workout, today only' : from ? `Switched from ${esc(from)}` : session.focus ? esc(session.focus) : 'Active template'}</p>
       ${prog.total ? `<div class="w2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prog.total}" aria-valuenow="${prog.done}"><i style="width:${pct}%"></i></div>
-      <p class="w2-sub">${prog.done} of ${prog.total} sets</p>` : ''}
-      ${session.focus ? `<p class="w2-sub">${esc(session.focus)}</p>` : ''}
+      <p class="w2-sub w2-setcount">${prog.done} of ${prog.total} sets</p>` : ''}
     </section>
-    ${cont}
     <section class="w2-card w2-warmcard"><h2 class="w2-label">Warm-up and activities</h2>${warm}${activitiesCard(state, day, list.findIndex((x) => x.kind === 'cali'), true)}</section>
     ${body}
   </div>`;
