@@ -135,7 +135,12 @@ html:has(.win-learn-timer) { --topfill: #0D0807; }
 .win-learn-timer .win-field .field { min-height: 36px; border-bottom: 1px solid var(--hairline); }
 
 /* One button size: every action button is 56px tall, label on one line, same radius. */
-#app button.btn:not(.qa-close):not(.win-learn-play) { min-height: 56px; border-radius: 12px; white-space: nowrap; padding-top: 0; padding-bottom: 0; }
+#app button.btn:not(.qa-close):not(.win-learn-play):not(.w2-next) { min-height: 56px; border-radius: 12px; padding-top: 0; padding-bottom: 0; }
+.today .btn, .win .btn { white-space: nowrap; }
 .win .btn.secondary, .win .win-log-learn, .win .win-learn-out { min-height: 56px; }
 .today .tg-sync .btn { min-height: 56px; }
 .win-learn-timer .win-learn-dark, .win-learn-timer .win-learn-out { padding-left: 8px; padding-right: 8px; font-size: 15px; }
+.today-top .syncchip { white-space: nowrap; padding-left: 12px; padding-right: 12px; }
+.today-top .syncchip, .today-top .syncchip * { white-space: nowrap; }
+.today-top .syncchip { width: max-content; font-size: 12.5px; padding-left: 10px; padding-right: 10px; gap: 6px; }
+.today-top .syncchip > * { flex: none; }
