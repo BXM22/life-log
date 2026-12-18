@@ -9,6 +9,34 @@ import { clock, elapsedSeconds, practiceMinutes } from '../logic/practiceTimer.j
 import { todayByArea, minutesToday, weekMinutes, areaOfEntry, AREA_TYPES } from '../logic/areas.js';
 import { winHeader, winSection, chipRow } from './winParts.js';
 
+const ART = { guitar: 'strings', coding: 'keys', kumio: 'night', vrs: 'roof' };
+const artOf = (name) => ART[String(name).toLowerCase()] || 'hills';
+const NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const word = (n) => NUMW[n] || String(n);
+const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
+const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const RIGHT = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+
+function learnHeadline(state, areas, day) {
+  const t = areas.length;
+  const w = areas.filter((a) => weekMinutes(state.entries, a.name, day) > 0).length;
+  if (!t) return 'Add your first trail';
+  if (!w) return 'Nothing walked yet this week';
+  if (w === t) return `${word(t)} ${t === 1 ? 'trail' : 'trails'}, all walked this week`;
+  return `${word(w)} of ${word(t).toLowerCase()} trails walked this week`;
+}
+
+/** Picture cards, one per area: tap to pick it for the form below, or play to start its timer. */
+function areaCards(state, areas, area, day, running) {
+  const cards = areas.map((a) => {
+    const min = weekMinutes(state.entries, a.name, day);
+    const on = !!area && a.name === area.name;
+    return `<div class="lc${on ? ' on' : ''}" data-art="${artOf(a.name)}"><button class="lc-main" data-action="pickArea" data-area="${esc(a.name)}" aria-pressed="${on}"><span class="lc-name">${esc(a.name)}</span><span class="lc-sub">${min ? `${min} min this week` : 'Not yet this week'}</span></button>${running ? '' : `<button class="lc-play" data-action="practiceStart" data-area="${esc(a.name)}" aria-label="Start timer for ${esc(a.name)}">${PLAY}</button>`}</div>`;
+  }).join('');
+  return `<div class="lc-grid" role="group" aria-label="Your areas">${cards}</div>
+    <button class="lc-new" data-action="openAreaEdit" data-area=""><span class="lc-newico">${PLUS}</span><span class="lc-newtxt"><span class="lc-newt">New area</span><span class="lc-news">Anything you practise, with its own goal</span></span>${RIGHT}</button>`;
+}
+
 // One-tap suggestions under 'Add an area'. The fresh-install defaults live in logic/areas.js (STARTER_AREAS).
 const SUGGESTED_AREAS = ['Language', 'Reading', 'Exam prep'];
 const MAX_AREA_CHIPS = 6;
@@ -56,7 +84,7 @@ function timerCard(state, areas, fallbackArea) {
     ? field(`${label} (optional)`, 'pt-metric', '<input id="pt-metric" class="field" type="number" inputmode="decimal" step="any">') : '';
   return `<div class="panel timercard win-learn-timer">
       <h2>Timer running${name ? `: ${esc(name)}` : ''}</h2>
-      <div class="big win-learn-clock" id="practice-time" role="timer">${clock(secs)}</div>
+      <div class="big win-learn-clock" id="practice-time" role="timer">${clock(secs)}</div><span class="win-learn-state" aria-hidden="true">running</span>
       <p class="note">Practising${p.focus ? `: ${esc(p.focus)}` : ''}. Stopping logs ${practiceMinutes(secs)} min.</p>
       ${metric}
       <div class="win-learn-btns">
@@ -136,9 +164,12 @@ export function learnView(state, day) {
   const list = sessionsOf(state.entries);
   const recent = fold(!!l.recent, 'recent', 'Recent sessions', recentList(list), `${Math.min(5, list.length)} newest`);
 
-  return `${winHeader({ title: 'Learn', summary: `${total} minutes today`, chips })}
+  const art = running ? artOf((state.practice.area) || (area ? area.name : '')) : '';
+  const plus = running || l.edit ? '' : `<button class="back-link win-action" data-action="openAreaEdit" data-area="" aria-label="New area">${PLUS}</button>`;
+  return `<div class="win win-learnpage">${winHeader({ title: 'Learn', headline: learnHeadline(state, areas, day), summary: `${total} minutes today`, chips, art, action: plus })}
     ${running ? timerCard(state, areas, area) : ''}
+    ${l.edit ? '' : areaCards(state, areas, area, day, running)}
     ${log}
     ${l.edit ? editPanel(areas, l.edit.name) : areaRows(state, areas, day)}
-    ${recent}`;
+    ${recent}</div>`;
 }

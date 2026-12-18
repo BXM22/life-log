@@ -18,11 +18,11 @@ export function createPracticeActions({ state, saveEntries, saveFail, inputValue
 
   return {
     actions: {
-      practiceStart: () => {
+      practiceStart: (el) => {
         state.practice = startPractice(
           Date.now(),
           inputValue('learn-focus'),
-          state.learn?.area || (state.areas || [])[0]?.name || 'Guitar',
+          el?.dataset?.area || state.learn?.area || (state.areas || [])[0]?.name || 'Guitar',
           state.learn?.type || 'practice',
         );
         persist();

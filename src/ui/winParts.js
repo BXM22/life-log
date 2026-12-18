@@ -6,9 +6,9 @@ import { esc, backButton } from './format.js';
 
 const BACK = backButton('closeTodayWin', 'Back to Today');
 
-export function winHeader({ title, summary = '', chips = [], art = '' }) {
+export function winHeader({ title, summary = '', chips = [], art = '', headline = '', action = '' }) {
   const soft = chips.length ? `<div class="win-chips">${chips.map((c) => `<span class="win-softchip">${esc(c)}</span>`).join('')}</div>` : '';
-  return `<header class="win-head"${art ? ` data-art="${esc(art)}"` : ''}><div class="backrow">${BACK}</div><div class="win-headrow"><h1 class="win-title">${esc(title)}</h1></div>${summary ? `<p class="win-summary">${esc(summary)}</p>` : ''}${soft}</header>`;
+  return `<header class="win-head"${art ? ` data-art="${esc(art)}"` : ''}><div class="backrow">${BACK}${action}</div><div class="win-headrow"><h1 class="win-title">${esc(title)}</h1></div>${headline ? `<p class="win-headline">${esc(headline)}</p>` : ''}${summary ? `<p class="win-summary">${esc(summary)}</p>` : ''}${soft}</header>`;
 }
 
 export function winSection({ title, status = '', body = '', cls = '' }) {

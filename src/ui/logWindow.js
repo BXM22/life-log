@@ -6,7 +6,7 @@ import { esc } from './format.js';
 import { mealPanel } from './mealView.js';
 import { winHeader, winSection } from './winParts.js';
 import { lastWeighIn } from '../logic/logWin.js';
-import { liveEntries } from '../logic/entries.js';
+import { liveEntries, dayProtein, PROTEIN_TARGET } from '../logic/entries.js';
 
 const FULL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -26,13 +26,15 @@ function weighSection(state, day) {
           <input id="wt" class="field" type="number" inputmode="decimal" step="0.1" min="50" max="600" placeholder="182.4">
           <button class="win-log-save" data-action="logWeighIn">Save</button>
         </div></div>`;
-  return winSection({ title: 'Weigh-in', status, body });
+  return winSection({ title: 'Weigh-in', status, body, cls: 'win-weigh' });
 }
 
 export function logWindow(state, day) {
   const p = parts(day);
-  return `${winHeader({ title: 'Log', summary: `Your weight and meals for ${p.dow}, ${p.label}.`, art: 'eggs' })}
+  const got = dayProtein(state.entries, day);
+  const headline = got >= PROTEIN_TARGET ? 'Protein target reached' : `${PROTEIN_TARGET - got} grams to go`;
+  return `<div class="win win-logpage">${winHeader({ title: 'Log', headline, summary: `Your weight and meals for ${p.dow}, ${p.label}.`, art: 'eggs' })}
     ${weighSection(state, day)}
     ${mealPanel(state, day)}
-    <button class="win-log-learn" data-action="openTodayWin" data-win="learn">Guitar and the practice timer are in Learn</button>`;
+    <button class="win-log-learn" data-action="openTodayWin" data-win="learn">Guitar and the practice timer are in Learn</button></div>`;
 }
