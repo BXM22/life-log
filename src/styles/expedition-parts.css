@@ -111,3 +111,10 @@ button.btn, .tab, .rowbtn, .back-link { transition: opacity 120ms ease-out, tran
   button.btn, .tab, .rowbtn, .back-link { transition: none; }
   .tab:active, .back-link:active { transform: none; }
 }
+
+/* Narrow phones (320 px): a wider bar, and the four icon tabs share what is left so the fifth is never cut off. */
+@media (max-width: 359px) {
+  .tabbar { width: calc(100% - 16px); padding: 0 6px; }
+  .tab { flex: 1 1 0; min-width: 44px; width: auto; }
+  .tab[aria-current="page"] { flex: none; padding: 0 12px; gap: 6px; font-size: 13px; }
+}
