@@ -44,7 +44,9 @@ export function weekPanel(state, today) {
   };
   const rows = grid.map((r) => `<div class="hv-wkrow"><span class="hv-wkname" title="${esc(r.habit.name)}">${esc(r.habit.name)}</span>${r.cells.map((c, i) => cell(r.habit, c, i)).join('')}</div>`).join('');
   const done = grid.reduce((a, r) => a + r.doneCount, 0);
-  const pill = grid.length ? `<span class="hv-count" aria-label="${done} check-ins this week">${done} done</span>` : '';
+  const fmt = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+  const range = `${fmt(dates[0])} to ${dates[6].slice(8).replace(/^0/, '')}`;
+  const pill = grid.length ? `<span class="hv-range" aria-label="${range}, ${done} check-ins this week">${range}</span>` : '';
   return `<section class="hv-card hv-week" aria-label="This week">
     <h3 class="hv-sec">This week${pill}</h3>
     ${grid.length ? head + rows : '<p class="hv-empty"><b>No habits yet</b>Add one on the Today tab and its week shows up here.</p>'}

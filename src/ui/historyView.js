@@ -185,8 +185,9 @@ function entriesPage(state, all, today) {
 
 // ---- Root ----
 
-function lookRow(win, icon, tone, title, meta, extra = '') {
-  return `<button class="hv-look" data-action="hvOpen" data-win="${win}" data-tone="${tone}"><span class="hv-ticon" aria-hidden="true">${icon}</span>
+function lookRow(win, icon, tone, title, meta, extra = '', art = '') {
+  const lead = art ? `<span class="hv-thumb" style="background-image:url(art/${art}.jpg)" aria-hidden="true"></span>` : `<span class="hv-ticon" aria-hidden="true">${icon}</span>`;
+  return `<button class="hv-look" data-action="hvOpen" data-win="${win}" data-tone="${tone}">${lead}
     <span class="hv-rmain"><b>${title}</b><small>${meta}</small></span>${extra}${ICON.chev}</button>`;
 }
 
@@ -209,11 +210,21 @@ function rootView(state, all, today) {
   return `<div class="hv-page hv-root">${weekPanel(state, today)}
     <h3 class="hv-sec hv-out">Look closer</h3>
     <div class="hv-looks">
-      ${lookRow('weight', ICON.scale, 'a', 'Weight', wMeta, weightSpark(state, today))}
-      ${lookRow('habits', ICON.flame, 'b', 'Habits', hMeta)}
-      ${lookRow('lifts', ICON.bell, 'c', 'Lift progress', lMeta)}
+      ${lookRow('weight', ICON.scale, 'a', 'Weight', wMeta, '', 'peak')}
+      ${lookRow('habits', ICON.flame, 'b', 'Habits', hMeta, '', 'hills')}
+      ${lookRow('lifts', ICON.bell, 'c', 'Lift progress', lMeta, '', 'plate')}
       ${lookRow('entries', ICON.list, 'a', 'All entries', eMeta, waiting ? `<span class="hv-tag wait">${waiting}</span>` : '')}
     </div></div>`;
+}
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+
+/** One line for the top of History, from the longest running streak. Styling copy only; nothing is stored. */
+export function historyHeadline(state, today) {
+  const top = [...allStreaks(state.entries, state.habits ?? [], today)].sort((a, b) => b.current - a.current || b.best - a.best)[0];
+  if (top && top.current >= 2) return `${top.name}, ${WORDS[top.current] ?? top.current} days straight`;
+  if (top && top.current === 1) return `${top.name}, one day on the board`;
+  return 'Your week starts here';
 }
 
 export function historyView(state, today = logicalDate(Date.now(), state.dayStartHour)) {

@@ -59,19 +59,22 @@
 /* Weight: the peak picture is the whole background. The route sits on it in the same frame, so the marker stays on the mountain at any screen size. */
 .hv-page:has(.hv-peak) { isolation: isolate; }
 .hv-peak { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 360px); margin: 0 0 12px; }
-.hv-route { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; background: var(--bg); }
+.hv-route { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: var(--bg); }
 .hv-rline { fill: none; stroke: #FFFCF3; stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; }
 .hv-rnode { fill: var(--bg); stroke: #FFFCF3; stroke-width: 2; }
 .hv-rme { fill: var(--accent); stroke: #FFFCF3; stroke-width: 3; }
 .hv-rtext { fill: #FFFCF3; font-size: 14px; font-weight: 500; paint-order: stroke; stroke: rgba(20, 14, 8, .6); stroke-width: 3px; }
-.hv-peak::after { content: ''; position: fixed; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(20, 14, 8, .45), rgba(20, 14, 8, 0) 28%, rgba(20, 14, 8, 0) 50%, rgba(20, 14, 8, .78) 88%); pointer-events: none; }
+.hv-peak::after { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: linear-gradient(180deg, rgba(20, 14, 8, .45), rgba(20, 14, 8, 0) 28%, rgba(20, 14, 8, 0) 50%, rgba(20, 14, 8, .78) 88%); pointer-events: none; }
 .hv-peak .hv-hero { width: 100%; margin: 0; padding: 0 0 8px; background: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .hv-peak .hv-hero .hv-kicker, .hv-peak .hv-hero .hv-big, .hv-peak .hv-hero .hv-herosub { color: #FFFCF3; }
 
 /* Habits: the island fills the top of the screen with the Back button on it; headline, map board, one streaks board. */
 .hv-habits { position: relative; }
-.hv-aerial { margin: calc(-32px - env(safe-area-inset-top)) -24px 0; }
-.hv-aerial canvas.isl { display: block; width: 100%; aspect-ratio: 390 / 330; background: var(--bg); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.hv-habits { isolation: isolate; }
+/* The island sits at the top and the picture's colour fills the whole screen behind the page, under the status bar and down to the bottom edge. */
+.hv-aerial { position: relative; margin: calc(-16px - env(safe-area-inset-top)) -24px 0; height: calc(100vw * 330 / 390); }
+.hv-aerial::before { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: var(--bg); }
+.hv-aerial canvas.isl { position: fixed; z-index: -1; top: 0; left: 0; display: block; width: 100%; aspect-ratio: 390 / 330; background: var(--bg); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
 .hv-habits .backrow { position: absolute; top: 0; left: 0; margin: 0; z-index: 2; }
 .hv-habits .hv-phead { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: -64px 0 16px; position: relative; z-index: 1; }
 .hv-hl { margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: var(--ink); text-wrap: balance; }
@@ -120,3 +123,20 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 
 /* Habits: the mockup shows the streaks board without a heading; keep it for screen readers. */
 .hv-habits .hv-sec.hv-out { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* History root: sentence headline with the page name under it, a compact week, one board with picture thumbnails. */
+.hv-top { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding-top: 24px; }
+.hv-top .hv-hl { order: 1; margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: var(--text); text-wrap: balance; }
+.hv-top h1 { order: 2; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--accent); }
+.hv-range { color: var(--dim); font-size: 14px; font-weight: 400; }
+.hv-range .hv-out { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hv-week .hv-sec { justify-content: space-between; }
+.hv-wkrow { grid-template-columns: minmax(64px, 1fr) repeat(7, 26px); gap: 6px; min-height: 34px; }
+.hv-cell, .hv-cell.done { max-width: 26px; border-radius: 6px; }
+.hv-looks { gap: 0; background: var(--panel); border-radius: var(--r-card); overflow: hidden; }
+.hv-looks .hv-look { background: none; border-radius: 0; min-height: 64px; padding: 10px 14px; }
+.hv-looks .hv-look + .hv-look { border-top: 1px solid var(--hairline); }
+.hv-thumb { flex: 0 0 44px; width: 44px; height: 44px; border-radius: 8px; background-color: var(--shade); background-size: cover; background-position: center; }
+
+.hv-root .hv-sec.hv-out { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hv-looks .hv-look .hv-ticon { flex: 0 0 44px; width: 44px; height: 44px; }

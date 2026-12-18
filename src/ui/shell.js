@@ -7,7 +7,7 @@ import { paintIslands } from './islandCanvas.js';
 import { markFresh } from './motion.js';
 import { islandRows } from '../logic/islandLog.js';
 import { syncChipHtml } from './syncChip.js';
-import { historyView } from './historyView.js';
+import { historyView, historyHeadline } from './historyView.js';
 import { prBanner } from './progressView.js';
 import { settingsView } from './settingsView.js';
 import { workoutView } from './workoutView.js';
@@ -45,6 +45,7 @@ export function createShell({ state, $app, today }) {
     const kicker = state.tab === 'today'
       ? new Date(`${today()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
       : `Life Log · ${d}`;
+    if (state.tab === 'history' && !state.histWin) return `<header class="top hv-top"><p class="hv-hl">${esc(historyHeadline(state, today()))}</p><h1>History</h1></header>`;
     return `<header class="top"><span class="kicker">${esc(kicker)}</span><h1>${TITLES[state.tab]}</h1>${state.tab === 'today' ? syncChipHtml(state) : ''}</header>`;
   }
 
