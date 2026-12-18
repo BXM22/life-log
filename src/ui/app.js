@@ -2,34 +2,22 @@ import { buildExport } from '../logic/exportBuilder.js';
 import { mergeRecords, recordsMarkdown } from '../logic/records.js';
 import { markExported, planWipe } from '../logic/wipeEligibility.js';
 import { logicalDate } from '../logic/dates.js';
-import { addHabit, toggleCheck, toggleRestDay, starterHabits, isChecked } from '../logic/habits.js';
+import { addHabit, toggleCheck, toggleRestDay, isChecked } from '../logic/habits.js';
 import { computeStats, emptyStats } from '../logic/retainedStats.js';
 import { tabSwitchReset } from '../logic/backNav.js';
 import { createBackNav } from './backNav.js';
+import { createShell, navGroup } from './shell.js';
 import { newEntry as makeEntry, parseWeight, parseEdit, editEntry, deleteEntry } from '../logic/entries.js';
 import { demoEntries } from '../logic/demo.js';
-import { loadAutoSync, saveAutoSync } from '../logic/autoSync.js';
-import { loadAreas, saveAreas } from '../logic/areas.js';
+import { saveAutoSync } from '../logic/autoSync.js';
+import { saveAreas } from '../logic/areas.js';
 import { createLearnActions } from './learnActions.js';
 import { createAutoSync, createSyncNow } from './autoSync.js';
 import { createBriefSync } from './briefCard.js';
-import { syncChipHtml } from './syncChip.js';
 import { createManageHabitsActions } from './manageHabitsActions.js';
-import { loadSettings, saveSettings, normalizeSettings, isSeeded, markSeeded } from '../logic/settings.js';
-import { applyTheme, watchSystemTheme } from '../logic/theme.js';
-import { installKind } from '../logic/install.js';
-import { esc, label } from './format.js';
-import { icon } from './icons.js';
-import { paintIslands } from './islandCanvas.js';
-import { markFresh } from './motion.js';
-import { islandRows } from '../logic/islandLog.js';
-import { historyView } from './historyView.js';
-import { prBanner } from './progressView.js';
-import { lastExportAt, loadReminderEnabled, saveReminderEnabled, maybeNotify, requestNotifyPermission } from '../logic/exportReminder.js';
-import { settingsView } from './settingsView.js';
-import { workoutView } from './workoutView.js';
+import { label } from './format.js';
+import { lastExportAt, saveReminderEnabled, maybeNotify, requestNotifyPermission } from '../logic/exportReminder.js';
 import { expireSessionPick } from '../logic/workout.js';
-import { todayView } from './todayView.js';
 import { createWorkoutActions } from './workoutActions.js';
 import { createWorkoutNavActions, captureDraft } from './workoutNavActions.js';
 import { createWorkoutSheetActions } from './workoutSheetActions.js';
@@ -47,11 +35,9 @@ import { updateNoteCount } from './notesView.js';
 import { createPracticeActions } from './practiceActions.js';
 import { createTodayActions } from './todayActions.js';
 import { createTodayWinActions } from './todayWinActions.js';
-import { positionWheels, restPage } from './restView.js';
-import { loadRest } from '../logic/rest.js';
 import { setTemplate } from '../logic/template.js';
 import { normalizeTemplate } from '../logic/templateEdit.js';
-import { exportView, wipeView, wipeOpts, svSubpage } from './exportWipeView.js';
+import { wipeOpts } from './exportWipeView.js';
 import { createSettingsActions } from './settingsActions.js';
 import { createHistoryActions } from './historyActions.js';
 import { createQuickWorkoutActions } from './quickWorkoutActions.js';
@@ -60,63 +46,15 @@ import { createSyncActions } from './syncActions.js';
 import { getConfig, disconnect, startAuth, finishAuthIfRedirected, upload } from '../dropbox/dropbox.js';
 import { loadAll, putEntries, wipeWithStats, confirmExportRecord, putHabit, deleteHabit, saveTemplate, clearTemplate } from '../db/store.js';
 
-const settings = (() => { try { return loadSettings(localStorage); } catch { return normalizeSettings(null); } })();
-const persistSettings = () => {
-  try { saveSettings(localStorage, { keepDays: state.keepDays, dayStartHour: state.dayStartHour, planDays: state.planDays, theme: state.theme }); } catch { /* storage blocked */ }
-};
-let stopThemeWatch = () => {};
-const syncTheme = () => {
-  applyTheme(state.theme);
-  stopThemeWatch();
-  stopThemeWatch = watchSystemTheme(state.theme, () => applyTheme(state.theme));
-};
-// Bottom tab bar: five top-level screens. Export and Wipe share the Sync tab (one screen since Sync v2).
-const NAV = [['today', 'TODAY'], ['workout', 'WORKOUT'], ['history', 'HISTORY'], ['export', 'SYNC'], ['settings', 'SETTINGS']];
-const TITLES = { today: 'TODAY', workout: 'WORKOUT', history: 'HISTORY', export: 'SYNC', wipe: 'SYNC', settings: 'SETTINGS' };
-const navGroup = (t) => (t === 'wipe' ? 'export' : t);
-
-const state = {
-  tab: 'today',
-  restOpen: false, // the full rest timer page is showing (Workout tab)
-  entries: [],
-  habits: [], // [{ id, name }]
-  stats: null, // retained_stats record kept across wipes (best streaks, anchors, last sets, weigh-ins)
-  keepDays: settings.keepDays,
-  dayStartHour: settings.dayStartHour,
-  planDays: settings.planDays, // 3 or 4 lifting days a week, see logic/template.js scheduleFor
-  theme: settings.theme, // system | light | dark — see logic/theme.js
-  editId: null, // id of the entry being edited on the History tab
-  histWin: null, // History own window: null | 'lifts' | 'entries' | 'weight' | 'habits'
-  hvQuery: '', hvFilter: 'all', hvAsk: null, // History v2: All entries search, filter chip, delete awaiting confirm
-  histLift: null, // lift shown in the Lift progress window
-  exOpen: {}, // exercise panels expanded on the Workout tab, by exercise name
-  wSession: null, // workout session picked on the Workout tab (null = today's)
-  rest: (() => { try { return loadRest(localStorage, Date.now()); } catch { return loadRest({ getItem: () => null }, Date.now()); } })(), // rest timer, see logic/rest.js
-  wHistory: false, // Workout tab showing past workouts
-  tEdit: null, // exercise form open: { mode: 'add' } or { mode: 'edit', i }
-  tDraft: null, // form values kept when a save is refused
-  installEvent: null, // the browser's deferred install prompt, when it offers one
-  installKind: 'other',
-  storageLine: '',
-  exportedNames: [],
-  exportReminder: (() => { try { return loadReminderEnabled(localStorage); } catch { return true; } })(), // F33
-  autoSync: (() => { try { return loadAutoSync(localStorage); } catch { return true; } })(), // upload finished days to Dropbox on open
-  areas: (() => { try { return loadAreas(localStorage); } catch { return loadAreas({ getItem: () => null }); } })(), // Learn areas, see logic/areas.js
-  lastExportAt: null, // newest confirmed export, null if never
-  // flow.step: idle | built | shared | confirmed
-  flow: { step: 'idle', result: null, viaDownload: false },
-  svPage: null, // Sync v2 page: null (root) | 'wipe' | 'review' | 'backup'
-  stPage: null, stSheet: null, stDayPick: null, // Settings v2 sub-page, sheet, picked hour
-  wipeTick: false,
-  storageOk: true, // false when IndexedDB is unavailable; entries then live in memory only
-  persisted: null, // true/false once the browser answers
-  msg: '',
-};
+import { state, persistSettings, syncTheme, seedStarterHabits } from './appState.js';
 
 const $app = document.getElementById('app');
 const resetFlow = () => { state.flow = { step: 'idle', result: null, viaDownload: false }; state.wipeTick = false; state.syncModal = null; state.svPage = null; };
 const inputValue = (id) => document.getElementById(id)?.value ?? '';
 const today = () => logicalDate(Date.now(), state.dayStartHour);
+const shell = createShell({ state, $app, today });
+const render = shell.render;
+const { tabScroll } = shell;
 
 // Save first, then update the screen state, so a failed save never leaves the two out of step.
 const saveEntries = async (entries) => { if (state.storageOk) await putEntries(entries); };
@@ -201,7 +139,7 @@ const actions = {
     tabScroll[navGroup(state.tab)] = window.scrollY;
     const same = navGroup(next) === navGroup(state.tab);
     Object.assign(state, tabSwitchReset(state, next));
-    pendingScroll = same ? 0 : (tabScroll[navGroup(next)] ?? 0);
+    shell.scrollNextRender(same ? 0 : (tabScroll[navGroup(next)] ?? 0));
   },
 
   dismissMsg: () => { state.msg = ''; },
@@ -464,51 +402,8 @@ const actions = {
 };
 
 // ---- views ----
-function storageLine() {
-  if (!state.storageOk) return 'Storage unavailable. Entries are lost when you close this page.';
-  if (state.persisted === true) return 'Storage protected.';
-  if (state.persisted === false) return 'Storage not protected. Export weekly, and add this app to your Home Screen.';
-  return '';
-}
-
-const standalone = () => Boolean(navigator.standalone || window.matchMedia?.('(display-mode: standalone)').matches);
-const refreshInstall = () => {
-  state.installKind = installKind({
-    userAgent: navigator.userAgent, standalone: standalone(), canPrompt: Boolean(state.installEvent), maxTouchPoints: navigator.maxTouchPoints || 0,
-  });
-};
-
-function header() {
-  const d = new Date(`${today()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
-  const kicker = state.tab === 'today'
-    ? new Date(`${today()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-    : `Life Log · ${d}`;
-  return `<header class="top"><span class="kicker">${esc(kicker)}</span><h1>${TITLES[state.tab]}</h1>${state.tab === 'today' ? syncChipHtml(state) : ''}</header>`;
-}
-
-function render() {
-  state.storageLine = storageLine();
-  refreshInstall();
-  const views = { today: todayView, workout: workoutView, history: historyView, export: exportView, wipe: wipeView, settings: settingsView };
-  const tabs = NAV.map(([t, text]) =>
-    `<button class="tab" data-action="tab" data-tab="${t}" aria-label="${text[0]}${text.slice(1).toLowerCase()}" ${navGroup(state.tab) === t ? 'aria-current="page"' : ''}>${icon(t)}<span>${text}</span></button>`).join('');
-  const undo = state.undo && state.undo.msg === state.msg ? state.undo : null; // only while the message that offered it is showing
-  const page = state.tab === 'workout' && state.restOpen ? restPage(state) : `${(state.tab === 'today' && state.todayWin) || (state.tab === 'history' && state.histWin) || (state.tab === 'settings' && state.stPage) || ((state.tab === 'export' || state.tab === 'wipe') && svSubpage(state)) || (state.tab === 'workout' && !state.tScreen && !state.tWin && !state.libWin && !state.wHistory) ? '' : header()}${prBanner(state)}${views[state.tab](state)}`;
-  $app.innerHTML = `${page}
-    ${state.msg ? `<button class="toast" data-action="${undo ? (undo.action || 'undoSet') : 'dismissMsg'}" role="status">${esc(state.msg)}${undo ? ' <b class="toast-undo">UNDO</b>' : ''}</button>` : ''}
-    <nav class="tabbar" aria-label="Main">${tabs}</nav>`;
-  markFresh($app, state.tab); // one-time entry animation flags; styling only
-  paintIslands($app, () => islandRows(state.entries, state.habits, today())); // decoration only; does nothing without a canvas
-  if (state.tab === 'workout' && state.restOpen) positionWheels(state);
-  clearTimeout(toastTimer);
-  if (state.msg && (state.msg.length < 60 || undo)) toastTimer = setTimeout(() => { state.msg = ''; state.undo = null; $app.querySelector('.toast')?.remove(); }, 6000);
-  if (pendingScroll != null) { window.scrollTo(0, pendingScroll); pendingScroll = null; }
-  backNav.sync();
-}
-let toastTimer = 0;
-const tabScroll = {}; // last scroll position per tab, restored when you come back
-let pendingScroll = null;
 const backNav = createBackNav({ state, actions, render });
+shell.attachBackNav(backNav);
 
 async function dispatch(el) {
   const fn = actions[el.dataset.action];
@@ -549,19 +444,6 @@ $app.addEventListener('change', (ev) => {
 // The browser offers its install dialog through this event (Chrome and Android; Safari never fires it).
 window.addEventListener('beforeinstallprompt', (ev) => { ev.preventDefault(); state.installEvent = ev; render(); });
 window.addEventListener('appinstalled', () => { state.installEvent = null; render(); });
-
-// First run on this device: add Guitar, Coding and Workout once. Deleting them later does not bring them back.
-async function seedStarterHabits() {
-  let seeded = true;
-  try { seeded = isSeeded(localStorage); } catch { /* storage blocked: skip seeding */ }
-  if (seeded) return;
-  if (!state.habits.length) {
-    const starters = starterHabits();
-    try { if (state.storageOk) for (const h of starters) await putHabit(h); } catch { return; }
-    state.habits = starters.sort((a, b) => a.name.localeCompare(b.name));
-  }
-  try { markSeeded(localStorage); } catch { /* storage blocked */ }
-}
 
 const autoSync = createAutoSync({ state, render, today, stamp: stampExport });
 const { syncNow } = createSyncNow({ state, render, stamp: stampExport });

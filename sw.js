@@ -32,6 +32,8 @@ const SHELL = [
   'src/styles/expedition.css',
   'src/styles/expedition-parts.css',
   'src/ui/motion.js',
+  'src/ui/shell.js',
+  'src/ui/appState.js',
   'fonts/national-park-latin-400-normal.woff2',
   'fonts/national-park-latin-500-normal.woff2',
   'fonts/national-park-latin-600-normal.woff2',
