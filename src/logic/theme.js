@@ -1,7 +1,7 @@
 // Resolve Appearance (system | light | dark) to an effective light/dark theme and apply it on the document.
 // Pure helpers take prefersDark / a document stub so tests do not need a browser.
 
-export const THEME_COLORS = { light: '#FFFFFF', dark: '#141210' };
+export const THEME_COLORS = { light: '#7A7553', dark: '#2C3331' };
 
 /** @returns {'light' | 'dark'} */
 export function resolveTheme(theme, prefersDark) {

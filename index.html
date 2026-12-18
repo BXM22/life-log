@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#FFF6E3">
+  <meta name="theme-color" content="#7A7553">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Life Log">
@@ -19,7 +19,7 @@
         document.documentElement.dataset.theme = effective;
         document.documentElement.style.colorScheme = effective;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', effective === 'dark' ? '#17141C' : '#FFF6E3');
+        if (meta) meta.setAttribute('content', effective === 'dark' ? '#2C3331' : '#7A7553');
         var bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
         if (bar) bar.setAttribute('content', effective === 'dark' ? 'black-translucent' : 'default');
       } catch (e) { /* storage blocked or corrupt: stay light */ }
@@ -27,11 +27,8 @@
   </script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
-  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <title>Life Log</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="src/styles/main.css">
   <link rel="stylesheet" href="src/styles/today.css">
   <link rel="stylesheet" href="src/styles/forma.css">
@@ -53,6 +50,7 @@
   <link rel="stylesheet" href="src/styles/win-brief.css">
   <link rel="stylesheet" href="src/styles/today-grid.css">
   <link rel="stylesheet" href="src/styles/today-work.css">
+  <link rel="stylesheet" href="src/styles/expedition.css">
 </head>
 <body>
   <main id="app" aria-live="polite"></main>

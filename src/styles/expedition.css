@@ -1,0 +1,40 @@
+/* Expedition v2 tokens. Loaded last: maps the app's existing token names onto the new palette, so every
+   screen picks it up before any screen is restyled. Light setting = Dawn, dark setting = Night. */
+@font-face { font-family: 'National Park'; font-weight: 400; font-display: swap; src: url('../../fonts/national-park-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'National Park'; font-weight: 500; font-display: swap; src: url('../../fonts/national-park-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'National Park'; font-weight: 600; font-display: swap; src: url('../../fonts/national-park-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'National Park'; font-weight: 700; font-display: swap; src: url('../../fonts/national-park-latin-700-normal.woff2') format('woff2'); }
+:root {
+  --fs-title: 34px; --lh-title: 36px;
+  --haze-1: #7A7553; --haze-2: #5E563F; --haze-3: #3F352A; --haze-4: #2A211B;
+  --bg: #2A211B; --bg-top: #7A7553; --halo: transparent;
+  --panel: #4A3F31; --panel-2: #382F25; --field: #2F2A20; --line: #9A8B73; --shade: #5F523E;
+  --text: #FFFCF3; --dim: #E2D9C6; --muted: #E2D9C6; --text-dim: #E2D9C6;
+  --accent: #F3EAD3; --on-accent: #2A211B; --ink: #FFFCF3; --on-ink: #2A211B;
+  --soft: #5F523E; --peach-soft: #5F523E; --peach-mid: #8A7A5E; --pill: #5F523E;
+  --lav: #574A3A; --lav-line: #6B5D49; --hairline: #6B5D49; --check-border: #C9BCA2; --switch-knob: #4A3F31;
+  --heat-hot: #F3C08A; --bar-metal: #B8AB94;
+  --card: #4A3F31; --card-border: #4A3F31; --border: #6B5D49; --mint: #5F523E; --mint-mid: #8A7A5E;
+  --good: #B7D8B0; --warn: #F3C08A; --bad: #FFB9A6; --danger: #FFB9A6;
+  --wipe: #A8382A; --glow: #F3C08A; --sea: #24312F;
+  --r-sheet: 18px; --r-card: 12px; --r-btn: 12px; --r-chip: 10px; --r-tag: 6px;
+  --mono: 'National Park', 'Avenir Next', system-ui, -apple-system, sans-serif;
+  --dot: 'National Park', 'Avenir Next', system-ui, -apple-system, sans-serif;
+}
+html[data-theme="dark"] {
+  --haze-1: #2C3331; --haze-2: #1C2221; --haze-3: #141716; --haze-4: #0B0C0D;
+  --bg: #0B0C0D; --bg-top: #2C3331;
+  --panel: #262520; --panel-2: #1B1A17; --field: #171714; --line: #847B6A; --shade: #37342C;
+  --text: #FFFCF3; --dim: #D3CBBB; --muted: #D3CBBB; --text-dim: #D3CBBB;
+  --accent: #F3EAD3; --on-accent: #1B1A17; --ink: #FFFCF3; --on-ink: #1B1A17;
+  --soft: #37342C; --peach-soft: #37342C; --peach-mid: #6E6553; --pill: #37342C;
+  --lav: #2F2D26; --lav-line: #48443A; --hairline: #48443A; --check-border: #A99F8A; --switch-knob: #262520;
+  --heat-hot: #F3C08A; --bar-metal: #A59A86;
+  --card: #262520; --card-border: #262520; --border: #48443A; --mint: #37342C; --mint-mid: #6E6553;
+  --good: #B7D8B0; --warn: #F3C08A; --bad: #FFB9A6; --danger: #FFB9A6; --sea: #101A1A;
+}
+html { background: var(--haze-4); }
+body { background: linear-gradient(180deg, var(--haze-1) 0, var(--haze-2) 290px, var(--haze-3) 590px, var(--haze-4) 844px) no-repeat, var(--haze-4); min-height: 100vh; }
+canvas[data-island] { display: block; width: 100%; background: linear-gradient(180deg, #54584f, #c4a47a 26%, #1a2221 60%); }
+canvas[data-island="night"] { background: #0B0C0D; }
+canvas[data-island="map"], canvas[data-island="aerial"] { background: var(--sea); }
