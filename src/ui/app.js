@@ -20,6 +20,8 @@ import { applyTheme, watchSystemTheme } from '../logic/theme.js';
 import { installKind } from '../logic/install.js';
 import { esc, label } from './format.js';
 import { icon } from './icons.js';
+import { paintIslands } from './islandCanvas.js';
+import { islandRows } from '../logic/islandLog.js';
 import { historyView } from './historyView.js';
 import { prBanner } from './progressView.js';
 import { lastExportAt, loadReminderEnabled, saveReminderEnabled, maybeNotify, requestNotifyPermission } from '../logic/exportReminder.js';
@@ -494,6 +496,7 @@ function render() {
   $app.innerHTML = `${page}
     ${state.msg ? `<button class="toast" data-action="${undo ? (undo.action || 'undoSet') : 'dismissMsg'}" role="status">${esc(state.msg)}${undo ? ' <b class="toast-undo">UNDO</b>' : ''}</button>` : ''}
     <nav class="tabbar" aria-label="Main">${tabs}</nav>`;
+  paintIslands($app, () => islandRows(state.entries, state.habits, today())); // decoration only; does nothing without a canvas
   if (state.tab === 'workout' && state.restOpen) positionWheels(state);
   clearTimeout(toastTimer);
   if (state.msg && (state.msg.length < 60 || undo)) toastTimer = setTimeout(() => { state.msg = ''; state.undo = null; $app.querySelector('.toast')?.remove(); }, 6000);
