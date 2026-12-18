@@ -67,26 +67,35 @@ function chart(entries, name, today) {
   </svg>`;
 }
 
-/** Peaks: one per lift, as tall as its latest estimated 1RM. An overview only; the chips below pick the lift to chart. */
+/** "Barbell bench press" becomes "Bench": drop equipment words and any bracket, keep the first word that is left. */
+export const shortLift = (n) => {
+  const w = String(n).replace(/\(.*?\)/g, '').split(/\s+/).filter((x) => x && !/^(barbell|dumbbell|machine|cable|smith|ez|bar)$/i.test(x));
+  const first = w[0] || String(n);
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+};
+
+/** Peaks: one overlapping mountain per lift, as tall as its latest estimated 1RM, the highest in the accent. An overview only; the chips below pick the lift to chart. */
 function peaks(state, names, today) {
   const top = names.slice(0, 4).map((n) => ({ n, v: liftSummary(state.entries, n, today).latest })).filter((p) => p.v != null);
   if (top.length < 2) return '';
   const max = Math.max(...top.map((p) => p.v));
-  const W = 320; const H = 172; const colW = W / top.length;
+  const W = 390; const H = 250; const base = 214; const colW = W / top.length;
   const shapes = top.map((p, i) => {
-    const h = 30 + (p.v / max) * 86; const cx = colW * i + colW / 2; const half = colW * 0.46;
-    return `<path class="hv-peak-shape${p.v === max ? ' top' : ''}" d="M${(cx - half).toFixed(1)} ${H - 22} L${(cx - 6).toFixed(1)} ${(H - 22 - h * 0.8).toFixed(1)} L${cx.toFixed(1)} ${(H - 22 - h).toFixed(1)} L${(cx + 8).toFixed(1)} ${(H - 22 - h * 0.7).toFixed(1)} L${(cx + half).toFixed(1)} ${H - 22} Z"/>
-      <text class="hv-ptext" x="${cx.toFixed(1)}" y="${(H - 28 - h).toFixed(1)}" text-anchor="middle">${esc(p.v)}</text>
-      <text class="hv-pname" x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle">${esc(p.n.length > 11 ? `${p.n.slice(0, 10)}…` : p.n)}</text>`;
+    const h = 56 + (p.v / max) * 104; const cx = colW * i + colW / 2; const half = colW * 0.78;
+    const apex = `${cx.toFixed(1)} ${(base - h).toFixed(1)}`;
+    return `<path class="hv-peak-shape${p.v === max ? ' top' : ''}" d="M${(cx - half).toFixed(1)} ${base} L${(cx - half * 0.28).toFixed(1)} ${(base - h * 0.62).toFixed(1)} L${apex} L${(cx + half * 0.22).toFixed(1)} ${(base - h * 0.66).toFixed(1)} L${(cx + half).toFixed(1)} ${base}Z"/>
+      <text class="hv-ptext" x="${cx.toFixed(1)}" y="${(base - h - 10).toFixed(1)}" text-anchor="middle">${esc(p.v)}</text>
+      <text class="hv-pname" x="${cx.toFixed(1)}" y="${H - 10}" text-anchor="middle">${esc(shortLift(p.n))}</text>`;
   }).join('');
   const label = `Estimated 1RM by lift: ${top.map((p) => `${p.n} ${p.v} lb`).join(', ')}.`;
-  return `<section class="hv-peaks" aria-label="Lift peaks"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${shapes}</svg></section>`;
+  return `<section class="hv-peaks" aria-label="Lift peaks"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="hv-pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E6A878"/><stop offset="1" stop-color="#E6A878" stop-opacity=".25"/></linearGradient></defs>${shapes}</svg></section>`;
 }
 
 export function liftWindow(state, today) {
-  const head = pageHead('Lift progress');
   const names = recentLifts(state.entries, today);
   const name = pickLift(names, state.histLift);
+  const best = [...names].map((n) => ({ n, v: liftSummary(state.entries, n, today).latest })).filter((p) => p.v != null).sort((a, b) => b.v - a.v)[0];
+  const head = pageHead(best ? 'Estimated 1RM' : 'Lift progress', null, best ? `${shortLift(best.n)} is your highest peak` : null);
   if (!name) {
     return `<div class="hv-page">${head}
       <section class="hv-hero"><span class="hv-kicker">Best estimated 1RM</span><p class="hv-herosub">No weighted working sets in the last 8 weeks. Log one on the Workout tab and the chart starts here.</p></section>

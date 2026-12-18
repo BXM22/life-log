@@ -99,13 +99,15 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 .hv-srow .hv-streak.hot { color: var(--accent); }
 .hv-srow small { color: var(--dim); font-size: 13px; text-align: right; }
 
-/* Lift progress: peaks as tall as each lift's best estimated 1RM. */
-.hv-peaks { margin: 0 0 12px; }
+/* Lift progress: headline over overlapping translucent peaks that run edge to edge; the highest one in the accent. The numbers card is kept for screen readers. */
+.hv-peaks { margin: 0 -24px 12px; }
 .hv-peaks svg { display: block; width: 100%; height: auto; }
-.hv-peak-shape { fill: var(--shade); }
-.hv-peak-shape.top { fill: var(--accent); }
-.hv-ptext { fill: var(--text); font-size: 14px; font-weight: 500; }
-.hv-pname { fill: var(--dim); font-size: 12px; }
+.hv-peak-shape { fill: rgba(243, 234, 211, .2); }
+.hv-peak-shape.top { fill: url(#hv-pg); }
+.hv-ptext { fill: var(--text); font-size: 16px; font-weight: 500; }
+.hv-pname { fill: var(--text); font-size: 13px; }
+.hv-page:has(.hv-peaks) > .hv-hero { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.hv-page:has(.hv-peaks) .hv-phead { margin-bottom: 0; }
 
 /* Edit sheet and the delete confirm. */
 .qa-sheet.hv-sheet { border-radius: 18px 18px 0 0; }
@@ -141,3 +143,21 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 
 .hv-root .hv-sec.hv-out { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .hv-looks .hv-look .hv-ticon { flex: 0 0 44px; width: 44px; height: 44px; }
+
+/* Any history page with a headline: sentence on top, page name under it in the accent (Lifts, like Habits). */
+.hv-page:not(.hv-habits) .hv-phead:has(.hv-hl) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.hv-page:not(.hv-habits) .hv-phead:has(.hv-hl) h2.subtitle { order: 2; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; color: var(--accent); }
+.hv-page:not(.hv-habits) .hv-phead .hv-hl { margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: var(--text); text-wrap: balance; }
+
+/* This week: tall rounded cells without a tick, like the mockup. */
+.hv-week .hv-wkrow { grid-template-columns: minmax(64px, 1fr) repeat(7, 20px); gap: 8px; min-height: 40px; }
+.hv-week .hv-cell, .hv-week .hv-cell.done { width: 20px; max-width: 20px; height: 28px; aspect-ratio: auto; border-radius: 6px; }
+.hv-week .hv-cell svg { display: none; }
+.hv-week .hv-wkh { width: 20px; justify-self: center; }
+.hv-week .hv-wkh.now { width: 24px; height: 26px; border-radius: 6px; }
+
+/* All entries: one board per day with hairlines between rows, like the mockup. */
+.hv-list { gap: 0; background: var(--panel); border-radius: var(--r-card); overflow: hidden; }
+.hv-list .hv-row { background: none; border-radius: 0; min-height: 60px; }
+.hv-list .hv-row + .hv-row { border-top: 1px solid var(--hairline); }
+.hv-list .hv-row .hv-rmain b { font-weight: 500; }
