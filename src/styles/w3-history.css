@@ -1,7 +1,6 @@
 /* History v2 (root card + Look closer rows, Weight / Habits / Lift progress / All entries pages, Edit entry sheet).
    Palette tokens from forma.css only, so dark mode follows. Every selector starts with .hv- */
-.hv-page { --hv-butter: #FEE1B6; --hv-tone-ink: #2F2F2F; padding-bottom: calc(var(--tabbar-h, 76px) + 24px + env(safe-area-inset-bottom)); }
-html[data-theme="dark"] .hv-page { --hv-butter: #4A3B22; --hv-tone-ink: #F4EEF7; }
+.hv-page { --hv-butter: var(--accent); --hv-tone-ink: var(--on-accent); padding-bottom: calc(var(--tabbar-h, 76px) + 24px + env(safe-area-inset-bottom)); }
 .hv-page [data-tone="a"] { --hv-tone: var(--lav); }
 .hv-page [data-tone="b"] { --hv-tone: var(--peach-soft); }
 .hv-page [data-tone="c"] { --hv-tone: var(--hv-butter); }

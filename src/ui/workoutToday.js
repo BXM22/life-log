@@ -110,9 +110,9 @@ function finishCard(state, list, day) {
   const habit = (state.habits ?? []).find((h) => h.id === 'workout');
   const ticked = habit && isChecked(state.entries, habit, day);
   const stat = (n, label) => `<div><b>${esc(n)}</b><small>${label}</small></div>`;
-  return `<section class="w2-card w2-summary" aria-label="Workout summary"><h2 class="w2-label">Workout done</h2>
+  return `<section class="w2-card w2-summary" data-art="peak" aria-label="Workout summary"><h2 class="w2-label">Workout done</h2>
     <div class="w2-sumrow">${stat(sum.sets, 'sets')}${stat(sum.exercises, sum.exercises === 1 ? 'exercise' : 'exercises')}${sum.volume ? stat(sum.volume.toLocaleString('en-US'), 'lb lifted') : ''}</div>
-    ${prs.length ? `<p class="w2-prs"><b>NEW PR</b> ${prs.map((p) => `${esc(p.exercise)} ${esc(p.value)} ${esc(PR_UNIT[p.unit] || p.unit)} (was ${esc(p.previous)})`).join(' · ')}</p>` : ''}
+    ${prs.length ? `<p class="w2-prs"><b>New PR</b> ${prs.map((p) => `${esc(p.exercise)} ${esc(p.value)} ${esc(PR_UNIT[p.unit] || p.unit)} (was ${esc(p.previous)})`).join(' · ')}</p>` : ''}
     ${habit ? (ticked ? '<p class="w2-sub">Workout habit ticked for today.</p>' : '<button class="btn" data-action="toggleHabit" data-habit="workout">Tick workout habit</button>') : ''}
   </section>`;
 }
@@ -148,7 +148,7 @@ export function todayPage(state) {
   else body = `${todo.length ? `<h2 class="w2-label">Up next</h2><div class="w2-list">${rows(todo)}</div>` : ''}${doneFold}${addBtn}${saveBtn}`;
 
   const warm = warmRow(state, session, day);
-  return `<div class="w2-page">
+  return `<div class="w2-page" data-art="hills">
     <header class="w2-head"><div><span class="w2-over">Life log · ${esc(dateLabel(day))}</span><h1>Workout</h1></div>
       <div class="w2-headact">${restChip(state)}
       <button class="w2-icon" data-action="wMenuToggle" data-menu="today" aria-label="Workout menu" aria-haspopup="menu">${DOTS_ICON}</button></div></header>

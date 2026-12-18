@@ -47,15 +47,15 @@ export function quickAddSheet(state) {
   if (!q) return '';
   const draft = q.draft || {};
   const chips = QUICK_KINDS.map(([k, text]) =>
-    `<button class="qa-chip" data-action="quickKind" data-kind="${k}" ${k === q.kind ? 'aria-pressed="true"' : 'aria-pressed="false"'}>${text}</button>`).join('');
+    `<button class="qa-chip" data-action="quickKind" data-kind="${k}" ${k === q.kind ? 'aria-pressed="true"' : 'aria-pressed="false"'}>${text[0]}${text.slice(1).toLowerCase()}</button>`).join('');
   const fields = q.kind === 'session' ? sessionHtml(state, draft, q)
     : QUICK_FIELDS[q.kind].map((f) => fieldHtml(f, draft[f.key] ?? '')).join('');
   return `<div class="qa-scrim" data-action="closeQuick"></div>
     <div class="qa-sheet" role="dialog" aria-modal="true" aria-label="Quick add">
-      <div class="qa-head"><h2>QUICK ADD</h2><button class="btn secondary qa-close" data-action="closeQuick" aria-label="Close">X</button></div>
+      <div class="qa-head"><h2>Quick add</h2><button class="btn secondary qa-close" data-action="closeQuick" aria-label="Close">X</button></div>
       <div class="qa-chips">${chips}</div>
       ${fields}
-      <button class="btn" data-action="saveQuick">SAVE</button>
+      <button class="btn" data-action="saveQuick">Save</button>
     </div>`;
 }
 

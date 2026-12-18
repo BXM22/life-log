@@ -103,9 +103,9 @@ export function editScreen(state) {
       <button class="w2-more" data-action="tplMore" aria-haspopup="menu" aria-expanded="${Boolean(state.tMore)}">More actions</button></div>
     ${menu}
     <h2 class="subtitle">Edit template</h2>
-    <label class="lbl" for="tp-name">NAME</label>
+    <label class="lbl" for="tp-name">Name</label>
     <input id="tp-name" class="field" maxlength="40" value="${esc(d.name)}" autocomplete="off">
-    <label class="lbl">TAGS</label>
+    <label class="lbl">Tags</label>
     <div class="chiprow" role="group" aria-label="Tags">${tagChips}</div>
     <div class="inline"><input id="tp-tag" class="field" maxlength="20" placeholder="Custom tag" aria-label="Custom tag" autocomplete="off">
       <button class="btn secondary" data-action="tplAddTag">Add tag</button></div>

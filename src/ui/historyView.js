@@ -54,8 +54,8 @@ export function editForm(e) {
     fields = `<label class="check"><input id="ed-d" type="checkbox" ${e.data.done ? 'checked' : ''}><span>${esc(e.data.habit)} done</span></label>`;
   }
   return `<div class="entry editing"><b>${esc(e.date)}</b>${fields}
-    <button class="btn" data-action="saveEdit" data-id="${esc(e.id)}">SAVE</button>
-    <button class="btn secondary" data-action="cancelEdit">CANCEL</button></div>`;
+    <button class="btn" data-action="saveEdit" data-id="${esc(e.id)}">Save</button>
+    <button class="btn secondary" data-action="cancelEdit">Cancel</button></div>`;
 }
 
 // ---- Edit entry sheet (over All entries). Same field ids as editForm, so app.js saveEdit reads them unchanged. ----

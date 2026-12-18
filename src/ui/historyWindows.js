@@ -28,9 +28,9 @@ export const ICON = {
   trophy: svg('<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5a3 3 0 0 0 3.5 4M16 6h3.5a3 3 0 0 1-3.5 4M12 13v4M8.5 20h7M9.5 17h5"/>', 22),
 };
 
-export function pageHead(title, count = null) {
+export function pageHead(title, count = null, headline = null) {
   return `<div class="backrow">${backButton('closeHistWin', 'Back to History')}</div>
-    <div class="hv-phead"><h2 class="subtitle">${esc(title)}</h2>${count == null ? '' : `<span class="hv-pcount" aria-label="${esc(count)} total">${esc(count)}</span>`}</div>`;
+    <div class="hv-phead">${headline ? `<p class="hv-hl">${esc(headline)}</p>` : ''}<h2 class="subtitle">${esc(title)}</h2>${count == null ? '' : `<span class="hv-pcount" aria-label="${esc(count)} total">${esc(count)}</span>`}</div>`;
 }
 
 export function windowBack(title, sub) {
@@ -67,6 +67,22 @@ function chart(entries, name, today) {
   </svg>`;
 }
 
+/** Peaks: one per lift, as tall as its latest estimated 1RM. An overview only; the chips below pick the lift to chart. */
+function peaks(state, names, today) {
+  const top = names.slice(0, 4).map((n) => ({ n, v: liftSummary(state.entries, n, today).latest })).filter((p) => p.v != null);
+  if (top.length < 2) return '';
+  const max = Math.max(...top.map((p) => p.v));
+  const W = 320; const H = 172; const colW = W / top.length;
+  const shapes = top.map((p, i) => {
+    const h = 30 + (p.v / max) * 86; const cx = colW * i + colW / 2; const half = colW * 0.46;
+    return `<path class="hv-peak-shape${p.v === max ? ' top' : ''}" d="M${(cx - half).toFixed(1)} ${H - 22} L${(cx - 6).toFixed(1)} ${(H - 22 - h * 0.8).toFixed(1)} L${cx.toFixed(1)} ${(H - 22 - h).toFixed(1)} L${(cx + 8).toFixed(1)} ${(H - 22 - h * 0.7).toFixed(1)} L${(cx + half).toFixed(1)} ${H - 22} Z"/>
+      <text class="hv-ptext" x="${cx.toFixed(1)}" y="${(H - 28 - h).toFixed(1)}" text-anchor="middle">${esc(p.v)}</text>
+      <text class="hv-pname" x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle">${esc(p.n.length > 11 ? `${p.n.slice(0, 10)}…` : p.n)}</text>`;
+  }).join('');
+  const label = `Estimated 1RM by lift: ${top.map((p) => `${p.n} ${p.v} lb`).join(', ')}.`;
+  return `<section class="hv-peaks" aria-label="Lift peaks"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${shapes}</svg></section>`;
+}
+
 export function liftWindow(state, today) {
   const head = pageHead('Lift progress');
   const names = recentLifts(state.entries, today);
@@ -83,6 +99,7 @@ export function liftWindow(state, today) {
   return `<div class="hv-page">${head}
     <section class="hv-hero" aria-label="Best estimated 1RM"><span class="hv-kicker">Best estimated 1RM, ${esc(name)}</span>
       <p class="hv-big">${esc(sum.latest)}<small> lb</small></p><p class="hv-herosub">${sub}</p></section>
+    ${peaks(state, names, today)}
     <div class="hv-chips" role="group" aria-label="Pick a lift">${chips}</div>
     <section class="hv-card"><h3 class="hv-sec">Estimated 1RM, 8 weeks${delta ? `<span class="hv-count${sum.delta > 0 ? ' up' : ''}">${esc(delta)}</span>` : ''}</h3>
       ${chart(state.entries, name, today)}</section>

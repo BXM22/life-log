@@ -40,13 +40,13 @@ export function activitySheet(state, day, ui) {
   if (a.distance) {
     parts.push(`<label class="lbl" for="ac-dist">DISTANCE (${esc(a.unit)})</label>
       <input id="ac-dist" class="field" inputmode="decimal" autocomplete="off" value="${log.distance ?? ''}" placeholder="3.1">
-      <button class="btn secondary" data-action="aSaveDist">SAVE DISTANCE</button>`);
+      <button class="btn secondary" data-action="aSaveDist">Save distance</button>`);
   }
   if (a.sets) {
-    parts.push(`<label class="lbl" for="ac-reps">REPS FOR THIS SET</label>
+    parts.push(`<label class="lbl" for="ac-reps">Reps for this set</label>
       <input id="ac-reps" class="field" inputmode="numeric" autocomplete="off" placeholder="10">
-      <button class="btn secondary" data-action="aAddSet">ADD SET</button>
-      ${log.sets.length ? `<p class="w2-label">SETS TODAY · ${log.sets.length}</p><ul class="w2-actsets">${log.sets.map((r, i) => `<li><span>Set ${i + 1}: ${r} reps</span><button class="btn secondary small" data-action="aDelSet" data-i="${i}">DEL</button></li>`).join('')}</ul>` : ''}`);
+      <button class="btn secondary" data-action="aAddSet">Add set</button>
+      ${log.sets.length ? `<p class="w2-label">SETS TODAY · ${log.sets.length}</p><ul class="w2-actsets">${log.sets.map((r, i) => `<li><span>Set ${i + 1}: ${r} reps</span><button class="btn secondary small" data-action="aDelSet" data-i="${i}">Del</button></li>`).join('')}</ul>` : ''}`);
   }
   if (a.id === 'bjj') {
     parts.push(`<p class="w2-label">${CHECKLISTS.bjj.title} ${checkedCount(state.wChecks, day, 'bjj')}/${CHECKLISTS.bjj.items.length}</p>${ui.checkRows(state, day, 'bjj')}`);
@@ -67,24 +67,24 @@ export function manageSheet(state, ui) {
       <button class="editlink" data-action="aEdit" data-id="${esc(a.id)}" aria-label="Edit ${esc(a.name)}">Edit</button></div>`).join('');
     return ui.frame('Activities', `<div class="w2-sheet-head"><h2>Activities</h2>${ui.closeBtn}</div>
       <div class="w2-body">${rows || '<p class="w2-empty">No activities yet.</p>'}</div>
-      <button class="btn w2-done" data-action="aNew">+ ADD ACTIVITY</button>`);
+      <button class="btn w2-done" data-action="aNew">+ Add activity</button>`);
   }
   const a = form.id ? findActivity(state.activities, form.id) : null;
   const v = a ?? { name: '', days: [], done: true, distance: false, sets: false, unit: 'mi' };
   const cali = a?.builtin === 'cali';
   const chips = DAY_NAMES.map((n, d) => `<label class="w2-daychip"><input type="checkbox" id="ac-d${d}" ${v.days.includes(d) ? 'checked' : ''}><span>${n}</span></label>`).join('');
   const body = cali
-    ? `<label class="lbl" for="ac-name">NAME</label><input id="ac-name" class="field" maxlength="30" value="${esc(v.name)}">
+    ? `<label class="lbl" for="ac-name">Name</label><input id="ac-name" class="field" maxlength="30" value="${esc(v.name)}">
        <p class="w2-sub">Monday push and Wednesday pull blocks. Its exercises are logged from their rows on the Today list.</p>`
-    : `<label class="lbl" for="ac-name">NAME</label><input id="ac-name" class="field" maxlength="30" placeholder="Run" autocomplete="off" value="${esc(v.name)}">
-       <p class="w2-label">DAYS</p><div class="w2-days">${chips}</div>
-       <p class="w2-label">WHAT YOU LOG</p>
+    : `<label class="lbl" for="ac-name">Name</label><input id="ac-name" class="field" maxlength="30" placeholder="Run" autocomplete="off" value="${esc(v.name)}">
+       <p class="w2-label">Days</p><div class="w2-days">${chips}</div>
+       <p class="w2-label">What you log</p>
        <label class="check w2-check"><input type="checkbox" id="ac-done" ${v.done ? 'checked' : ''}><span>Done check</span></label>
        <label class="check w2-check"><input type="checkbox" id="ac-distance" ${v.distance ? 'checked' : ''}><span>Distance</span></label>
        <label class="check w2-check"><input type="checkbox" id="ac-sets" ${v.sets ? 'checked' : ''}><span>Sets and reps</span></label>
-       <label class="lbl" for="ac-unit">DISTANCE UNIT</label>
+       <label class="lbl" for="ac-unit">Distance unit</label>
        <select id="ac-unit" class="field">${UNITS.map((u) => `<option value="${u}" ${v.unit === u ? 'selected' : ''}>${u === 'mi' ? 'Miles' : 'Kilometers'}</option>`).join('')}</select>`;
   return ui.frame(a ? 'Edit activity' : 'New activity', `<div class="w2-sheet-head"><h2>${a ? 'Edit activity' : 'New activity'}</h2>${ui.closeBtn}</div>
-    <div class="w2-body">${body}${a ? `<button class="btn secondary w2-danger" data-action="aRemove" data-id="${esc(a.id)}">REMOVE ACTIVITY</button>` : ''}</div>
-    <div class="pair"><button class="btn secondary" data-action="aFormBack">BACK</button><button class="btn" data-action="aSave">SAVE</button></div>`);
+    <div class="w2-body">${body}${a ? `<button class="btn secondary w2-danger" data-action="aRemove" data-id="${esc(a.id)}">Remove activity</button>` : ''}</div>
+    <div class="pair"><button class="btn secondary" data-action="aFormBack">Back</button><button class="btn" data-action="aSave">Save</button></div>`);
 }

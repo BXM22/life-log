@@ -14,6 +14,7 @@ import { weightHistory, liveEntries } from '../logic/entries.js';
 import { addDays } from '../logic/dates.js';
 import { esc } from './format.js';
 import { pageHead, ICON } from './historyWindows.js';
+import { ROUTE, routeShare, routePoint } from '../logic/weightRoute.js';
 
 const DAYS = 28;
 const MAX_WEIGHTS = 14;
@@ -130,13 +131,29 @@ export function weightSpark(state, today) {
   return `<svg class="hv-spark" width="64" height="28" viewBox="0 0 64 28" aria-hidden="true"><polyline points="${xy.join(' ')}"/><circle cx="${xy[xy.length - 1].split(',')[0]}" cy="${xy[xy.length - 1].split(',')[1]}" r="2.5"/></svg>`;
 }
 
+/** The peak picture with the route up to the goal and a marker for the latest weigh-in. Decoration: the numbers are in the text under it. */
+function peakRoute(hist, latest) {
+  const high = Math.max(...hist.map((w) => w.weight_lb));
+  const me = routePoint(routeShare(latest.weight_lb, high, GOAL_WEIGHT));
+  const top = ROUTE[ROUTE.length - 1];
+  const label = (x, y, text, anchor = 'start') => `<text class="hv-rtext" x="${x}" y="${y}" text-anchor="${anchor}">${esc(text)}</text>`;
+  return `<svg class="hv-route" viewBox="0 0 390 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+    <image href="art/peak.jpg" x="0" y="0" width="390" height="700" preserveAspectRatio="xMidYMid slice"/>
+    <polyline class="hv-rline" points="${ROUTE.map((p) => p.join(',')).join(' ')}"/>
+    ${ROUTE.map((p) => `<circle class="hv-rnode" cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}
+    ${label(top[0], top[1] - 14, `${GOAL_WEIGHT} lb`, 'middle')}
+    <circle class="hv-rme" cx="${me.x.toFixed(1)}" cy="${me.y.toFixed(1)}" r="9"/>
+    ${label(Math.min(me.x, 330), me.y + 28, `You, ${latest.weight_lb}`, me.x > 300 ? 'end' : 'start')}
+  </svg>`;
+}
+
 export function weightPage(state, today) {
   const hist = weightHistory(state.entries, state.stats);
   const head = pageHead('Weight');
   const latest = hist[0];
   const hero = latest
-    ? `<section class="hv-hero" aria-label="Latest weigh-in"><span class="hv-kicker">Latest weigh-in, ${esc(shortDate(latest.date))}</span>
-        <p class="hv-big">${esc(latest.weight_lb)}<small> lb</small></p><p class="hv-herosub">${esc(gapText(latest.weight_lb))}</p></section>`
+    ? `<div class="hv-peak">${peakRoute(hist, latest)}<section class="hv-hero" aria-label="Latest weigh-in"><span class="hv-kicker">Latest weigh-in, ${esc(shortDate(latest.date))}</span>
+        <p class="hv-big">${esc(latest.weight_lb)}<small> lb</small></p><p class="hv-herosub">${esc(gapText(latest.weight_lb))}</p></section></div>`
     : `<section class="hv-hero" aria-label="Weight"><span class="hv-kicker">Goal ${GOAL_WEIGHT} lb</span><p class="hv-herosub">No weigh-ins yet. Log one from the Today tab.</p></section>`;
   const proj = goalProjection(hist, today);
   const recent = hist.slice(0, MAX_WEIGHTS);
@@ -161,8 +178,7 @@ export function weightPage(state, today) {
 
 export function streaksPanel(state, today) {
   const list = allStreaks(state.entries, state.habits ?? [], today);
-  const rows = list.map((s) => `<div class="hv-row static"><span class="hv-ticon${s.current ? ' hot' : ''}" aria-hidden="true">${ICON.flame}</span>
-    <span class="hv-rmain"><b>${esc(s.name)}</b><small>Best ${s.best} day${s.best === 1 ? '' : 's'}</small></span>
-    <span class="hv-streak">${s.current}<small> day${s.current === 1 ? '' : 's'}</small></span></div>`).join('');
-  return `<h3 class="hv-sec hv-out">Streaks<span class="hv-count">${list.length}</span></h3><div class="hv-list">${rows}</div>`;
+  const rows = list.map((s) => `<div class="hv-srow"><b>${esc(s.name)}</b>
+    <span class="hv-streak${s.current ? ' hot' : ''}">${s.current} day${s.current === 1 ? '' : 's'}</span><small>best ${s.best}</small></div>`).join('');
+  return `<h3 class="hv-sec hv-out">Streaks<span class="hv-count">${list.length}</span></h3><div class="hv-card hv-streaks">${rows}</div>`;
 }

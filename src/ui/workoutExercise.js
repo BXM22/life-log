@@ -53,10 +53,10 @@ export function exercisePage(state) {
 
   const weightLabel = ex.mode === 'weight' && !cali ? 'Weight (lb)' : 'Weight (lb, optional)';
   const loadSel = cali
-    ? `<label class="lbl" for="ld-${i}">WEIGHT TYPE</label><select id="ld-${i}" class="field" aria-label="Weight type">${[['resistance', 'Added weight'], ['assisted', 'Assisted weight']].map(([v, t]) => `<option value="${v}" ${(d.ld ?? last?.load ?? 'resistance') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`
+    ? `<label class="lbl" for="ld-${i}">Weight type</label><select id="ld-${i}" class="field" aria-label="Weight type">${[['resistance', 'Added weight'], ['assisted', 'Assisted weight']].map(([v, t]) => `<option value="${v}" ${(d.ld ?? last?.load ?? 'resistance') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`
     : '';
   const sideSel = ex.perSide
-    ? `<label class="lbl" for="sd-${i}">SIDE</label><select id="sd-${i}" class="field" aria-label="Side"><option value="L" ${d.sd === 'R' ? '' : 'selected'}>Left</option><option value="R" ${d.sd === 'R' ? 'selected' : ''}>Right</option></select>`
+    ? `<label class="lbl" for="sd-${i}">Side</label><select id="sd-${i}" class="field" aria-label="Side"><option value="L" ${d.sd === 'R' ? '' : 'selected'}>Left</option><option value="R" ${d.sd === 'R' ? 'selected' : ''}>Right</option></select>`
     : '';
   const second = ex.mode === 'timed'
     ? stepper('s', 'seconds', i, 'Seconds', d.s ?? last?.seconds ?? '', 'inputmode="numeric" step="1"')
@@ -64,7 +64,7 @@ export function exercisePage(state) {
 
   const complete = !state.wMore?.[i] && setsComplete(ex, state.entries, day, state.wTrims);
   const dots = setDots(ex, state.entries, day, state.wTrims);
-  const setNum = dots.total == null ? '' : `<p class="w2-setnum" aria-live="polite">${dots.done >= dots.total ? `EXTRA SET ${dots.done + 1}` : `SET ${dots.done + 1} OF ${dots.total}`}</p>`;
+  const setNum = dots.total == null ? '' : `<p class="w2-setnum" aria-live="polite">${dots.done >= dots.total ? `Extra set ${dots.done + 1}` : `Set ${dots.done + 1} of ${dots.total}`}</p>`;
   const recent = recentBest(state.entries, ex.name, day, 3); // the last few sessions, not counting today
   let trend = '';
   if (recent.length >= 2 && recent[0].est1rm != null && recent.at(-1).est1rm != null) {
@@ -72,10 +72,10 @@ export function exercisePage(state) {
     trend = `<small class="w2-trend">${delta > 0 ? `up ${delta}` : delta < 0 ? `down ${-delta}` : 'flat'} est. 1RM</small>`;
   }
   const recentRow = recent.length >= 2
-    ? `<p class="w2-recent"><span class="w2-cl">RECENT</span>${recent.map((r) => `<span>${esc(r.date.slice(5))} <b>${esc(r.text)}</b></span>`).join('')}${trend}</p>`
+    ? `<p class="w2-recent"><span class="w2-cl">Recent</span>${recent.map((r) => `<span>${esc(r.date.slice(5))} <b>${esc(r.text)}</b></span>`).join('')}${trend}</p>`
     : '';
-  const tryTip = kind !== 'extra' && progressionPrompt(last, ex) ? `<p class="w2-try"><b>TRY TODAY</b> ${esc(progressionPrompt(last, ex))}</p>` : '';
-  const cue = state.wCues?.[i] && backCue(ex.name) ? `<p class="w2-cue"><b>BACK CUE</b> ${esc(backCue(ex.name))}</p>` : '';
+  const tryTip = kind !== 'extra' && progressionPrompt(last, ex) ? `<p class="w2-try"><b>Try today</b> ${esc(progressionPrompt(last, ex))}</p>` : '';
+  const cue = state.wCues?.[i] && backCue(ex.name) ? `<p class="w2-cue"><b>Back cue</b> ${esc(backCue(ex.name))}</p>` : '';
 
   const platesOpen = state.plates?.i === i;
   const plates = ex.mode === 'weight' && !cali && !extra
@@ -88,8 +88,8 @@ export function exercisePage(state) {
 
   const lastText = last ? esc(setText(last)) : '';
   const lastStrip = last
-    ? `<section class="w2-last"><div class="w2-lasttxt"><span class="w2-cl">LAST TIME</span><b>${lastText}</b><small>${esc(last.date.slice(5))}</small></div><button class="w2-use" data-action="wUseLast" data-i="${i}" aria-label="Use last time's weight and reps">Use</button></section>`
-    : '<section class="w2-last"><div class="w2-lasttxt"><span class="w2-cl">LAST TIME</span><b>No history</b></div></section>';
+    ? `<section class="w2-last"><div class="w2-lasttxt"><span class="w2-cl">Last time</span><b>${lastText}</b><small>${esc(last.date.slice(5))}</small></div><button class="w2-use" data-action="wUseLast" data-i="${i}" aria-label="Use last time's weight and reps">Use</button></section>`
+    : '<section class="w2-last"><div class="w2-lasttxt"><span class="w2-cl">Last time</span><b>No history</b></div></section>';
 
   const curReps = String(d.r ?? last?.reps ?? '');
   const base = Number(curReps) || last?.reps || repCeiling(ex.target) || 0;
@@ -98,7 +98,7 @@ export function exercisePage(state) {
     : `<div class="w2-repchips" role="group" aria-label="Rep shortcuts">${[-2, -1, 0, 1, 2].map((k) => base + k).filter((v) => v > 0).map((v) => `<button class="w2-rchip" data-action="wRepChip" data-i="${i}" data-v="${v}" aria-pressed="${String(v) === curReps}">${v}</button>`).join('')}</div>`;
 
   const prNow = complete ? prsOn(state.entries, state.stats, day).find((p) => p.exercise === ex.name) : null;
-  const prBanner = prNow ? `<p class="w2-pr" role="status"><b>NEW PR</b> ${esc(prNow.value)} ${esc(prNow.unit === '1RM' ? 'est. 1RM' : prNow.unit)}, was ${esc(prNow.previous)}</p>` : '';
+  const prBanner = prNow ? `<p class="w2-pr" role="status"><b>New PR</b> ${esc(prNow.value)} ${esc(prNow.unit === '1RM' ? 'est. 1RM' : prNow.unit)}, was ${esc(prNow.previous)}</p>` : '';
   const hasNext = i < list.length - 1;
   const total = dots.total;
   const remaining = total == null ? 0 : Math.max(0, total - dots.done);
@@ -124,7 +124,7 @@ export function exercisePage(state) {
     </section>`;
   const logBar = complete ? '' : `<div class="w2-logbar"><button class="btn w2-logbtn" data-action="logSet" data-kind="working" data-i="${i}">Log set ${dots.total == null ? '' : Math.min(dots.done + 1, dots.total + (dots.done >= dots.total ? 1 : 0))}</button></div>`;
 
-  return `<div class="w2-page">
+  return `<div class="w2-page" data-art="dusk">
     <header class="w2-exhead">${BACK}
       <div class="w2-pager"><button class="w2-pg" data-action="wExPrev" data-delta="-1" aria-label="Previous exercise" ${i > 0 ? '' : 'disabled'}>${svg('<path d="M15 5l-7 7 7 7"/>', 20)}</button>
         <span class="w2-pgtxt">Exercise ${list.findIndex((x) => x.i === i) + 1} of ${list.length}</span>
@@ -133,8 +133,8 @@ export function exercisePage(state) {
     <div class="w2-titlerow"><h1 class="w2-title">${esc(ex.name)}</h1>${tag ? `<span class="tag w2-tag">${esc(tag)}</span>` : ''}</div>
     ${prBanner}${lastStrip}
     <div class="w2-strip">
-      ${cell('TARGET', target)}
-      ${cell('WARM-UP', warm ? `${warm} lb` : '-')}
+      ${cell('Target', target)}
+      ${cell('Warm-up', warm ? `${warm} lb` : '-')}
       ${cell('PR', pr ? esc(pr.text) : '-', pr ? (pr.est1rm ? `est. 1RM ${pr.est1rm}` : esc(pr.date.slice(5))) : 'No history')}
     </div>
     ${recentRow}${tryTip}${cue}

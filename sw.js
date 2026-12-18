@@ -1,7 +1,7 @@
 // Life Log service worker: cache-first app shell so the app opens offline.
 // Shell files are fetched network-first (cache is the offline fallback), so deploys
 // show up on the next open without re-adding the bookmark. Bump CACHE only to drop stale entries.
-const CACHE = 'life-log-shell-v66';
+const CACHE = 'life-log-shell-v76';
 const FONT_CACHE = 'life-log-fonts-v1';
 
 const SHELL = [
@@ -29,6 +29,29 @@ const SHELL = [
   'src/styles/win-brief.css',
   'src/styles/today-grid.css',
   'src/styles/today-work.css',
+  'src/styles/expedition.css',
+  'src/styles/expedition-parts.css',
+  'src/ui/motion.js',
+  'src/ui/islandHtml.js',
+  'src/logic/islandText.js',
+  'src/logic/weightRoute.js',
+  'art/peak.jpg',
+  'art/dusk.jpg',
+  'art/hills.jpg',
+  'art/strings.jpg',
+  'art/keys.jpg',
+  'art/roof.jpg',
+  'art/eggs.jpg',
+  'art/plate.jpg',
+  'src/styles/expedition-today.css',
+  'src/styles/expedition-workout.css',
+  'src/styles/expedition-history.css',
+  'src/ui/shell.js',
+  'src/ui/appState.js',
+  'fonts/national-park-latin-400-normal.woff2',
+  'fonts/national-park-latin-500-normal.woff2',
+  'fonts/national-park-latin-600-normal.woff2',
+  'fonts/national-park-latin-700-normal.woff2',
   'src/logic/quickAdd.js',
   'src/logic/studySubjects.js',
   'src/ui/quickAddView.js',
@@ -98,6 +121,10 @@ const SHELL = [
   'src/ui/format.js',
   'src/ui/historyWindows.js',
   'src/ui/icons.js',
+  'src/ui/islandCanvas.js',
+  'src/logic/islandField.js',
+  'src/logic/islandRender.js',
+  'src/logic/islandLog.js',
   'src/logic/templateEdit.js',
   'src/ui/templateView.js',
   'src/ui/templateActions.js',
@@ -143,6 +170,8 @@ const SHELL = [
   'src/ui/weekPanel.js',
   'src/ui/workoutExtrasActions.js',
   'icons/icon-192.png',
+  'icons/icon-512.png',
+  'icons/apple-touch-icon.png',
 ];
 
 self.addEventListener('install', (event) => {

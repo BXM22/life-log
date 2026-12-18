@@ -57,7 +57,7 @@ function kumioCard(k, forDate, checks, more) {
   const title = k.project.split(':')[0].trim() || 'Contract';
   const ms = k.milestone;
   const nowLine = [k.week, ms && ms.target ? `${ms.id || 'Milestone'} due ${ms.target}` : ''].filter(Boolean).join(' · ');
-  return `<section class="tw-card" aria-label="Kumio">
+  return `<section class="tw-card" data-art="keys" aria-label="Kumio">
     <p class="tw-kicker">Kumio</p>
     <h3 class="tw-title">${esc(title)}</h3>
     ${nowLine ? `<p class="tw-row tw-ms${stateCls(ms?.state)}">${esc(nowLine)}</p>` : ''}
@@ -74,7 +74,7 @@ function vrsCard(v, forDate, checks, today, now, more) {
   const chips = chip(daysUntilText(v.m1DemoStart, today)) + chip(checkInText(v.checkIn, now));
   const repo = v.repo ? [v.repo.branch, v.repo.lastCommit, v.repo.uncommitted ? `uncommitted: ${v.repo.uncommitted}` : '']
     .filter(Boolean).join(' · ') : '';
-  return `<section class="tw-card" aria-label="VRS">
+  return `<section class="tw-card" data-art="roof" aria-label="VRS">
     <p class="tw-kicker">VRS</p>
     <h3 class="tw-title">Milestone 1</h3>
     ${chips ? `<p class="tw-chips">${chips}</p>` : ''}

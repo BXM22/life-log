@@ -1,0 +1,120 @@
+/* Expedition v2, shared parts (stage 3): header, back button, tab bar, buttons, fields, chips, tags, sheets, toast.
+   Loaded after expedition.css. Styling only: markup, hooks and behavior are unchanged. Screens are restyled in later stages. */
+:root { --tabbar-h: 96px; --ease: cubic-bezier(.2, .7, .2, 1); }
+
+/* Header: sentence case, title 34/36 weight 600. */
+.top { margin: 0 0 20px; }
+.top .kicker { font-size: 13px; line-height: 18px; font-weight: 400; color: var(--text); }
+.top h1, h1 { font-size: var(--fs-title); line-height: var(--lh-title); font-weight: 600; letter-spacing: -.018em; }
+h2 { font-weight: 600; color: var(--text); }
+h2.subtitle { font-weight: 600; letter-spacing: -.012em; }
+.hint, .note, small, .lbl, .wkh { color: var(--text); }
+.panel .note, .panel small, .panel .lbl { color: var(--dim); }
+
+/* Back button: 46 px square, radius 12, chevron only. The text stays in the page for screen readers (and aria-label). */
+.back-link { position: relative; width: 46px; height: 46px; min-width: 46px; margin-left: 0; padding: 0; justify-content: center; border-radius: 12px; background: var(--field); color: var(--text); }
+.back-link .back-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.back-link:active { background: var(--panel-2); }
+.backrow { margin: 0 0 14px; }
+
+/* Tab bar: floating board, 68 px. Only the active tab shows its name; the others keep an aria-label. */
+.tabbar {
+  bottom: calc(18px + env(safe-area-inset-bottom)); width: min(calc(100% - 44px), 396px); height: 68px;
+  display: flex; align-items: center; justify-content: space-between; padding: 0 9px;
+  background: var(--shade); border: 0; border-radius: 18px; box-shadow: 0 8px 20px rgba(15, 10, 6, .35);
+}
+.tab { flex: none; flex-direction: row; gap: 8px; width: 50px; min-height: 50px; height: 50px; padding: 0; border-radius: 12px; color: var(--text); font-size: 14px; font-weight: 500; line-height: 1; }
+.tab .ico { width: 22px; height: 22px; padding: 0; border-radius: 0; background: none; stroke-width: 1.6; }
+.tab span { display: none; }
+.tab[aria-current="page"] { width: auto; padding: 0 17px; background: var(--accent); color: var(--on-accent); box-shadow: none; }
+.tab[aria-current="page"] .ico { background: none; }
+.tab[aria-current="page"] span { display: inline; }
+.tab:active { opacity: .7; }
+
+/* Segmented control (Export / Wipe). */
+.seg { border-radius: 12px; background: var(--panel); }
+.seg button { border-radius: 10px; color: var(--text); }
+.seg button[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+
+/* Cards: solid boards, radius 12, no border, no blur. */
+.panel { padding: 18px; background: var(--panel); border: 0; border-radius: var(--r-card); box-shadow: none; }
+.rowbtn, .reminder, .msg, .prbanner { border-radius: var(--r-card); }
+.reminder, .msg { background: var(--panel); border: 0; }
+
+/* Buttons: one parchment button per screen. Secondary is dark with a 1.5 px light outline. Solid red is only for the final wipe. */
+button.btn { min-height: 54px; border-radius: var(--r-btn); font-size: 16px; font-weight: 500; letter-spacing: 0; background: var(--accent); color: var(--on-accent); border: 0; }
+button.btn.secondary { background: rgba(0, 0, 0, .18); color: var(--text); border: 1.5px solid var(--dim); }
+button.btn:disabled { background: rgba(0, 0, 0, .12); color: var(--dim); border: 1.5px dashed var(--line); }
+button.btn.danger { background: rgba(0, 0, 0, .18); color: var(--bad); border: 1.5px solid var(--bad); }
+button.btn.danger[data-action="wipe"]:not(:disabled) { background: var(--wipe); color: #FFFCF3; border: 0; }
+button.btn.danger:disabled { background: rgba(0, 0, 0, .12); color: var(--dim); border: 1.5px dashed var(--line); }
+button.btn.small { min-height: 44px; }
+.rest-go { border-radius: var(--r-btn); }
+
+/* Fields. */
+.field, select { min-height: 54px; border-radius: var(--r-btn); background: var(--field); border: 1px solid var(--line); color: var(--text); font-weight: 400; }
+.field::placeholder { color: var(--dim); opacity: 1; }
+.field:focus { border-color: var(--accent); }
+textarea.field { border-radius: var(--r-btn); }
+
+/* Chips radius 10, tags radius 6. */
+button.btn.chip, .qa-chip, .rest-chip, .tplfilter button.btn.chip { border-radius: var(--r-chip); background: var(--panel-2); color: var(--text); border: 0; font-weight: 500; }
+button.btn.chip.on, button.btn.chip[aria-pressed="true"], .qa-chip[aria-pressed="true"], .rest-chip[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.tag, .streak { border-radius: var(--r-tag); background: var(--shade); color: var(--text); font-weight: 500; }
+.tag.waiting { background: var(--accent); color: var(--on-accent); }
+.tag.done { background: var(--shade); color: var(--text); }
+.syncchip { border-radius: var(--r-chip); background: var(--panel); }
+
+/* Check boxes keep their real input; solid when on. */
+label.check input { border-radius: 8px; border-color: var(--check-border); background: transparent; }
+label.check input:checked { background: var(--accent); border-color: var(--accent); }
+label.check input:checked::after { border-color: var(--on-accent); }
+
+/* Focus rings stay visible. */
+label.check input:focus-visible, .tab:focus-visible, .seg button:focus-visible, .rowbtn:focus-visible, button.btn:focus-visible,
+.field:focus-visible, select:focus-visible, summary:focus-visible, .toast:focus-visible, .back-link:focus-visible,
+.qa-chip:focus-visible, .rest-chip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Sheets and dialogs: radius 18, a grabber, a firm scrim. */
+.qa-scrim, .sv-scrim { background: rgba(10, 7, 4, .6); }
+.modal { background: rgba(10, 7, 4, .66); }
+.qa-sheet, .qa-sheet.hv-sheet, .sv-sheet-card { background: var(--panel-2); color: var(--text); border-radius: var(--r-sheet) var(--r-sheet) 0 0; box-shadow: 0 -14px 34px rgba(10, 7, 4, .35); }
+.modal-card { background: var(--panel-2); border-radius: var(--r-sheet); }
+.qa-sheet::before, .sv-sheet-card::before { content: ''; display: block; width: 44px; height: 4px; margin: 0 auto 12px; border-radius: 2px; background: var(--line); }
+.sv-sheet-card h2 { color: var(--text); font-weight: 600; }
+button.btn.qa-close { width: 46px; min-height: 46px; border-radius: 12px; background: var(--field); color: var(--text); border: 0; }
+
+/* Toast: a parchment board above the tab bar. Tap still dismisses or undoes. */
+.toast { bottom: calc(var(--tabbar-h) + 8px + env(safe-area-inset-bottom)); background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--r-card); font-weight: 500; box-shadow: 0 8px 20px rgba(15, 10, 6, .35); animation: none; }
+.toast-undo { text-decoration: underline; letter-spacing: 0; }
+
+/* Progress and meters. */
+progress, .bar, .meter { background: var(--shade); }
+progress::-webkit-progress-bar { background: var(--shade); }
+
+/* Motion: opacity and transform only, 150 to 300 ms. Each plays once, when the thing first opens (data-fresh is set by motion.js). */
+@keyframes ex-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ex-sheet { from { opacity: 0; transform: translate(-50%, 24px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@keyframes ex-card { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes ex-pop { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes ex-toast { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+#app[data-fresh~="sheet"] .qa-scrim, #app[data-fresh~="sheet"] .modal { animation: ex-fade 200ms var(--ease) both; }
+#app[data-fresh~="sheet"] .qa-sheet:not(.hv-sheet) { animation: ex-sheet 260ms var(--ease) both; }
+#app[data-fresh~="sheet"] .sv-sheet-card { animation: ex-card 240ms var(--ease) both; }
+#app[data-fresh~="sheet"] .modal-card { animation: ex-pop 200ms var(--ease) both; }
+#app[data-fresh~="toast"] .toast { animation: ex-toast 200ms var(--ease) both; }
+#app[data-fresh~="tab"] > :not(.tabbar):not(.toast) { animation: ex-fade 160ms ease-out both; }
+button.btn, .tab, .rowbtn, .back-link { transition: opacity 120ms ease-out, transform 120ms ease-out, background-color 150ms ease-out; }
+.tab:active, .back-link:active { transform: scale(.94); }
+@media (prefers-reduced-motion: reduce) {
+  #app[data-fresh] *, .toast { animation: none !important; }
+  button.btn, .tab, .rowbtn, .back-link { transition: none; }
+  .tab:active, .back-link:active { transform: none; }
+}
+
+/* Narrow phones (320 px): a wider bar, and the four icon tabs share what is left so the fifth is never cut off. */
+@media (max-width: 359px) {
+  .tabbar { width: calc(100% - 16px); padding: 0 6px; }
+  .tab { flex: 1 1 0; min-width: 44px; width: auto; }
+  .tab[aria-current="page"] { flex: none; padding: 0 12px; gap: 6px; font-size: 13px; }
+}

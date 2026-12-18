@@ -1,0 +1,122 @@
+/* Expedition v2, stage 6: History root, Weight, Habits, Lift progress, All entries, Edit sheet.
+   Loaded after expedition-workout.css. Styling only; every hook is unchanged. */
+
+/* Boards: radius 12, no outline, no heavy shadow. */
+.hv-card, .hv-hero, .hv-look, .hv-row, .hv-rec, .hv-result, .hv-confirm { border: 0; border-radius: var(--r-card); box-shadow: none; }
+.hv-card, .hv-look, .hv-row, .hv-rec, .hv-hero { background: var(--panel); }
+.hv-looks, .hv-list { gap: 8px; }
+.hv-look, .hv-row { min-height: 64px; }
+
+/* Type: sentence case, weight 500 for rows, 600 for page titles. */
+.hv-phead h2.subtitle { font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; text-transform: none; }
+.hv-sec { font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; }
+.hv-kicker, .hv-wkname, .hv-herosub { font-weight: 500; }
+.hv-rmain b, .hv-look .hv-rmain b { font-weight: 500; }
+.hv-big { font-weight: 600; letter-spacing: -.02em; }
+.hv-rmain small, .hv-sec.hv-day { color: var(--dim); font-weight: 400; }
+.hv-axis, .hv-legend span, .hv-hmhead span { font-weight: 400; }
+
+/* Tags, counts and icon squares. */
+.hv-count, .hv-pcount, .hv-tag { border-radius: var(--r-tag); background: var(--shade); color: var(--text); font-weight: 500; }
+.hv-tag.wait { background: var(--accent); color: var(--on-accent); }
+.hv-tag.plain { background: transparent; border: 1px solid var(--dim); color: var(--dim); }
+.hv-ticon, .hv-look .hv-ticon { border-radius: var(--r-chip); background: var(--shade); color: var(--text); }
+.hv-ticon.hot { background: var(--accent); color: var(--on-accent); }
+.hv-ico, .hv-x { border-radius: 12px; border: 0; background: var(--field); color: var(--text); }
+.hv-delete { border-radius: var(--r-btn); }
+.hv-delta { color: var(--dim); font-weight: 500; }
+
+/* This week: rounded squares in the accent for a done day. */
+.hv-cell { border-radius: 8px; border: 1.5px solid var(--dim); background: transparent; }
+.hv-cell.done { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.hv-cell.future { border: 0; background: var(--shade); opacity: .6; }
+.hv-cell.is-today:not(.done) { border-color: var(--text); }
+.hv-wkh.now { background: var(--text); color: var(--bg); border-radius: 6px; }
+
+/* Heatmap and legend: five steps of the accent over the shade. */
+.hv-hmc { border-radius: 8px; }
+.hv-hmc.l0 { background: var(--shade); }
+.hv-hmc.l1 { background: color-mix(in srgb, var(--accent) 30%, var(--shade)); }
+.hv-hmc.l2 { background: color-mix(in srgb, var(--accent) 55%, var(--shade)); }
+.hv-hmc.l3 { background: color-mix(in srgb, var(--accent) 78%, var(--shade)); }
+.hv-hmc.l4 { background: var(--accent); }
+.hv-hmc.is-today { outline: 1.5px solid var(--text); outline-offset: 1px; }
+
+/* Chips. */
+.hv-chips button.btn.hv-chip { border-radius: var(--r-chip); font-weight: 500; background: transparent; border: 1.5px solid var(--dim); color: var(--text); }
+.hv-chips button.btn.hv-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Charts: lines in the accent, the goal dashed in the dim ink. */
+.hv-line { stroke: var(--accent); }
+.hv-dot, .hv-end { fill: var(--accent); stroke: var(--panel); }
+.hv-grid { stroke: var(--hairline); }
+.hv-axis { fill: var(--dim); }
+.hv-goal { stroke: var(--dim); }
+.hv-proj, .hv-proj-halo { stroke: var(--dim); }
+.hv-proj-halo { opacity: .25; }
+.hv-proj-note { background: var(--shade); border-radius: var(--r-chip); color: var(--text); }
+
+/* Weight: the peak picture is the whole background. The route sits on it in the same frame, so the marker stays on the mountain at any screen size. */
+.hv-page:has(.hv-peak) { isolation: isolate; }
+.hv-peak { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 360px); margin: 0 0 12px; }
+.hv-route { position: fixed; z-index: -1; inset: 0; width: 100%; height: 100%; background: var(--bg); }
+.hv-rline { fill: none; stroke: #FFFCF3; stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; }
+.hv-rnode { fill: var(--bg); stroke: #FFFCF3; stroke-width: 2; }
+.hv-rme { fill: var(--accent); stroke: #FFFCF3; stroke-width: 3; }
+.hv-rtext { fill: #FFFCF3; font-size: 14px; font-weight: 500; paint-order: stroke; stroke: rgba(20, 14, 8, .6); stroke-width: 3px; }
+.hv-peak::after { content: ''; position: fixed; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(20, 14, 8, .45), rgba(20, 14, 8, 0) 28%, rgba(20, 14, 8, 0) 50%, rgba(20, 14, 8, .78) 88%); pointer-events: none; }
+.hv-peak .hv-hero { width: 100%; margin: 0; padding: 0 0 8px; background: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
+.hv-peak .hv-hero .hv-kicker, .hv-peak .hv-hero .hv-big, .hv-peak .hv-hero .hv-herosub { color: #FFFCF3; }
+
+/* Habits: the island fills the top of the screen with the Back button on it; headline, map board, one streaks board. */
+.hv-habits { position: relative; }
+.hv-aerial { margin: calc(-32px - env(safe-area-inset-top)) -24px 0; }
+.hv-aerial canvas.isl { display: block; width: 100%; aspect-ratio: 390 / 330; background: var(--bg); -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.hv-habits .backrow { position: absolute; top: 0; left: 0; margin: 0; z-index: 2; }
+.hv-habits .hv-phead { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin: -64px 0 16px; position: relative; z-index: 1; }
+.hv-hl { margin: 0; font-size: 34px; line-height: 36px; font-weight: 600; letter-spacing: -.018em; color: var(--ink); text-wrap: balance; }
+.hv-habits .hv-phead h2.subtitle { order: 2; margin: 0; font-size: 16px; line-height: 22px; font-weight: 500; letter-spacing: 0; color: var(--accent); }
+.hv-maphead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 2px 12px; }
+.hv-maphead b { font-size: 17px; line-height: 22px; font-weight: 600; }
+.hv-maphead span { color: var(--dim); font-size: 14px; }
+.hv-mapcard { padding: 16px 14px 12px; background: var(--panel-2); }
+.hv-mapbox { display: grid; grid-template-columns: 70px 1fr; gap: 8px; }
+.hv-mapnames { position: relative; }
+.hv-mapnames span { position: absolute; left: 0; right: 0; transform: translateY(-50%); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 16px; color: var(--text); }
+canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-radius: 8px; background: var(--shade); }
+.hv-mapdates { position: relative; height: 22px; margin: 6px 0 0 78px; }
+.hv-mapdates span { position: absolute; transform: translateX(-50%); color: var(--dim); font-size: 12px; line-height: 16px; white-space: nowrap; }
+.hv-mapcard .isl-words { margin: 8px 0 0; color: var(--dim); font-size: 13px; }
+.hv-streaks { padding: 4px 16px; }
+.hv-srow { display: grid; grid-template-columns: 1fr auto 64px; align-items: baseline; gap: 12px; padding: 14px 0; }
+.hv-srow + .hv-srow { border-top: 1px solid var(--hairline); }
+.hv-srow b { font-size: 16px; font-weight: 500; }
+.hv-srow .hv-streak { font-size: 16px; font-weight: 500; color: var(--text); }
+.hv-srow .hv-streak.hot { color: var(--accent); }
+.hv-srow small { color: var(--dim); font-size: 13px; text-align: right; }
+
+/* Lift progress: peaks as tall as each lift's best estimated 1RM. */
+.hv-peaks { margin: 0 0 12px; }
+.hv-peaks svg { display: block; width: 100%; height: auto; }
+.hv-peak-shape { fill: var(--shade); }
+.hv-peak-shape.top { fill: var(--accent); }
+.hv-ptext { fill: var(--text); font-size: 14px; font-weight: 500; }
+.hv-pname { fill: var(--dim); font-size: 12px; }
+
+/* Edit sheet and the delete confirm. */
+.qa-sheet.hv-sheet { border-radius: 18px 18px 0 0; }
+.qa-sheet.hv-sheet::before { display: none; }
+.hv-sheet .field { border-radius: 12px; }
+.hv-btns > button.btn { border-radius: var(--r-btn); }
+.hv-confirm { background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--bad); }
+.hv-rank { border-radius: var(--r-tag); background: var(--shade); color: var(--text); font-weight: 500; }
+
+/* Narrow phones: the title keeps 130 px, and the Waiting tag drops under it instead of squeezing it. */
+@media (max-width: 359px) {
+  .hv-row { flex-wrap: wrap; }
+  .hv-row .hv-rmain { flex: 1 1 130px; }
+  .hv-row .hv-tag { margin-left: 56px; margin-right: auto; }
+}
+
+/* Habits: the mockup shows the streaks board without a heading; keep it for screen readers. */
+.hv-habits .hv-sec.hv-out { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

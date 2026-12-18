@@ -175,14 +175,14 @@ export function quickPage(state, now = Date.now()) {
   const head = `<header class="w2-head"><div><span class="w2-over">Life log</span><h1>Workout</h1></div>
     <div class="w2-headact">${restChip(state)}
     <button class="w2-icon" data-action="wMenuToggle" data-menu="today" aria-label="Workout menu" aria-haspopup="menu">${DOTS}</button></div></header>`;
-  if (run.finishedAt) return `<div class="w2-page qw-page">${head}${summary(state, run, day)}</div>`;
+  if (run.finishedAt) return `<div class="w2-page qw-page" data-art="plate">${head}${summary(state, run, day)}</div>`;
 
   const logged = list.filter((x) => setsFor(state.entries, day, x.ex.name).length).length;
   const setCount = list.reduce((n, x) => n + setsFor(state.entries, day, x.ex.name).length, 0);
   // Newest exercise first, so the one you just added sits right under the add bar.
   const cards = [...list].reverse().map((x) => exCard(state, x, day)).join('');
   const empty = '<div class="qw-empty"><p><b>Type your first exercise above.</b></p><p>Each set saves as you log it. Add more exercises whenever you move on.</p></div>';
-  return `<div class="w2-page qw-page">${head}
+  return `<div class="w2-page qw-page" data-art="plate">${head}
     ${runCard(run, now, logged, setCount)}
     ${addBar(state)}
     <div class="qw-list">${cards || empty}</div>

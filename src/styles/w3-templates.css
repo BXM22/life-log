@@ -1,7 +1,6 @@
 /* F67 Templates page and Edit template page (boards 19, 20). Peach tokens from forma.css. All selectors start with .w2- */
 /* Tone per tag: lavender, mint, butter (dark variants darker, text stays charcoal-on-tone or ink-on-surface) */
-.w2-tpage { --tone-a: #EEDEF6; --tone-b: #CCE5E3; --tone-c: #FEE1B6; --tone-ink: #2F2F2F; }
-html[data-theme="dark"] .w2-tpage { --tone-a: #3B3050; --tone-b: #234240; --tone-c: #4A3B22; --tone-ink: #F4EEF7; }
+.w2-tpage { --tone-a: var(--shade); --tone-b: var(--panel-2); --tone-c: var(--peach-mid); --tone-n: var(--shade); --tone-ink: var(--text); }
 [data-tone="a"] { --tone: var(--tone-a); }
 [data-tone="b"] { --tone: var(--tone-b); }
 [data-tone="c"] { --tone: var(--tone-c); }
@@ -21,7 +20,7 @@ html[data-theme="dark"] .w2-tpage { --tone-a: #3B3050; --tone-b: #234240; --tone
 .w2-trow-main small.w2-tprev { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--dim); font-size: 13px; font-weight: 600; }
 .w2-trow button.btn.w2-setactive { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0; padding: 0; border-radius: 22px; align-self: center; } /* button.btn is width: 100%; this selector must be as specific */
 .w2-trow .w2-badge { flex: none; }
-.w2-tactive { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 18px; background: #2F2F2F; color: #FEE1B6; font-size: 13px; font-weight: 800; }
+.w2-tactive { display: inline-flex; align-items: center; gap: 4px; padding: 8px 12px; border-radius: 18px; background: var(--on-accent); color: var(--accent); font-size: 13px; font-weight: 800; }
 @keyframes w2-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .w2-trow { animation: none; transition: none; } }
 .w2-tnew { margin-top: 24px; padding: 18px 16px 16px; border: 1px solid var(--lav-line); border-radius: 22px; background: var(--panel); box-shadow: 0 1px 0 rgba(47, 47, 47, .04), 0 6px 14px -10px rgba(47, 47, 47, .35); }

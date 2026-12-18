@@ -1,0 +1,107 @@
+/* Expedition v2, stage 4: Today, Today's work, Quick add, Log, Learn and practice timer, Notes.
+   Loaded after expedition-parts.css. Styling plus a few picture attributes; every hook is unchanged. */
+
+/* Live island pictures */
+canvas.isl { width: 100%; aspect-ratio: 16 / 9; border-radius: var(--r-card); }
+.isl-words { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--dim); }
+.wcard canvas.isl { margin: 4px 0 0; }
+
+/* Today cards: solid boards, radius 12, no border, sentence case. */
+.tg-grid { gap: 12px; margin-bottom: 12px; }
+.tg-card, .tw-card { background: var(--panel); border: 0; border-radius: var(--r-card); padding: 18px; }
+.tg-hero { background: var(--panel); }
+.tg-kicker, .tw-panel .tw-kicker { font-weight: 400; color: var(--dim); }
+.tg-title, .tw-panel .tw-title { font-weight: 600; letter-spacing: -.012em; }
+.tg-stat { border: 0; border-radius: var(--r-chip); background: var(--panel-2); }
+.tg-ring-track { stroke: var(--shade); }
+.tg-ring-fill { stroke: var(--accent); }
+.tg-sync .btn { border-radius: var(--r-btn); min-height: 54px; font-weight: 500; }
+.tg-manage { border-top-color: var(--hairline); }
+.tg-habit { border-top-color: var(--hairline); }
+.tg-card :focus-visible { outline-color: var(--text); }
+
+/* Habit markers: upright rectangles, 36 x 50. Solid is done, outlined is not done. The checkbox is still a real, focusable input. */
+.tg-check input {
+  appearance: none; -webkit-appearance: none; display: block; flex: none; width: 36px; height: 50px; margin: 0;
+  border: 1.5px solid var(--text); border-radius: 8px; background: transparent; cursor: pointer;
+  transition: background-color 150ms ease-out;
+}
+.tg-check input:checked { background: var(--accent); border-color: var(--accent); }
+.tg-check input:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.tg-check { min-height: 58px; }
+.tg-habit-name { font-weight: 500; }
+.tg-streak { color: var(--dim); }
+.tg-dot { border-color: var(--dim); }
+.tg-dot.is-done { background: var(--good); border-color: var(--good); }
+.tg-dot.is-missed { border: 2px solid var(--bad); }
+
+/* Workout card with the island. */
+.wcard-k { font-weight: 400; color: var(--dim); }
+.wcard-name { font-weight: 600; letter-spacing: -.018em; font-size: 28px; line-height: 32px; }
+.wcard-focus { color: var(--glow); font-weight: 500; }
+button.btn.wcard-switch { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; border-radius: 12px; background: rgba(0, 0, 0, .34); border: 0; }
+button.btn.wcard-switch span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wcard-btns { margin-top: 12px; }
+
+/* Log, Learn, Notes row board and the Recent row. */
+.prows { padding: 0 18px; }
+.prow { border-bottom-color: var(--hairline); }
+.prow-t { font-weight: 500; }
+.prow-s, .recent-n { color: var(--dim); }
+.recent-t { font-weight: 500; }
+
+/* Quick add button: parchment square above the tab bar. */
+.qa-fab { right: max(16px, calc(50% - 204px)); bottom: calc(var(--tabbar-h) + 12px + env(safe-area-inset-bottom)); width: 54px; height: 54px; border-radius: var(--r-btn); font-size: 28px; box-shadow: 0 8px 20px rgba(15, 10, 6, .35); }
+.syncnote { border-radius: var(--r-card); border-color: var(--line); }
+
+/* Today's work: Kumio and VRS cards carry a picture across the top. */
+.tw-card[data-art] { padding-top: 72px; background: linear-gradient(180deg, rgba(20, 14, 8, .1), rgba(20, 14, 8, .62)) top / 100% 130px no-repeat, var(--art) top / 100% 130px no-repeat, var(--panel); }
+.tw-card[data-art="keys"] { --art: url('../../art/keys.jpg'); }
+.tw-card[data-art="roof"] { --art: url('../../art/roof.jpg'); }
+.tw-card[data-art] .tw-kicker { color: #FFFCF3; }
+.tw-card[data-art] .tw-title { color: #FFFCF3; font-size: 28px; line-height: 32px; }
+.tw-card[data-art] .tw-row.tw-ms { color: #FFFCF3; }
+.tw-sec { border-top-color: var(--hairline); }
+.tw-check + .tw-check { border-top-color: var(--hairline); }
+.tw-box { border-radius: 6px; border: 1.5px solid var(--check-border); background: transparent; }
+.tw-check[aria-checked="true"] .tw-box { background: var(--accent); border-color: var(--accent); }
+.tw-chip { border-radius: var(--r-tag); background: var(--shade); }
+.tw-tag { border-radius: var(--r-tag); }
+.tw-panel .tw-stale { border: 0; border-radius: var(--r-card); background: var(--panel); }
+.tw-check:focus-visible, .tw-more:focus-visible, .tw-inbox-head:focus-visible { outline-color: var(--text); }
+.tw-panel .tw-good { color: var(--good); } .tw-panel .tw-warn { color: var(--warn); } .tw-panel .tw-bad { color: var(--bad); }
+
+/* Quick add and Manage habits sheets: chips, fields and rows follow the shared parts; only the fold row needs help. */
+.qa-sheet h2 { font-size: 26px; line-height: 30px; font-weight: 600; letter-spacing: -.012em; }
+.qa-fold { border-radius: var(--r-btn); background: var(--field); }
+
+/* Log, Learn and Notes windows. */
+.win-title { font-weight: 600; letter-spacing: -.018em; }
+.win-summary, .win-status, .win-field > label, .win-notes-count, .win-notes-help, .win-notes-date, .win-log-togo { color: var(--dim); }
+.win-head[data-art] { position: relative; isolation: isolate; margin: calc(-32px - env(safe-area-inset-top)) -24px 18px; padding: calc(32px + env(safe-area-inset-top)) 24px 20px; min-height: 250px; display: flex; flex-direction: column; justify-content: flex-start; border-radius: 0 0 var(--r-sheet) var(--r-sheet); }
+.win-head[data-art]::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(180deg, rgba(20, 14, 8, .12) 0, rgba(20, 14, 8, .28) 45%, rgba(30, 22, 14, .78) 100%), var(--art) center 30% / cover no-repeat; }
+.win-head[data-art="eggs"] { --art: url('../../art/eggs.jpg'); }
+.win-head[data-art="peak"] { --art: url('../../art/peak.jpg'); }
+.win-head[data-art] .win-headrow { margin-top: auto; }
+.win-head[data-art] .win-title, .win-head[data-art] .win-summary { color: #FFFCF3; text-shadow: 0 1px 8px rgba(0, 0, 0, .45); }
+.win-section { border-radius: var(--r-card); }
+.win-row { border: 0; border-radius: var(--r-chip); background: var(--panel-2); }
+.win-field .field { border-radius: var(--r-btn); min-height: 54px; }
+.win-chip { border-radius: var(--r-chip); border: 0; background: var(--panel-2); }
+.win-chip.on { background: var(--accent); color: var(--on-accent); }
+.win-softchip { border-radius: var(--r-tag); background: var(--shade); color: var(--text); }
+.win-tag { border-radius: var(--r-tag); }
+.win-tag.vault { background: var(--shade); color: var(--text); }
+.win-log-save { border-radius: var(--r-btn); background: var(--accent); color: var(--on-accent); border: 0; min-height: 54px; }
+.win-log-change { color: var(--text); }
+.win-log-learn { border-radius: var(--r-btn); border: 1.5px solid var(--dim); min-height: 54px; }
+.win-log-primary { border-radius: var(--r-btn); }
+.win-log-bar::-webkit-progress-bar { background: var(--shade); }
+.win-learn-foldhead, .win-learn-fold { border-radius: var(--r-card); }
+.win-learn-timer, .panel.timercard { background: var(--panel-2); border-radius: var(--r-card); }
+.timercard .big { font-weight: 600; letter-spacing: -.02em; color: var(--text); }
+.win-learn-dark { background: var(--accent); color: var(--on-accent); }
+.win-learn-out { background: rgba(0, 0, 0, .18); color: var(--text); border: 1.5px solid var(--dim); }
+.win-learn-remove, .win-danger { color: var(--bad); }
+
+@media (prefers-reduced-motion: reduce) { .tg-check input { transition: none; } }
