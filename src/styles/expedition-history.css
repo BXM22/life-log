@@ -59,12 +59,13 @@
 /* Weight: the peak picture is the whole background. The route sits on it in the same frame, so the marker stays on the mountain at any screen size. */
 .hv-page:has(.hv-peak) { isolation: isolate; }
 .hv-peak { position: relative; display: flex; align-items: flex-end; min-height: calc(100svh - 360px); margin: 0 0 12px; }
-.hv-route { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: var(--bg); }
+.hv-peak::before { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: #170E0A; }
+.hv-route { position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: auto; aspect-ratio: 390 / 700; }
 .hv-rline { fill: none; stroke: #FFFCF3; stroke-width: 3; stroke-dasharray: 1 7; stroke-linecap: round; }
 .hv-rnode { fill: var(--bg); stroke: #FFFCF3; stroke-width: 2; }
 .hv-rme { fill: var(--accent); stroke: #FFFCF3; stroke-width: 3; }
 .hv-rtext { fill: #FFFCF3; font-size: 14px; font-weight: 500; paint-order: stroke; stroke: rgba(20, 14, 8, .6); stroke-width: 3px; }
-.hv-peak::after { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; background: linear-gradient(180deg, rgba(20, 14, 8, .45), rgba(20, 14, 8, 0) 28%, rgba(20, 14, 8, 0) 50%, rgba(20, 14, 8, .78) 88%); pointer-events: none; }
+.hv-peak::after { content: ''; position: fixed; z-index: -1; top: 0; left: 0; width: 100%; height: calc(100vw * 700 / 390); background: linear-gradient(180deg, rgba(20, 15, 10, .25) 0%, rgba(20, 15, 10, 0) 26%, rgba(20, 15, 10, .1) 60%, #170E0A 100%); pointer-events: none; }
 .hv-peak .hv-hero { width: 100%; margin: 0; padding: 0 0 8px; background: none; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .hv-peak .hv-hero .hv-kicker, .hv-peak .hv-hero .hv-big, .hv-peak .hv-hero .hv-herosub { color: #FFFCF3; }
 

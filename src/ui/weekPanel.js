@@ -139,7 +139,7 @@ function peakRoute(hist, latest) {
   const me = routePoint(routeShare(latest.weight_lb, high, GOAL_WEIGHT));
   const top = ROUTE[ROUTE.length - 1];
   const label = (x, y, text, anchor = 'start') => `<text class="hv-rtext" x="${x}" y="${y}" text-anchor="${anchor}">${esc(text)}</text>`;
-  return `<svg class="hv-route" viewBox="0 0 390 700" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+  return `<svg class="hv-route" viewBox="0 0 390 700" preserveAspectRatio="xMidYMin meet" aria-hidden="true">
     <image href="art/peak.jpg" x="0" y="0" width="390" height="700" preserveAspectRatio="xMidYMid slice"/>
     <polyline class="hv-rline" points="${ROUTE.map((p) => p.join(',')).join(' ')}"/>
     ${ROUTE.map((p) => `<circle class="hv-rnode" cx="${p[0]}" cy="${p[1]}" r="4"/>`).join('')}
