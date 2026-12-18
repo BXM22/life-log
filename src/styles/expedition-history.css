@@ -172,3 +172,15 @@ canvas.isl.hv-map { display: block; width: 100%; aspect-ratio: 16 / 11; border-r
 .hv-top { position: relative; z-index: 1; }
 /* Boards on the contour pages are warm and a little see-through, like the mockup. */
 .hv-page:not(.hv-habits):not(:has(.hv-peak)) { --panel: rgba(46, 36, 28, .62); --field: rgba(46, 36, 28, .55); }
+
+/* Habit map: the card is the picture. Water-coloured card, the map runs to the card's edge, names and dates sit on the water, like the mockup. */
+.hv-mapcard { padding: 12px 0 0; overflow: hidden; border-radius: 14px; background: #24312F; color: #F3EAD3; }
+.hv-maphead { margin: 0; padding: 0 16px 10px; }
+.hv-maphead b { font-size: 16px; font-weight: 600; }
+.hv-maphead span { color: #D5DCD2; }
+.hv-mapbox { grid-template-columns: 66px 1fr; gap: 0; }
+.hv-mapnames span { left: 12px; right: 0; color: #F3EAD3; font-size: 13px; }
+canvas.isl.hv-map { aspect-ratio: 296 / 172; border-radius: 0; background: #24312F; }
+.hv-mapdates { height: 32px; margin: 0 0 0 66px; }
+.hv-mapdates span { top: 8px; color: #D5DCD2; }
+.hv-mapcard .isl-words { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
