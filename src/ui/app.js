@@ -21,6 +21,7 @@ import { installKind } from '../logic/install.js';
 import { esc, label } from './format.js';
 import { icon } from './icons.js';
 import { paintIslands } from './islandCanvas.js';
+import { markFresh } from './motion.js';
 import { islandRows } from '../logic/islandLog.js';
 import { historyView } from './historyView.js';
 import { prBanner } from './progressView.js';
@@ -481,7 +482,7 @@ function header() {
   const d = new Date(`${today()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
   const kicker = state.tab === 'today'
     ? new Date(`${today()}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
-    : `LIFE LOG · ${d.toUpperCase()}`;
+    : `Life Log · ${d}`;
   return `<header class="top"><span class="kicker">${esc(kicker)}</span><h1>${TITLES[state.tab]}</h1>${state.tab === 'today' ? syncChipHtml(state) : ''}</header>`;
 }
 
@@ -490,12 +491,13 @@ function render() {
   refreshInstall();
   const views = { today: todayView, workout: workoutView, history: historyView, export: exportView, wipe: wipeView, settings: settingsView };
   const tabs = NAV.map(([t, text]) =>
-    `<button class="tab" data-action="tab" data-tab="${t}" ${navGroup(state.tab) === t ? 'aria-current="page"' : ''}>${icon(t)}<span>${text}</span></button>`).join('');
+    `<button class="tab" data-action="tab" data-tab="${t}" aria-label="${text[0]}${text.slice(1).toLowerCase()}" ${navGroup(state.tab) === t ? 'aria-current="page"' : ''}>${icon(t)}<span>${text}</span></button>`).join('');
   const undo = state.undo && state.undo.msg === state.msg ? state.undo : null; // only while the message that offered it is showing
   const page = state.tab === 'workout' && state.restOpen ? restPage(state) : `${(state.tab === 'today' && state.todayWin) || (state.tab === 'history' && state.histWin) || (state.tab === 'settings' && state.stPage) || ((state.tab === 'export' || state.tab === 'wipe') && svSubpage(state)) || (state.tab === 'workout' && !state.tScreen && !state.tWin && !state.libWin && !state.wHistory) ? '' : header()}${prBanner(state)}${views[state.tab](state)}`;
   $app.innerHTML = `${page}
     ${state.msg ? `<button class="toast" data-action="${undo ? (undo.action || 'undoSet') : 'dismissMsg'}" role="status">${esc(state.msg)}${undo ? ' <b class="toast-undo">UNDO</b>' : ''}</button>` : ''}
     <nav class="tabbar" aria-label="Main">${tabs}</nav>`;
+  markFresh($app, state.tab); // one-time entry animation flags; styling only
   paintIslands($app, () => islandRows(state.entries, state.habits, today())); // decoration only; does nothing without a canvas
   if (state.tab === 'workout' && state.restOpen) positionWheels(state);
   clearTimeout(toastTimer);
