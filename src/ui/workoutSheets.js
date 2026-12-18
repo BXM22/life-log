@@ -136,17 +136,17 @@ function addSheet(state) {
   const target = cur && cur.target !== 'as you like' ? cur.target : '';
   const title = editing ? 'Edit exercise' : 'Add for today';
   return frame(title, `<div class="w2-sheet-head"><h2>${title}</h2>${closeBtn}</div>
-    <label class="lbl" for="xe-name">NAME</label>
+    <label class="lbl" for="xe-name">Name</label>
     <input id="xe-name" class="field" maxlength="60" placeholder="Face pulls" autocomplete="off" list="lib-names" data-libfill value="${esc(cur?.name ?? '')}">${libraryDatalist(state)}
     ${editing ? '<p class="w2-sub">Sets you already logged stay under the old name.</p>' : ''}
-    <label class="lbl" for="xe-equip">EQUIPMENT</label>
+    <label class="lbl" for="xe-equip">Equipment</label>
     <select id="xe-equip" class="field"><option value="">Not set</option>${EQUIPMENT.map((q) => `<option value="${q}" ${cur?.equipment === q ? 'selected' : ''}>${esc(EQUIP_TEXT[q])}</option>`).join('')}</select>
-    <label class="lbl" for="xe-mode">WHAT YOU LOG</label>
+    <label class="lbl" for="xe-mode">What you log</label>
     <select id="xe-mode" class="field">${Object.entries(MODE_TEXT).map(([m, t]) => `<option value="${m}" ${cur?.mode === m ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>
-    <label class="lbl" for="xe-target">TARGET (OPTIONAL)</label>
+    <label class="lbl" for="xe-target">Target (optional)</label>
     <input id="xe-target" class="field" maxlength="40" placeholder="3 x 8" autocomplete="off" value="${esc(target)}">
     <label class="check w2-check"><input type="checkbox" id="xe-side" ${cur?.perSide ? 'checked' : ''}><span>Log left and right separately</span></label>
-    <div class="pair"><button class="btn secondary" data-action="addExtraCancel">CANCEL</button><button class="btn" data-action="${editing ? 'editExtraSave' : 'addExtraSave'}">${editing ? 'SAVE' : 'ADD'}</button></div>`);
+    <div class="pair"><button class="btn secondary" data-action="addExtraCancel">Cancel</button><button class="btn" data-action="${editing ? 'editExtraSave' : 'addExtraSave'}">${editing ? 'Save' : 'ADD'}</button></div>`);
 }
 
 export function sheetLayer(state) {

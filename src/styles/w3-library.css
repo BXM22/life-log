@@ -1,6 +1,5 @@
 /* Exercise library page (search, filter chips, cards with Edit and Delete). Palette tokens from forma.css; reuses .w2-ticon, .w2-tpill, .w2-tmeta from w3-templates.css. */
-.w2-lpage { --tone-a: #EEDEF6; --tone-b: #CCE5E3; --tone-c: #FEE1B6; --tone-n: #EEDEF6; --tone-ink: #2F2F2F; padding-bottom: calc(var(--tabbar-h, 76px) + 32px + env(safe-area-inset-bottom)); }
-html[data-theme="dark"] .w2-lpage { --tone-a: #3B3050; --tone-b: #234240; --tone-c: #4A3B22; --tone-n: #2F2A3A; --tone-ink: #F4EEF7; }
+.w2-lpage { --tone-a: var(--shade); --tone-b: var(--panel-2); --tone-c: var(--peach-mid); --tone-n: var(--shade); --tone-ink: var(--text); padding-bottom: calc(var(--tabbar-h, 76px) + 32px + env(safe-area-inset-bottom)); }
 .w2-lpage [data-tone="n"] { --tone: var(--tone-n); }
 .w2-lpage [data-tone="a"] { --tone: var(--tone-a); }
 .w2-lpage [data-tone="b"] { --tone: var(--tone-b); }

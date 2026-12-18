@@ -4,7 +4,7 @@
 .qw-page { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 
 /* Run card: butter in light, --accent (butter) with --on-accent text in dark, same as the Quick workout card in the Switch sheet. */
-.qw-run { margin: 0 0 16px; padding: 16px 20px 20px; border-radius: 22px; background: #FEE1B6; color: #2F2F2F; }
+.qw-run { margin: 0 0 16px; padding: 16px 20px 20px; border-radius: 22px; background: var(--accent); color: var(--on-accent); }
 html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-accent); }
 .qw-run-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .qw-run-name { font-size: 15px; font-weight: 700; }
@@ -102,8 +102,7 @@ html[data-theme="dark"] .qw-run { background: var(--accent); color: var(--on-acc
 .qw-confirm-d { margin: 0 0 12px; font-size: 14px; line-height: 20px; color: var(--dim); }
 .qw-confirm-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .qw-confirm-btns .btn { margin: 0; }
-button.btn.qw-danger { background: var(--danger); color: #FFFFFF; border: 0; }
-html[data-theme="dark"] button.btn.qw-danger { color: #17141C; }
+button.btn.qw-danger { background: var(--danger); color: var(--on-accent); border: 0; }
 
 /* Press feedback and focus */
 .qw-add-btn:active, .qw-logbtn:active, .qw-finish:active { transform: scale(.97); }

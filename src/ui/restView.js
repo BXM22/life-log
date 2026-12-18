@@ -8,6 +8,7 @@ import { PRESETS, WHEEL_MINUTES, WHEEL_SECONDS, fmt, remaining, toWheel } from '
 import { logicalDate } from '../logic/dates.js';
 import { nextSetInfo } from '../logic/restNext.js';
 import { esc, backButton } from './format.js';
+import { islandHtml } from './islandHtml.js';
 
 export const ITEM = 40; // px height of one wheel row; keep in sync with .wheel i in main.css
 export const RING = 615.8; // circumference of the progress ring (r = 98)
@@ -25,7 +26,7 @@ export const ringOffset = (r) => {
 
 export function restRow(state) {
   return `<button class="rest-row" data-action="restOpen" aria-label="Open the rest timer">
-    <span class="rest-row-text"><span class="rest-row-label">REST TIMER</span><span class="rest-row-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></span>
+    <span class="rest-row-text"><span class="rest-row-label">Rest timer</span><span class="rest-row-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></span>
     <span class="rest-row-open">Open</span>
   </button>`;
 }
@@ -34,14 +35,14 @@ export function restRow(state) {
 export function restBar(state) {
   const running = state.rest.endAt != null; // a small pill: peach when idle, dark while counting down
   return `<button class="w2-restbar${running ? ' run' : ''}" data-action="restOpen" aria-label="Open the rest timer">
-    <span class="w2-restbar-text"><span class="w2-restbar-label">REST</span><span class="w2-restbar-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></span>  </button>`;
+    <span class="w2-restbar-text"><span class="w2-restbar-label">Rest</span><span class="w2-restbar-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></span>  </button>`;
 }
 
 /** The same timer as a chip inside the Exercise page's logging card (the floating pill would sit on the set buttons there). */
 export function restChip(state) {
   const running = state.rest.endAt != null;
   return `<button class="w2-restchip${running ? ' run' : ''}" data-action="restOpen" aria-label="Open the rest timer">
-    <span class="w2-restbar-label">REST</span><span class="w2-restbar-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></button>`;
+    <span class="w2-restbar-label">Rest</span><span class="w2-restbar-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></button>`;
 }
 
 /** Next card: what set comes next for the open exercise. Empty when no exercise is open. */
@@ -50,7 +51,7 @@ function nextCard(state) {
   try { n = nextSetInfo(state, logicalDate(Date.now(), state.dayStartHour)); } catch { n = null; }
   if (!n) return '';
   const what = n.total == null ? `Set ${n.setNumber}` : n.extra ? `Extra set ${n.setNumber}` : `Set ${n.setNumber} of ${n.total}`;
-  return `<section class="w2-restnext"><div class="w2-restnext-text"><p class="w2-restnext-label">NEXT</p><p class="w2-restnext-name">${esc(n.name)}</p><p class="w2-restnext-set">${what}</p></div><button class="btn w2-restnext-back" data-action="restClose">Back to log</button></section>`;
+  return `<section class="w2-restnext"><div class="w2-restnext-text"><p class="w2-restnext-label">Next</p><p class="w2-restnext-name">${esc(n.name)}</p><p class="w2-restnext-set">${what}</p></div><button class="btn w2-restnext-back" data-action="restClose">Back to log</button></section>`;
 }
 
 export function restPage(state) {
@@ -59,6 +60,7 @@ export function restPage(state) {
   const left = timeLeft(r);
   const chips = PRESETS.map((s) => `<button class="rest-chip" data-action="restPreset" data-s="${s}" ${(running ? r.total : r.seconds) === s ? 'aria-pressed="true"' : ''}>${fmt(s)}</button>`).join('');
   return `<section class="restpage w2-restpage" id="rest">
+    <div class="rest-sky" aria-hidden="false">${islandHtml(state, 'night', logicalDate(Date.now(), state.dayStartHour), { text: false })}</div>
     <div class="rest-head">
       ${backButton('restClose', 'Back to workout')}
       <h1>Rest timer</h1>
@@ -73,7 +75,7 @@ export function restPage(state) {
     </div>
     ${nextCard(state)}
     <div class="rest-chips">${chips}</div>
-    <p class="rest-label">CUSTOM TIME</p>
+    <p class="rest-label">Custom time</p>
     <div class="wheels">
       ${wheel('wh-min', WHEEL_MINUTES, (v) => v, 'Minutes')}<span class="colon" aria-hidden="true">:</span>${wheel('wh-sec', WHEEL_SECONDS, (v) => String(v).padStart(2, '0'), 'Seconds')}
     </div>

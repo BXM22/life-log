@@ -1,6 +1,5 @@
 /* Switch today's workout v2 and Quick workout (F72). Palette tokens from forma.css; the Quick card is the one loud element. */
-.qa-sheet.w2-sheet:has(.sw-now) { --tone-a: #EEDEF6; --tone-b: #CCE5E3; --tone-c: #FEE1B6; --tone-ink: #2F2F2F; }
-html[data-theme="dark"] .qa-sheet.w2-sheet:has(.sw-now) { --tone-a: #3B3050; --tone-b: #234240; --tone-c: #4A3B22; --tone-ink: #F4EEF7; }
+.qa-sheet.w2-sheet:has(.sw-now) { --tone-a: var(--shade); --tone-b: var(--panel-2); --tone-c: var(--peach-mid); --tone-n: var(--shade); --tone-ink: var(--text); }
 
 .sw-head { align-items: flex-start; margin-bottom: 16px; }
 .sw-title { margin: 0; font-size: 22px; line-height: 28px; font-weight: 800; letter-spacing: -0.01em; text-transform: none; color: var(--ink); }
@@ -23,14 +22,14 @@ html[data-theme="dark"] .qa-sheet.w2-sheet:has(.sw-now) { --tone-a: #3B3050; --t
 .sw-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 8px 0 -6px; padding: 0 4px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 15px; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
 /* Quick workout: butter in both modes, charcoal type */
-.sw-quick { margin-top: 12px; padding: 16px; border-radius: 22px; background: #FEE1B6; color: #2F2F2F; box-shadow: 0 10px 24px -16px rgba(47, 47, 47, .55); }
-.sw-quick .sw-text small { color: #46424D; }
-.sw-bolt { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: #2F2F2F; color: #FEE1B6; }
+.sw-quick { margin-top: 12px; padding: 16px; border-radius: 22px; background: var(--accent); color: var(--on-accent); box-shadow: 0 10px 24px -16px rgba(47, 47, 47, .55); }
+.sw-quick .sw-text small { color: var(--on-accent); }
+.sw-bolt { display: inline-flex; flex: none; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 22px; background: var(--on-accent); color: var(--accent); }
 .sw-bolt svg { fill: currentColor; }
 .sw-labels { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
-.sw-label { min-height: 44px; padding: 0 16px; border: 1.5px solid #2F2F2F; border-radius: 22px; background: transparent; color: #2F2F2F; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 150ms ease-out, color 150ms ease-out; }
-.sw-label[aria-pressed="true"] { background: #2F2F2F; color: #FEE1B6; }
-.sw-go { width: 100%; min-height: 52px; border: 0; border-radius: 26px; background: #2F2F2F; color: #FEE1B6; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 150ms ease-out; }
+.sw-label { min-height: 44px; padding: 0 16px; border: 1.5px solid var(--on-accent); border-radius: 22px; background: transparent; color: var(--on-accent); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 150ms ease-out, color 150ms ease-out; }
+.sw-label[aria-pressed="true"] { background: var(--on-accent); color: var(--accent); }
+.sw-go { width: 100%; min-height: 52px; border: 0; border-radius: 26px; background: var(--on-accent); color: var(--accent); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; transition: transform 150ms ease-out; }
 .sw-go:active, .sw-label:active { transform: scale(.98); }
 
 /* Other templates: one tap switches */
