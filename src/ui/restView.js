@@ -24,6 +24,12 @@ export const ringOffset = (r) => {
   return Math.round(RING * Math.min(1, Math.max(0, remaining(r.endAt, Date.now()) / r.total)) * 10) / 10;
 };
 
+/** Moon on its arc: rises left, peaks at half time, sets right. p is the share of the rest already used (0 before it starts). */
+export const moonPos = (r) => {
+  const p = 1 - ringOffset(r) / RING;
+  return { left: `${(24 + 62 * p).toFixed(1)}%`, top: `${(118 - 86 * Math.sin(Math.PI * p)).toFixed(1)}px` };
+};
+
 export function restRow(state) {
   return `<button class="rest-row" data-action="restOpen" aria-label="Open the rest timer">
     <span class="rest-row-text"><span class="rest-row-label">Rest timer</span><span class="rest-row-time" id="rest-row-time">${fmt(timeLeft(state.rest))}</span></span>
@@ -60,7 +66,7 @@ export function restPage(state) {
   const left = timeLeft(r);
   const chips = PRESETS.map((s) => `<button class="rest-chip" data-action="restPreset" data-s="${s}" ${(running ? r.total : r.seconds) === s ? 'aria-pressed="true"' : ''}>${fmt(s)}</button>`).join('');
   return `<section class="restpage w2-restpage" id="rest">
-    <div class="rest-sky" aria-hidden="false">${islandHtml(state, 'night', logicalDate(Date.now(), state.dayStartHour), { text: false })}</div>
+    <div class="rest-sky" aria-hidden="false">${islandHtml(state, 'night', logicalDate(Date.now(), state.dayStartHour), { text: false })}<i class="rest-moon" id="rest-moon" style="left:${moonPos(r).left};top:${moonPos(r).top}"></i></div>
     <div class="rest-head">
       ${backButton('restClose', 'Back to workout')}
       <h1>Rest timer</h1>

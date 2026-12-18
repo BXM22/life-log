@@ -110,7 +110,7 @@ function finishCard(state, list, day) {
   const habit = (state.habits ?? []).find((h) => h.id === 'workout');
   const ticked = habit && isChecked(state.entries, habit, day);
   const stat = (n, label) => `<div><b>${esc(n)}</b><small>${label}</small></div>`;
-  return `<section class="w2-card w2-summary" aria-label="Workout summary"><h2 class="w2-label">Workout done</h2>
+  return `<section class="w2-card w2-summary" data-art="peak" aria-label="Workout summary"><h2 class="w2-label">Workout done</h2>
     <div class="w2-sumrow">${stat(sum.sets, 'sets')}${stat(sum.exercises, sum.exercises === 1 ? 'exercise' : 'exercises')}${sum.volume ? stat(sum.volume.toLocaleString('en-US'), 'lb lifted') : ''}</div>
     ${prs.length ? `<p class="w2-prs"><b>New PR</b> ${prs.map((p) => `${esc(p.exercise)} ${esc(p.value)} ${esc(PR_UNIT[p.unit] || p.unit)} (was ${esc(p.previous)})`).join(' · ')}</p>` : ''}
     ${habit ? (ticked ? '<p class="w2-sub">Workout habit ticked for today.</p>' : '<button class="btn" data-action="toggleHabit" data-habit="workout">Tick workout habit</button>') : ''}

@@ -105,7 +105,8 @@ html:has(.restpage), body:has(.restpage) { background: #0B0C0D; }
 .w2-trow.on .w2-trow-main, .w2-trow.on .w2-trow-main small { color: var(--on-accent); }
 .w2-ticon { border-radius: var(--r-chip); background: var(--shade); color: var(--text); }
 .w2-tactive { border-radius: var(--r-chip); background: var(--on-accent); color: var(--accent); font-weight: 500; }
-.w2-tgroup { color: var(--text); text-transform: none; }
+.w2-tgroup { color: var(--text); text-transform: capitalize; }
+.w2-trow.on { border: 0; padding: 14px; }
 .qw-run { background: var(--panel); color: var(--text); }
 button.btn.qw-danger { border-radius: var(--r-btn); }
 
@@ -120,3 +121,20 @@ button.btn.qw-danger { border-radius: var(--r-btn); }
 .w2-warmcard .w2-linetitle { text-transform: lowercase; }
 .w2-warmcard .w2-linetitle::first-letter { text-transform: uppercase; }
 .w2-last, .w2-log { border: 0; border-radius: var(--r-card); }
+
+/* Rest: the moon crosses the sky as the time runs down. Position is set from JS (left, top). */
+.rest-moon { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: #FFFCF3; box-shadow: 0 0 22px 6px rgba(255, 252, 243, .35); transition: left .25s linear, top .25s linear; }
+@media (prefers-reduced-motion: reduce) { .rest-moon { transition: none; } }
+
+/* Workout done: the peak picture across the top of the summary card. */
+.w2-summary[data-art="peak"] { position: relative; overflow: hidden; padding-top: 128px; }
+.w2-summary[data-art="peak"]::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 110px; background: linear-gradient(180deg, rgba(20, 14, 8, .1), var(--panel)), url('../../art/peak.jpg') center 40% / cover no-repeat; }
+.w2-summary[data-art="peak"] > * { position: relative; }
+
+/* Exercise library. */
+.w2-lcard, .w2-lform, .w2-lempty, .w2-lconfirm { border: 0; border-radius: var(--r-card); background: var(--panel); }
+.w2-lico { border-radius: var(--r-chip); background: var(--shade); color: var(--text); }
+.w2-lcount { border-radius: var(--r-tag); background: var(--shade); color: var(--text); font-weight: 500; }
+.w2-lchips button.btn.w2-lchip { border-radius: var(--r-chip); font-weight: 500; }
+.w2-lnew { border-radius: var(--r-btn); }
+.w2-lact button, .w2-lbtns button { border-radius: 12px; }

@@ -2,7 +2,7 @@
 // what it owns (state, a re-render callback), so this file has no globals except the one interval and audio context.
 
 import { clampRest, fmt, fromWheel, remaining, saveRest } from '../logic/rest.js';
-import { ITEM, ringOffset } from './restView.js';
+import { ITEM, moonPos, ringOffset } from './restView.js';
 
 export function createRestActions({ state, onChange }) {
   let timer = 0;
@@ -42,6 +42,8 @@ export function createRestActions({ state, onChange }) {
     if (time) time.textContent = fmt(left);
     if (rowTime) rowTime.textContent = fmt(left);
     if (ring) ring.setAttribute('stroke-dashoffset', String(ringOffset(r)));
+    const moon = document.getElementById('rest-moon');
+    if (moon) { const m = moonPos(r); moon.style.left = m.left; moon.style.top = m.top; }
   }
 
   function tick() {
