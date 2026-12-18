@@ -51,18 +51,32 @@ export const sheet = (title, body, closeAction) => `<div class="sv-sheet" role="
 
 export const currentReview = (state) => buildReview(state.entries, state.habits, logicalDate(Date.now(), state.dayStartHour));
 
-/** Weekly review page: week range, the Markdown review and one Send to vault button. */
+const NUM = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven'];
+const longDate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'long', day: 'numeric' });
+const dashes = (n) => `<span class="sv-dashes" aria-hidden="true">${Array.from({ length: 7 }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+const plain = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+
+/** Weekly review page: a headline from the days logged, the week at a glance, the Markdown that gets sent, and Send to vault. */
 export function reviewPage(state) {
   const r = currentReview(state);
   const sunday = isReviewDay(logicalDate(Date.now(), state.dayStartHour));
   const busy = state.msg === 'Sending review to Dropbox...';
-  return `${pageHead('svBack', 'Back to sync', 'Weekly review')}
-    <section class="sv-card sv-accent sv-hero">
-      <span class="sv-ico">${ICON.calendar}</span>
-      <div class="sv-hero-txt"><b>Week ${esc(r.start)} to ${esc(r.end)}</b><span>${sunday ? 'It is Sunday, review day.' : 'Send it on Sunday, or any time.'}</span></div>
-    </section>
-    <h3 class="sv-head">Review</h3>
-    <pre class="sv-pre">${esc(reviewMarkdown(r))}</pre>
+  const logged = new Set(state.entries.filter((e) => !e.deletedAt && e.date >= r.start && e.date <= r.end).map((e) => e.date)).size;
+  const headline = !logged ? 'Nothing logged this week' : logged >= 7 ? 'Every day logged this week' : `${NUM[logged]} ${logged === 1 ? 'day' : 'days'} logged this week`;
+  const w = r.weight;
+  const habitRows = r.habits.length ? r.habits.map((h) => `<div class="sv-hrow"><span>${esc(h.name)}</span>${dashes(h.done)}<em>${h.done} of 7</em></div>`).join('')
+    : '<p class="sv-note">No habits yet.</p>';
+  const row = (art, title, meta, val) => `<div class="sv-row static"><span class="sv-thumb" style="background-image:url(art/${art}.jpg)" aria-hidden="true"></span>
+    <span class="sv-row-txt"><b>${title}</b><span>${meta}</span></span><em class="sv-val">${val}</em></div>`;
+  return `${pageHead('svBack', 'Back to sync', 'Weekly review', headline)}
+    <p class="sv-lede">${esc(longDate(r.start))} to ${esc(longDate(r.end))}. ${sunday ? 'It is Sunday, review day.' : 'Send it on Sunday, or any time.'}</p>
+    <section class="sv-card sv-habits-board" aria-label="Habits this week"><h3 class="sv-card-title">Habits</h3>${habitRows}</section>
+    <div class="sv-card sv-rows">
+      ${row('peak', 'Weight', w.count ? `${w.first} lb to ${w.last} lb, ${plain(w.count, 'weigh-in')}` : 'No weigh-ins this week', w.count ? `${w.last} lb` : '')}
+      ${row('plate', 'Workout', r.workout.sets ? `${plain(r.workout.sets, 'working set')} over ${plain(r.workout.days, 'day')}` : 'No sets logged', String(r.workout.sets))}
+      ${row('strings', 'Guitar', `${r.guitar.minutes} min over ${plain(r.guitar.days, 'day')}`, plain(r.guitar.sessions, 'session'))}
+    </div>
+    <details class="sv-file"><summary>See the file that gets sent</summary><pre class="sv-pre">${esc(reviewMarkdown(r))}</pre></details>
     <button class="btn sv-iconbtn" data-action="sendReview" ${busy ? 'disabled aria-busy="true"' : ''}>${ICON.send}<span>${busy ? 'Sending…' : 'Send to vault'}</span></button>`;
 }
 
