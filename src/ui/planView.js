@@ -1,4 +1,4 @@
-// WORKOUT tab, F66 stage 1: the Workout plan page (Monday to Sunday), its add / edit, start and clear sheets, and the More menu.
+// WORKOUT tab, F66 stages 1 and 2: the Weekly plan page (Workout, then the Learn areas in planAreaView.js) (Monday to Sunday), its add / edit, start and clear sheets, and the More menu.
 //   html:    planPage(state) -> page + sheet + menu; planLink(state) -> the row on the Templates page and Settings
 //   actions: planOpen | planClose | planMenuToggle | planAddOpen | planEditOpen | planPickSession | planToggleDay | planSave |
 //            planRemove | planStartOpen | planStartPick | planClearAsk | planClear | planSheetClose | planUndo, see planActions.js.
@@ -9,6 +9,7 @@ import { weekday } from '../logic/workout.js';
 import { logicalDate } from '../logic/dates.js';
 import { getWeekPlan, hasPlan, planApplies, daysOf, itemCount, summary, STARTERS, WEEK_ORDER, DAY_NAMES, MAX_NOTE } from '../logic/weekPlan.js';
 import { esc, backButton } from './format.js';
+import { frame, sheetHead, areaSection, areaSheet } from './planAreaView.js';
 
 const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // by weekday, 0 = Sunday
 const PLUS = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -55,10 +56,6 @@ function emptyPlanCard() {
   return `<div class="wp-empty"><b>Nothing planned</b><p>Tap a plus to add one session, or start from a ready-made week.</p>
     <button class="btn" data-action="planStartOpen">Start a plan</button></div>`;
 }
-
-const frame = (label, inner) => `<div class="qa-scrim" data-action="planSheetClose"></div>
-  <div class="qa-sheet w2-sheet wp-sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}"><div class="w2-grab" aria-hidden="true"></div>${inner}</div>`;
-const sheetHead = (title) => `<div class="wp-sheet-head"><h2>${esc(title)}</h2><button class="w2-sheet-x" data-action="planSheetClose" aria-label="Close">&times;</button></div>`;
 
 function sessionPicker(draft) {
   const all = getSessions();
@@ -138,13 +135,16 @@ export function planPage(state) {
     : '';
   const body = !live ? noPlanCard(state) : empty ? emptyPlanCard() : '';
   const sheet = state.planSheet === 'add' || state.planSheet === 'edit' ? itemSheet(state)
-    : state.planSheet === 'start' ? startSheet(state) : state.planSheet === 'clear' ? clearSheet(state) : '';
+    : state.planSheet === 'start' ? startSheet(state) : state.planSheet === 'clear' ? clearSheet(state)
+    : state.planSheet === 'area' ? areaSheet(state) : '';
   return `<div class="w2-page wp-page">
     <div class="backrow wp-top">${backButton('planClose', 'Back to templates')}
       ${live ? `<button class="wp-more" data-action="planMenuToggle" aria-label="More" aria-haspopup="menu" aria-expanded="${Boolean(state.planMenu)}">${DOTS}</button>` : ''}</div>
-    <h2 class="subtitle">Workout plan</h2><p class="wp-sub">${esc(sub)}</p>
-    ${live ? '<p class="wp-banner">Changes start today. Earlier days stay as you logged them.</p>' : ''}
+    <h2 class="subtitle">Weekly plan</h2>
+    <p class="wp-banner">Changes start today. Earlier days stay as you logged them.</p>
+    <h3 class="wp-h">Workout</h3><p class="wp-sub">${esc(sub)}</p>
     ${body}${list}
+    ${areaSection(state, day)}
   </div>${state.planMenu ? moreMenu() : ''}${sheet}`;
 }
 

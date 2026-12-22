@@ -1,8 +1,11 @@
 // Actions for the Learn window (areas, sessions). app.js merges these into its action table.
 
 import { addArea, updateArea, removeArea, buildLearnEntry, STARTER_AREAS, AREA_TYPES } from '../logic/areas.js';
+import { deleteEntry } from '../logic/entries.js';
 
-export function createLearnActions({ state, saveEntries, saveFail, inputValue, today, persistAreas }) {
+// F66 stage 2 adds planLog (one tap logs a planned item's target), planFill (opens the form for a planned item) and planLogUndo.
+// `planAreas` = { renamed(from, to), removed(name) } keeps the weekly plan's items in step with an area's name.
+export function createLearnActions({ state, saveEntries, saveFail, inputValue, today, persistAreas, planAreas = {} }) {
   const learn = () => {
     if (!state.learn) state.learn = { area: '', type: 'practice', more: false, recent: false, edit: null, draft: null };
     return state.learn;
@@ -45,24 +48,56 @@ export function createLearnActions({ state, saveEntries, saveFail, inputValue, t
       if (s === 'more' || s === 'recent') { keepTyped(); const l = learn(); l[s] = !l[s]; }
     },
 
+    // A planned item with a target: log it in one tap (Undo in the toast). Types default to practice.
+    planLog: async (el) => {
+      const area = areas().find((a) => a.name === el.dataset.area);
+      if (!area) { state.msg = 'That area is not in Learn any more.'; return; }
+      const r = buildLearnEntry(area, { type: 'practice', minutes: el.dataset.min }, today(), Date.now());
+      if (r.error) { state.msg = r.error; return; }
+      try { await saveEntries([r.entry]); } catch (err) { state.msg = saveFail(err); return; }
+      state.entries.push(r.entry); // save first, mutate after
+      state.msg = r.message;
+      state.undo = { msg: r.message, action: 'planLogUndo', id: r.entry.id };
+    },
+    planLogUndo: async () => {
+      const id = state.undo?.id;
+      state.undo = null;
+      const e = state.entries.find((x) => x.id === id && !x.deletedAt);
+      if (!e) return;
+      const gone = deleteEntry(e, Date.now());
+      try { await saveEntries([gone]); } catch (err) { state.msg = saveFail(err); return; }
+      state.entries[state.entries.indexOf(e)] = gone;
+      state.msg = 'Undone.';
+    },
+    // A planned item: pick its area and put the target in the form, for the person to adjust and save.
+    planFill: (el) => {
+      keepTyped();
+      const l = learn();
+      l.area = el.dataset.area;
+      l.type = 'practice';
+      l.draft = { ...l.draft, minutes: el.dataset.min || '', metric: '' };
+    },
+
     openAreaEdit: (el) => { learn().edit = { name: el.dataset.area || '' }; },
     closeAreaEdit: () => { learn().edit = null; },
 
-    saveArea: () => {
+    saveArea: async () => {
       const l = learn();
       if (!l.edit) return;
       const g = inputValue('area-goal');
       const fields = { name: inputValue('area-name'), metricLabel: inputValue('area-metric'), weeklyGoal: g === '' || g == null ? null : Number(g) };
       // Renaming does NOT rewrite old entries: history keeps the old area name.
-      const r = l.edit.name === '' ? addArea(areas(), fields) : updateArea(areas(), l.edit.name, fields);
+      const was = l.edit.name;
+      const r = was === '' ? addArea(areas(), fields) : updateArea(areas(), was, fields);
       if (r.error) { state.msg = r.error; return; } // stay open
       state.areas = r.list;
       persist();
       l.edit = null;
       state.msg = 'Area saved.';
+      if (was !== '' && was !== fields.name) await planAreas.renamed?.(was, fields.name); // last, so the plan follows the new name before the screen redraws
     },
 
-    deleteArea: (el) => {
+    deleteArea: async (el) => {
       const l = learn();
       const name = el.dataset.area || (l.edit && l.edit.name) || '';
       if (!name) return;
@@ -71,6 +106,7 @@ export function createLearnActions({ state, saveEntries, saveFail, inputValue, t
       if (l.area === name) l.area = state.areas[0] ? state.areas[0].name : '';
       l.edit = null;
       state.msg = 'Area removed.';
+      await planAreas.removed?.(name); // last, so the plan drops its items before the screen redraws
     },
 
     addStarterArea: (el) => {

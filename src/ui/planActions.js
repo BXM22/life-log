@@ -1,31 +1,38 @@
 // Actions for the Workout plan page (F66 stage 1). app.js merges these into its action table. See planView.js for the markup.
 // Every change saves first, then switches the live plan, so a failed save never leaves the screen and the database apart.
 // Changes always start today: they replace (or add) the version that starts today, so earlier days keep what they had.
+// Stage 2 adds Learn-area plans: planAreaOpen | planAreaDay | planAreaMin | planAreaSave | planAreaRemove, and planAreaRenamed /
+// planAreaRemoved, which learnActions.js calls when an area is renamed or deleted so its plan items follow (areas are stored by name).
 
 import { getWeekPlan, setWeekPlan, commitPlan, daysOf, addItem, removeItem, starterDays, STARTERS, MAX_NOTE } from '../logic/weekPlan.js';
+import { areasOf, areaDaysOf, setAreaDays, dropAreaIn, renameAreaIn } from '../logic/areaPlan.js';
 import { sessionLabel } from './planView.js';
 
-export function createPlanActions({ state, today, savePlans, saveFail }) {
+export function createPlanActions({ state, today, savePlans, saveFail, inputValue }) {
   state.planWin = false; // the Workout plan page is open (reached from Templates or Settings)
   state.planSheet = null; // null | 'add' | 'edit' | 'start' | 'clear'
   state.planMenu = false; // More menu open
   state.planDraft = null; // { session, days: [weekday], note, editDay } typed in the add / edit sheet, not saved yet
   state.planErr = '';
+  state.planArea = null; // { area, days: [weekday], minutes, note } typed in the area plan sheet, not saved yet
 
   const note = () => String(document.getElementById('plan-note')?.value ?? state.planDraft?.note ?? '').slice(0, MAX_NOTE);
-  const closeSheet = () => { state.planSheet = null; state.planDraft = null; state.planErr = ''; };
+  const closeSheet = () => { state.planSheet = null; state.planDraft = null; state.planArea = null; state.planErr = ''; };
 
   // Save the new plan, then make it live. `undo` shows an Undo toast that restores the plan as it was.
-  async function commit(days, msg, undo = true) {
+  async function persist(next, msg, undo = true) {
     const prev = getWeekPlan();
-    const next = commitPlan(prev, today(), days);
     try { if (state.storageOk) await savePlans(next); } catch (err) { state.msg = saveFail(err); return false; }
     setWeekPlan(next);
     state.wSession = null; // a picked session was chosen against the old plan
-    state.msg = msg;
-    state.undo = undo ? { msg, action: 'planUndo', prev } : null;
+    if (msg) { state.msg = msg; state.undo = undo ? { msg, action: 'planUndo', prev } : null; }
     return true;
   }
+  const commit = (days, msg, undo = true) => persist(commitPlan(getWeekPlan(), today(), days), msg, undo);
+  const commitAreas = (areas, msg, undo = true) => persist(commitPlan(getWeekPlan(), today(), undefined, areas), msg, undo);
+  const areas = () => areasOf(getWeekPlan(), today());
+  const areaNote = () => String(document.getElementById('plan-anote')?.value ?? state.planArea?.note ?? '').slice(0, MAX_NOTE);
+  const areaMinutes = () => (inputValue ? inputValue('plan-amin') : String(document.getElementById('plan-amin')?.value ?? ''));
   const days = () => daysOf(getWeekPlan(), today());
 
   return {
@@ -85,6 +92,57 @@ export function createPlanActions({ state, today, savePlans, saveFail }) {
     },
     planClearAsk: () => { state.planSheet = 'clear'; state.planMenu = false; },
     planClear: async () => { if (await commit({}, 'Plan cleared.')) closeSheet(); },
+
+    // Learn-area plans (stage 2)
+    planAreaOpen: (el) => {
+      const name = el.dataset.area;
+      const cur = areaDaysOf(areas(), name);
+      const days = Object.keys(cur).map(Number);
+      const items = days.map((d) => cur[d]);
+      const first = items[0];
+      const mixed = items.some((it) => (it.minutes ?? null) !== (first.minutes ?? null));
+      state.planArea = { area: name, days, minutes: !days.length || mixed ? '' : String(first.minutes ?? ''), note: !days.length ? '' : (items.every((it) => (it.note ?? '') === (first.note ?? '')) ? (first.note ?? '') : ''), mixed, existing: days.length > 0 };
+      state.planSheet = 'area'; state.planErr = ''; state.planMenu = false;
+    },
+    planAreaDay: (el) => {
+      const a = state.planArea;
+      if (!a) return;
+      const d = Number(el.dataset.day);
+      a.minutes = areaMinutes(); a.note = areaNote();
+      a.days = a.days.includes(d) ? a.days.filter((x) => x !== d) : [...a.days, d];
+      state.planErr = '';
+    },
+    planAreaMin: (el) => { const a = state.planArea; if (a) { a.note = areaNote(); a.minutes = String(el.dataset.min); state.planErr = ''; } },
+    planAreaSave: async () => {
+      const a = state.planArea;
+      if (!a) return;
+      a.minutes = areaMinutes(); a.note = areaNote();
+      const base = dropAreaIn(areas(), a.area);
+      if (!a.days.length) {
+        if (!a.existing) { state.planErr = 'Pick at least one day.'; return; }
+        if (await commitAreas(base, `Cleared the ${a.area} plan.`)) closeSheet();
+        return;
+      }
+      const r = setAreaDays(base, a.area, a.days, { minutes: a.minutes, note: a.note });
+      if (r.error) { state.planErr = r.error; return; }
+      if (await commitAreas(r.areas, `Saved the ${a.area} plan.`)) closeSheet();
+    },
+    planAreaRemove: async () => {
+      const a = state.planArea;
+      if (!a) return;
+      if (await commitAreas(dropAreaIn(areas(), a.area), `Cleared the ${a.area} plan.`)) closeSheet();
+    },
+    // Called by learnActions.js. Saves quietly: the Learn screen already shows its own message.
+    planAreaRenamed: async (from, to) => {
+      const cur = areas();
+      const next = renameAreaIn(cur, from, to);
+      if (next !== cur) await commitAreas(next, '');
+    },
+    planAreaRemoved: async (name) => {
+      const cur = areas();
+      const next = dropAreaIn(cur, name);
+      if (next !== cur) await commitAreas(next, '');
+    },
 
     // Toast Undo: put the plan back exactly as it was (a plan that did not exist before goes back to "no plan").
     planUndo: async () => {

@@ -9,6 +9,8 @@ import * as workout from '../logic/workout.js';
 import { sessionById, isQuickId } from '../logic/template.js';
 import { runElapsed, clockText, durationText } from '../logic/quickRun.js';
 import { recentHeader, logSummary, learnSummary, notesSummary } from '../logic/todayWin.js';
+import { getWeekPlan } from '../logic/weekPlan.js';
+import { plannedLine } from '../logic/areaPlan.js';
 import { esc } from './format.js';
 import { chevronRight, swapIcon } from './icons.js';
 import { todayWindow } from './todayWindows.js';
@@ -71,12 +73,20 @@ const ICONS = {
   notes: ico('<path d="M6 4h12v16l-4-3H6z"/>'),
 };
 
+// The Learn row: today's minutes, plus what the weekly plan still has for today (F66 stage 2).
+function learnText(state, day, running) {
+  const base = learnSummary(state.entries, day, running);
+  const planned = running ? '' : plannedLine(getWeekPlan(), state.entries, day);
+  if (!planned) return base;
+  return base === learnSummary([], day) ? planned : `${base}. ${planned}`;
+}
+
 function rowsPanel(state, day) {
   const p = state.practice;
   const running = p && p.startAt != null ? (p.area || true) : false;
   const row = (win, title, text) => `<button class="prow" data-action="openTodayWin" data-win="${win}">${ICONS[win]}
     <span class="prow-txt"><span class="prow-t">${title}</span><span class="prow-s">${esc(text)}</span></span>${chevronRight}</button>`;
-  return `<div class="panel prows">${row('log', 'Log', logSummary(state.entries, day))}${row('learn', 'Learn', learnSummary(state.entries, day, running))}${row('notes', 'Notes', notesSummary(state.entries))}</div>`;
+  return `<div class="panel prows">${row('log', 'Log', logSummary(state.entries, day))}${row('learn', 'Learn', learnText(state, day, running))}${row('notes', 'Notes', notesSummary(state.entries))}</div>`;
 }
 
 function recentRow(recent) {

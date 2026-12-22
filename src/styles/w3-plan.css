@@ -41,7 +41,7 @@
 .wp-pick.on { border-color: var(--ink); background: var(--lav); }
 .wp-chips { display: flex; gap: 6px; }
 .wp-chip { position: relative; flex: 1 1 0; min-width: 0; min-height: 48px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; }
-.wp-chip.on { border-color: var(--ink); background: var(--lav); }
+.wp-chip.on { border-color: var(--ink); background: var(--ink); color: var(--panel); }
 .wp-chip.has { color: var(--dim); }
 .wp-chip i { position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--ink); }
 .wp-fixed { margin: 0; color: var(--ink); font-size: 16px; font-weight: 600; }
@@ -58,3 +58,25 @@
 .wp-strip i.on { background: var(--ink); color: var(--panel); }
 .wp-start .btn { width: 100%; min-height: 56px; margin: 0; }
 @media (prefers-reduced-motion: reduce) { .wp-card { transition: none; } .wp-card:active { transform: none; } }
+/* stage 2: Learn areas on the plan page, and Planned today in the Learn window */
+.wp-h { margin: 22px 0 0; color: var(--ink); font-size: 18px; line-height: 24px; font-weight: 800; }
+.wp-sub2 { margin: 6px 0 0; color: var(--dim); font-size: 14px; line-height: 20px; }
+.wp-areas { margin: 10px 0 0; }
+.wp-area { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 8px; padding: 12px 12px 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); text-align: left; font: inherit; }
+.wp-area:active { transform: scale(.985); }
+.wp-area-t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.wp-area b { display: block; font-size: 17px; line-height: 22px; font-weight: 700; }
+.wp-area small { display: block; margin: 2px 0 8px; color: var(--dim); font-size: 14px; line-height: 19px; font-weight: 500; }
+.wp-area .wp-strip { margin: 0; }
+.lp { margin-top: 14px; }
+.lp-list { list-style: none; margin: 0; padding: 0; }
+.lp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; padding: 12px 0; border-top: 1px solid var(--line); }
+.lp-row:first-child { border-top: 0; }
+.lp-t { flex: 1 1 140px; min-width: 0; overflow-wrap: anywhere; }
+.lp-t b { display: block; font-size: 17px; line-height: 22px; font-weight: 700; }
+.lp-t small { display: block; margin-top: 2px; color: var(--dim); font-size: 14px; line-height: 19px; font-weight: 500; }
+.lp-btns { display: flex; gap: 8px; flex: 1 1 100%; }
+.lp-btns .btn { flex: 1 1 0; min-width: 0; margin: 0; min-height: 56px; padding-inline: 10px; }
+.lp-row.done .lp-t b { font-weight: 600; }
+.lp-done { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: var(--shade); color: var(--ink); font-size: 14px; font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .wp-area { transition: none; } .wp-area:active { transform: none; } }

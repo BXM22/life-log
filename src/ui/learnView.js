@@ -2,12 +2,13 @@
 //   html:    learnView(state, day)
 //   actions: closeTodayWin, pickArea, pickType, learnMin, learnFocus, logSession, practiceStart, practiceStop,
 //            practiceDiscard, toggleLearn,
-//            openAreaEdit, addStarterArea, saveArea, deleteArea, closeAreaEdit
+//            openAreaEdit, addStarterArea, saveArea, deleteArea, closeAreaEdit, planLog, planFill (F66 stage 2, Planned today)
 import { esc } from './format.js';
 import { sessionOf } from '../logic/sessions.js';
 import { clock, elapsedSeconds, practiceMinutes } from '../logic/practiceTimer.js';
 import { todayByArea, minutesToday, weekMinutes, areaOfEntry, AREA_TYPES } from '../logic/areas.js';
 import { winHeader, winSection, chipRow } from './winParts.js';
+import { plannedToday } from './planAreaView.js';
 
 const ART = { guitar: 'strings', coding: 'keys', kumio: 'night', vrs: 'roof' };
 const artOf = (name) => ART[String(name).toLowerCase()] || 'hills';
@@ -169,6 +170,7 @@ export function learnView(state, day) {
   return `<div class="win win-learnpage">${winHeader({ title: 'Learn', headline: learnHeadline(state, areas, day), summary: `${total} minutes today`, chips, art, action: plus })}
     ${running ? timerCard(state, areas, area) : ''}
     ${l.edit ? '' : areaCards(state, areas, area, day, running)}
+    ${l.edit ? '' : plannedToday(state, day)}
     ${log}
     ${l.edit ? editPanel(areas, l.edit.name) : areaRows(state, areas, day)}
     ${recent}</div>`;

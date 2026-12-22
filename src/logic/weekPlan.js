@@ -2,7 +2,9 @@
 // the same way template.js holds the active template.
 //
 // Plan shape (stored with the template under retained_stats, so Wipe never touches it):
-//   { versions: [{ from: 'YYYY-MM-DD', days: { 0..6: [{ session: id, note? }] } }] }   weekday 0 = Sunday
+//   { versions: [{ from: 'YYYY-MM-DD', days: { 0..6: [{ session: id, note? }] } | null, areas?: { [area]: { 0..6: { minutes?, note? } } } }] }
+// weekday 0 = Sunday. `days` is the Workout plan (null = no Workout plan, the built-in week applies); `areas` holds Learn-area plans
+// (stage 2, see areaPlan.js): one item per area per day, the area stored by name.
 // A date uses the newest version whose `from` is on or before it, so an edit only changes days from its start date on
 // and earlier days keep what they had. A day with no items is a rest day. Before the first `from` (or with no plan at
 // all) nothing applies and the built-in schedule is used, exactly as before F66.
@@ -17,7 +19,7 @@ export const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'
 export const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const weekdayOf = (date) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+export const weekdayOf = (date) => { const [y, m, d] = date.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
 
 export const emptyPlan = () => ({ versions: [] });
 export const hasPlan = (plan) => Boolean(plan?.versions?.length);
@@ -26,6 +28,34 @@ function cleanItem(it) {
   if (!it || typeof it.session !== 'string' || !it.session) return null;
   const note = typeof it.note === 'string' ? it.note.replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE) : '';
   return note ? { session: it.session, note } : { session: it.session };
+}
+
+const MAX_AREA_NAME = 60;
+export const MAX_AREA_MINUTES = 600;
+const MAX_AREAS = 20;
+
+function cleanAreaItem(it) {
+  const out = {};
+  const m = Number(it?.minutes);
+  if (it && it.minutes != null && it.minutes !== '' && Number.isInteger(m) && m >= 1 && m <= MAX_AREA_MINUTES) out.minutes = m;
+  const note = typeof it?.note === 'string' ? it.note.replace(/\s+/g, ' ').trim().slice(0, MAX_NOTE) : '';
+  if (note) out.note = note;
+  return out;
+}
+
+/** Area plans in, only good ones out: { [area]: { weekday: { minutes?, note? } } }. Areas with no days are dropped. */
+export function cleanAreas(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const [name, byDay] of Object.entries(raw)) {
+    const n = String(name).replace(/\s+/g, ' ').trim();
+    if (!n || n.length > MAX_AREA_NAME || !byDay || typeof byDay !== 'object') continue;
+    const days = {};
+    for (let d = 0; d <= 6; d += 1) if (byDay[d] && typeof byDay[d] === 'object') days[d] = cleanAreaItem(byDay[d]);
+    if (Object.keys(days).length) out[n] = days;
+    if (Object.keys(out).length >= MAX_AREAS) break;
+  }
+  return out;
 }
 
 function cleanDays(raw) {
@@ -42,7 +72,10 @@ export function normalizePlan(raw) {
   const list = Array.isArray(raw?.versions) ? raw.versions : [];
   const versions = list
     .filter((v) => v && typeof v.from === 'string' && DATE_RE.test(v.from))
-    .map((v) => ({ from: v.from, days: cleanDays(v.days) }))
+    .map((v) => {
+      const areas = cleanAreas(v.areas);
+      return { from: v.from, days: v.days && typeof v.days === 'object' ? cleanDays(v.days) : null, ...(Object.keys(areas).length ? { areas } : {}) };
+    })
     .sort((a, b) => a.from.localeCompare(b.from));
   return { versions: versions.slice(-MAX_VERSIONS) };
 }
@@ -54,34 +87,40 @@ export function versionFor(plan, date) {
   return found;
 }
 
-export const planApplies = (plan, date) => versionFor(plan, date) !== null;
+/** The version in force on a date, only when it holds a Workout plan. */
+const workoutVersion = (plan, date) => { const v = versionFor(plan, date); return v && v.days ? v : null; };
+
+export const planApplies = (plan, date) => workoutVersion(plan, date) !== null;
 
 /** { planned: false } when no plan applies, else { planned: true, id } with id the session planned that day (null = rest). */
 export function plannedSessionFor(plan, date) {
-  const v = versionFor(plan, date);
+  const v = workoutVersion(plan, date);
   if (!v) return { planned: false, id: null };
   return { planned: true, id: v.days[weekdayOf(date)]?.[0]?.session ?? null };
 }
 
 /** The planned items for a date, or null when no plan applies. */
 export function plannedItemsFor(plan, date) {
-  const v = versionFor(plan, date);
+  const v = workoutVersion(plan, date);
   return v ? (v.days[weekdayOf(date)] ?? []) : null;
 }
 
-/** A new plan where the version starting on `from` is replaced (or added) with `days`. */
-export function commitPlan(plan, from, days) {
+/** A new plan where the version starting on `from` is replaced (or added). An `undefined` days or areas keeps what is in force. */
+export function commitPlan(plan, from, days, areas) {
   if (!DATE_RE.test(from)) return plan;
+  const cur = versionFor(plan, from);
   const rest = (plan?.versions ?? []).filter((v) => v.from !== from);
-  return normalizePlan({ versions: [...rest, { from, days: cleanDays(days) }] });
+  const d = days === undefined ? (cur?.days ?? null) : days;
+  const a = areas === undefined ? (cur?.areas ?? {}) : areas;
+  return normalizePlan({ versions: [...rest, { from, days: d, areas: a }] });
 }
 
 export const itemCount = (days) => Object.values(days ?? {}).reduce((n, l) => n + l.length, 0);
-export const daysOf = (plan, date) => versionFor(plan, date)?.days ?? {};
+export const daysOf = (plan, date) => workoutVersion(plan, date)?.days ?? {};
 
 /** "4 sessions a week", "Nothing planned" or "Not set". */
 export function summary(plan, date) {
-  const v = versionFor(plan, date);
+  const v = workoutVersion(plan, date);
   if (!v) return 'Not set';
   const n = itemCount(v.days);
   return n ? `${n} ${n === 1 ? 'session' : 'sessions'} a week` : 'Nothing planned';

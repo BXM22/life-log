@@ -104,6 +104,7 @@ async function setWorkoutHabit(done) {
 }
 const TYPING = 'textarea, select, input:not([type="checkbox"]):not([type="hidden"])';
 const brief = createBriefSync({ state, render: () => { if (state.tab === 'today' && !$app.querySelector(TYPING)) render(); } });
+const planActions = createPlanActions({ state, today, saveFail, savePlans, inputValue });
 const actions = {
   ...brief.actions,
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
@@ -115,7 +116,7 @@ const actions = {
   ...createLibraryActions({ state, today }),
   ...createWorkoutExtrasActions({ state, today }),
   ...createTemplateTagsActions({ state, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); } }),
-  ...createPlanActions({ state, today, saveFail, savePlans }),
+  ...planActions,
   ...createPlatesActions({ state, inputValue }),
   ...rest.actions,
   ...createSyncActions({ state, onChange: () => render() }),
@@ -124,7 +125,7 @@ const actions = {
   ...practice.actions,
   ...createTodayActions({ state, saveEntries, saveFail, inputValue, today, persistAreas }),
   ...createManageHabitsActions({ state }),
-  ...createLearnActions({ state, saveEntries, saveFail, inputValue, today, persistAreas }),
+  ...createLearnActions({ state, saveEntries, saveFail, inputValue, today, persistAreas, planAreas: { renamed: planActions.planAreaRenamed, removed: planActions.planAreaRemoved } }),
   syncNow: () => syncNow(),
   ...createTodayWinActions({ state }),
   ...createMealActions({ state, saveEntries, saveFail, inputValue, today }),
