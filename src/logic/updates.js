@@ -1,5 +1,6 @@
 // Recent updates shown in Settings > WHAT'S NEW. Newest first. Add a line here when you ship something you'd notice.
 export const UPDATES = [
+  { date: '2026-12-22', text: 'Weekly plan: in Workout, open Templates, then Weekly plan, to pick which sessions land on which days, and give each Learn area a day, minutes and a note. Today shows what is planned, one tap logs it, and History lists planned days with nothing logged. Save a week to reuse it later (More > Save this week). Your work to-dos from the morning brief show on the plan page. Plans are included in backups, and a plan changes only from today on.' },
   { date: '2026-12-18', text: 'New look across the app (Expedition): warm Dawn and Night colors, mountain and island pictures on History, Weight, Habits, Lift progress and Sync, and a new History headline. Your data, exports, backups and wipe rules are unchanged. Theme names are now Match phone, Dawn and Night; your choice is kept.' },
   { date: '2026-12-07', text: 'Back works like an app now: your phone\'s back gesture or button closes the page you opened instead of leaving Life Log. Switching tabs keeps your place, and tapping the tab you are on takes you to its main screen.' },
   { date: '2026-12-07', text: 'Logged an extra set by mistake? In a quick workout, tap the set to edit or delete it. Delete has Undo in the message at the bottom.' },
