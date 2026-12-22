@@ -6,6 +6,7 @@
 
 import { scheduleFor, sessionById, getSessions, isQuickId } from './template.js';
 import { logicalDate } from './dates.js';
+import { getWeekPlan, plannedSessionFor, planApplies } from './weekPlan.js';
 
 /** Weekday of a YYYY-MM-DD date, 0 = Sunday. */
 export function weekday(date) {
@@ -13,17 +14,33 @@ export function weekday(date) {
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
 }
 
-/** The session scheduled for a date (in a 3-day or 4-day week), or null on BJJ days and rest days. */
-export const sessionForDate = (date, days = 4) => scheduleFor(days)[weekday(date)] ?? null;
+/**
+ * The session scheduled for a date, or null on rest days. A weekly plan (F66) that applies to the date decides it;
+ * with no plan (or a date before the plan started) it is the built-in 3-day or 4-day week, as before.
+ */
+export function sessionForDate(date, days = 4) {
+  const p = plannedSessionFor(getWeekPlan(), date);
+  if (p.planned) return p.id;
+  return scheduleFor(days)[weekday(date)] ?? null;
+}
 
-/** The session to show: the one the user picked, else today's, else Upper A. */
-export function activeSessionId(picked, date, days = 4) {
+/**
+ * The session to show for a day, or null on a rest day: the one the user picked, else (when no plan applies) the
+ * active template, else the day's scheduled session. A plan beats the "Set active" flag. Today and Workout both use this.
+ */
+export function shownSessionId(picked, date, days = 4) {
   if (sessionById(picked)) return picked;
-  const on = getSessions().find((s) => s.active === true); // the one active template, if the user set one
-  if (on) return on.id;
+  if (!planApplies(getWeekPlan(), date)) {
+    const on = getSessions().find((s) => s.active === true); // the one active template, if the user set one
+    if (on) return on.id;
+  }
   const scheduled = sessionForDate(date, days);
-  if (sessionById(scheduled)) return scheduled; // a scheduled session may have been deleted
-  return sessionById('upper_a') ? 'upper_a' : getSessions()[0].id;
+  return sessionById(scheduled) ? scheduled : null; // a scheduled session may have been deleted
+}
+
+/** The session to show on the Workout tab: shownSessionId, else Upper A on rest days. */
+export function activeSessionId(picked, date, days = 4) {
+  return shownSessionId(picked, date, days) ?? (sessionById('upper_a') ? 'upper_a' : getSessions()[0].id);
 }
 
 /**

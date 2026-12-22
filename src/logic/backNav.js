@@ -12,6 +12,8 @@ export const LAYERS = {
     ['todayWin', 'closeTodayWin'],
   ],
   workout: [
+    ['planSheet', 'planSheetClose'],
+    ['planMenu', 'planMenuToggle'],
     ['wMenu', 'wMenuClose'],
     ['wSheet', 'wSheetClose'],
     ['qwSetMenu', 'qwSetMenuClose'],
@@ -21,6 +23,7 @@ export const LAYERS = {
     ['libAsk', 'libAskCancel'],
     ['libEdit', 'libEditCancel'],
     ['libWin', 'libCloseWin'],
+    ['planWin', 'planClose'],
     ['tScreen', 'tplBack'],
     ['tWin', 'tplCloseWin'],
     ['wHistory', 'toggleHistory'],
@@ -56,10 +59,10 @@ export function topLayer(state) {
 
 // Short-lived things that never survive leaving a tab: menus, sheets, confirms, inline edits.
 export const TRANSIENT = ['wMenu', 'wSheet', 'wSheetPick', 'wAct', 'wActForm', 'plates', 'qwSetMenu', 'qwEditSet', 'qwConfirmDelete',
-  'quick', 'hvAsk', 'editId', 'libAsk', 'syncModal', 'stSheet', 'stDayPick'];
+  'planSheet', 'planMenu', 'quick', 'hvAsk', 'editId', 'libAsk', 'syncModal', 'stSheet', 'stDayPick'];
 
 // Pages a tab can have open. Tapping the tab you are already on clears these too (back to that tab's main screen).
-export const PAGES = ['todayWin', 'manageHabits', 'restOpen', 'wEx', 'tWin', 'libWin', 'libEdit', 'tScreen', 'tplDraft', 'tEdit',
+export const PAGES = ['planWin', 'todayWin', 'manageHabits', 'restOpen', 'wEx', 'tWin', 'libWin', 'libEdit', 'tScreen', 'tplDraft', 'tEdit',
   'wHistory', 'histWin', 'svPage', 'stPage'];
 
 const sameTab = (a, b) => a === b || (a === 'wipe' && b === 'export') || (a === 'export' && b === 'wipe');

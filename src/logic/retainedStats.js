@@ -17,7 +17,9 @@ import { emptyRecords, mergeRecords } from './records.js';
 export const GUITAR = '__guitar__';
 const MAX_WEIGH_INS = 7;
 
-export const emptyStats = () => ({ key: 'stats', updatedAt: 0, best: {}, anchors: {}, lastSets: {}, lastLifts: {}, weighIns: [], records: emptyRecords() });
+// wipedThrough: the newest date a Wipe has removed entries for (F66). A planned day on or before it with nothing logged
+// reads "Not on this phone", never "Not logged". Set by the wipe action; computeStats only carries it forward.
+export const emptyStats = () => ({ key: 'stats', updatedAt: 0, best: {}, anchors: {}, lastSets: {}, lastLifts: {}, weighIns: [], records: emptyRecords(), wipedThrough: null });
 
 const alive = (e) => !e.deletedAt;
 
@@ -106,7 +108,7 @@ export function computeStats(entries, prev = emptyStats(), now = 0) {
 
   const records = mergeRecords(base.records, entries);
 
-  return { key: 'stats', updatedAt: now, best, anchors, lastSets, lastLifts, weighIns, records };
+  return { key: 'stats', updatedAt: now, best, anchors, lastSets, lastLifts, weighIns, records, wipedThrough: base.wipedThrough ?? null };
 }
 
 /**

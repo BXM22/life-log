@@ -10,6 +10,7 @@ import { activeSessionId } from '../logic/workout.js';
 import { logicalDate } from '../logic/dates.js';
 import { esc } from './format.js';
 import { exerciseForm, EQUIP_TEXT } from './templateView.js';
+import { planLink } from './planView.js';
 
 import { backButton } from './format.js';
 
@@ -65,6 +66,7 @@ export function templatesWindow(state) {
   return `<div class="w2-page w2-tpage">
     <div class="backrow">${backButton('tplCloseWin', 'Back to workout')}</div>
     <h2 class="subtitle">Templates</h2>
+    ${planLink(state, 'wp-linkrow')}
     ${active ? `<h3 class="w2-tgroup">Active template</h3>${templateRow(active, true, 0, 'a')}` : ''}
     ${grouped || ''}
     <div class="w2-tnew">

@@ -36,6 +36,8 @@ import { createPracticeActions } from './practiceActions.js';
 import { createTodayActions } from './todayActions.js';
 import { createTodayWinActions } from './todayWinActions.js';
 import { setTemplate } from '../logic/template.js';
+import { setWeekPlan, normalizePlan } from '../logic/weekPlan.js';
+import { createPlanActions } from './planActions.js';
 import { normalizeTemplate } from '../logic/templateEdit.js';
 import { wipeOpts } from './exportWipeView.js';
 import { createSettingsActions } from './settingsActions.js';
@@ -44,7 +46,7 @@ import { createQuickWorkoutActions } from './quickWorkoutActions.js';
 import { backupActions } from './backupPanel.js';
 import { createSyncActions } from './syncActions.js';
 import { getConfig, disconnect, startAuth, finishAuthIfRedirected, upload } from '../dropbox/dropbox.js';
-import { loadAll, putEntries, wipeWithStats, confirmExportRecord, putHabit, deleteHabit, saveTemplate, clearTemplate } from '../db/store.js';
+import { loadAll, putEntries, wipeWithStats, confirmExportRecord, putHabit, deleteHabit, saveTemplate, clearTemplate, savePlans } from '../db/store.js';
 
 import { state, persistSettings, syncTheme, seedStarterHabits } from './appState.js';
 
@@ -113,6 +115,7 @@ const actions = {
   ...createLibraryActions({ state, today }),
   ...createWorkoutExtrasActions({ state, today }),
   ...createTemplateTagsActions({ state, saveFail, saveTemplate: async (s) => { if (state.storageOk) await saveTemplate(s); } }),
+  ...createPlanActions({ state, today, saveFail, savePlans }),
   ...createPlatesActions({ state, inputValue }),
   ...rest.actions,
   ...createSyncActions({ state, onChange: () => render() }),
@@ -386,6 +389,8 @@ const actions = {
     if (state.keepDays === 0 && !window.confirm(`Keep window is 0. This wipes ALL ${plan.count} exported entries, including today. Continue?`)) return;
     // Compute the facts that must outlive these entries BEFORE deleting, from every entry we hold.
     const stats = computeStats(state.entries, state.stats || emptyStats(), Date.now());
+    // F66: remember the newest day Wipe has cleared, so a planned day with nothing logged there reads "Not on this phone".
+    if (plan.range && (!stats.wipedThrough || plan.range.to > stats.wipedThrough)) stats.wipedThrough = plan.range.to;
     try {
       // One transaction writes the stats and deletes the entries, all or nothing.
       if (state.storageOk) await wipeWithStats(plan.ids, stats);
@@ -460,6 +465,7 @@ async function boot() {
     state.lastExportAt = lastExportAt(saved.exports);
     state.stats = saved.stats || null;
     setTemplate(normalizeTemplate(saved.template)); // null keeps the built-in plan
+    setWeekPlan(normalizePlan(saved.plans)); // F66: no saved plan = the built-in week, as before
   } catch {
     state.storageOk = false;
     state.msg = 'Storage is unavailable here, so entries will not be saved.';

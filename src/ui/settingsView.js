@@ -15,11 +15,15 @@ import { esc } from './format.js';
 import { dropboxModal } from './exportWipeView.js';
 import { backButton } from './templateTagsView.js';
 import { UPDATES, RECENT_UPDATES_SHOWN } from '../logic/updates.js';
+import { getWeekPlan, planApplies, summary } from '../logic/weekPlan.js';
+import { logicalDate } from '../logic/dates.js';
 
 export const REST_LENGTHS = [45, 60, 90, 120, 180];
 const THEME_LABEL = { system: 'Match phone', light: 'Dawn', dark: 'Night' };
 export const hourLabel = (h) => (h === 0 ? 'Midnight' : `${h}:00 AM`);
 const planText = (n) => (n === 3 ? 'Tue Upper A, Thu Lower, Sat Upper B' : 'Tue Upper A, Thu Lower, Sat Upper B, Sun Upper C');
+// With a weekly plan the week follows the plan; the lifting-days setting then only suggests a starting week.
+const liftHint = (state) => (planApplies(getWeekPlan(), logicalDate(Date.now(), state.dayStartHour)) ? 'Used to suggest a Workout plan' : planText(state.planDays));
 
 // SVG icons, 24 px viewBox, stroke 1.8.
 const svg = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
@@ -71,7 +75,8 @@ function rootView(state) {
       ${segRow(ICON.keep, 'Keep after a wipe', 'Days that stay on this phone', seg('setKeep', KEEP_OPTIONS, state.keepDays, 'Keep days after a wipe', (d) => (d === 1 ? '1 day' : `${d} days`)))}`)
     + note('Logs made before the start hour count toward the previous day.');
   const training = group('Training', `
-      ${segRow(ICON.lift, 'Lifting days per week', planText(state.planDays), seg('setPlanDays', PLAN_DAYS_OPTIONS, state.planDays, 'Lifting days per week'))}
+      ${linkRow(ICON.lift, 'Weekly plan', summary(getWeekPlan(), logicalDate(Date.now(), state.dayStartHour)), 'data-action="planOpen"')}
+      ${segRow(ICON.lift, 'Lifting days per week', liftHint(state), seg('setPlanDays', PLAN_DAYS_OPTIONS, state.planDays, 'Lifting days per week'))}
       ${linkRow(ICON.timer, 'Rest timer', restSummary(state.rest), 'data-action="stOpen" data-page="rest"')}`);
   const backup = group('Backup', `
       ${linkRow(ICON.cloud, 'Dropbox', connected ? 'Connected' : 'Not set up', 'data-action="stOpen" data-page="dropbox"')}

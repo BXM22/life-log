@@ -15,8 +15,10 @@ import { activeSessionId } from '../logic/workout.js';
 import { logicalDate } from '../logic/dates.js';
 import { libraryWindow } from './libraryWindow.js';
 import { menuLayer, sheetLayer } from './workoutSheets.js';
+import { planPage } from './planView.js';
 
 export function workoutView(state) {
+  if (state.planWin) return planPage(state);
   if (state.tScreen) return editScreen(state);
   if (state.libWin) return libraryWindow(state);
   if (state.tWin) return templatesWindow(state);

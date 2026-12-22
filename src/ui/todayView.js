@@ -88,7 +88,7 @@ export function todayView(state) {
   if (state.todayWin) return `${todayWindow(state, today(state))}${quickAddSheet(state)}`; // Log, Learn or Notes window
   const day = today(state);
   const recent = liveEntries(state.entries);
-  const id = workout.pickedFor(state, day) || workout.sessionForDate(day, state.planDays); // today's pick (incl. a quick workout), else the schedule
+  const id = workout.shownSessionId(workout.pickedFor(state, day), day, state.planDays); // today's pick (incl. a quick workout), else the plan, active template or schedule (null on a rest day)
   const s = id && sessionById(id);
   return `<div class="today">${todayGridHtml(state, { day, now: Date.now() })}
     ${workoutCard(state, s, day)}

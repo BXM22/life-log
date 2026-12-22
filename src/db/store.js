@@ -50,8 +50,17 @@ export async function loadAll() {
   const habits = tx.objectStore('habits').getAll();
   const stats = tx.objectStore('retained_stats').get('stats');
   const template = tx.objectStore('retained_stats').get('template');
+  const plans = tx.objectStore('retained_stats').get('plans');
   await finished(tx);
-  return { entries: entries.result, exports: exports.result, habits: habits.result, stats: stats.result || null, template: template.result?.sessions ?? null };
+  return { entries: entries.result, exports: exports.result, habits: habits.result, stats: stats.result || null, template: template.result?.sessions ?? null, plans: plans.result?.plan ?? null };
+}
+
+/** Save the weekly plan (F66). Like the template it lives in retained_stats under its own key, so a wipe never touches it. */
+export async function savePlans(plan) {
+  const db = await openDb();
+  const tx = db.transaction('retained_stats', 'readwrite');
+  tx.objectStore('retained_stats').put({ key: 'plans', plan });
+  await finished(tx);
 }
 
 /** Save the edited workout template. It lives in retained_stats under its own key, so a wipe never touches it. */

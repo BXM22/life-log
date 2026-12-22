@@ -95,3 +95,10 @@ test('Guitar-area sessions feed the guitar streak and last set per focus like le
   assert.equal(stats.lastSets.x, undefined);
   assert.equal(streakWithStats(entries, GUITAR, '2026-11-03', null), 2);
 });
+
+test('wipedThrough starts empty and is carried through computeStats (a later wipe must not drop it)', () => {
+  assert.equal(emptyStats().wipedThrough, null);
+  const prev = { ...emptyStats(), wipedThrough: '2026-12-10' };
+  assert.equal(computeStats([], prev, 1).wipedThrough, '2026-12-10');
+  assert.equal(computeStats([], emptyStats(), 1).wipedThrough, null);
+});
