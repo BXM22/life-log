@@ -12,6 +12,8 @@ import { allStreaks } from '../logic/streaks.js';
 import { goalProjection } from '../logic/progress.js';
 import { weightHistory, liveEntries } from '../logic/entries.js';
 import { addDays } from '../logic/dates.js';
+import { getWeekPlan } from '../logic/weekPlan.js';
+import { notLoggedFor } from '../logic/notLogged.js';
 import { esc } from './format.js';
 import { pageHead, ICON } from './historyWindows.js';
 import { ROUTE, routeShare, routePoint } from '../logic/weightRoute.js';
@@ -32,6 +34,14 @@ export function gapText(latest) {
   return `${fmt1(Math.abs(gap))} lb ${gap > 0 ? 'above' : 'below'} your ${GOAL_WEIGHT} lb goal`;
 }
 
+/** F66: planned items from earlier days this week with nothing logged. '' when there are none. */
+function notLoggedBlock(state, dates, today) {
+  const list = notLoggedFor(getWeekPlan(), state.entries, dates, today, state.stats?.wipedThrough ?? null);
+  if (!list.length) return '';
+  const rows = list.map((x) => `<li class="hv-nl-row"><span class="hv-nl-d">${esc(new Date(`${x.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' }))}</span><span class="hv-nl-t">${esc(x.label)}</span><span class="hv-nl-s">${x.status === 'wiped' ? 'Not on this phone' : 'Not logged'}</span></li>`).join('');
+  return `<h4 class="hv-nl-h">Planned, not logged</h4><ul class="hv-nl">${rows}</ul>`;
+}
+
 export function weekPanel(state, today) {
   const dates = weekDates(today);
   const habits = state.habits ?? [];
@@ -50,6 +60,7 @@ export function weekPanel(state, today) {
   return `<section class="hv-card hv-week" aria-label="This week">
     <h3 class="hv-sec">This week${pill}</h3>
     ${grid.length ? head + rows : '<p class="hv-empty"><b>No habits yet</b>Add one on the Today tab and its week shows up here.</p>'}
+    ${notLoggedBlock(state, dates, today)}
   </section>`;
 }
 
