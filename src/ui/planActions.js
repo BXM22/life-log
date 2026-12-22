@@ -4,20 +4,24 @@
 // Stage 2 adds Learn-area plans: planAreaOpen | planAreaDay | planAreaMin | planAreaSave | planAreaRemove, and planAreaRenamed /
 // planAreaRemoved, which learnActions.js calls when an area is renamed or deleted so its plan items follow (areas are stored by name).
 
-import { getWeekPlan, setWeekPlan, commitPlan, daysOf, addItem, removeItem, starterDays, STARTERS, MAX_NOTE } from '../logic/weekPlan.js';
+import { getWeekPlan, setWeekPlan, commitPlan, daysOf, planApplies, addItem, removeItem, starterDays, STARTERS, MAX_NOTE } from '../logic/weekPlan.js';
 import { areasOf, areaDaysOf, setAreaDays, dropAreaIn, renameAreaIn } from '../logic/areaPlan.js';
+import { saveWeek, renameWeek, deleteWeek, weekToApply } from '../logic/savedWeeks.js';
 import { sessionLabel } from './planView.js';
 
-export function createPlanActions({ state, today, savePlans, saveFail, inputValue }) {
+export function createPlanActions({ state, today, savePlans, saveWeeks, saveFail, inputValue }) {
   state.planWin = false; // the Workout plan page is open (reached from Templates or Settings)
   state.planSheet = null; // null | 'add' | 'edit' | 'start' | 'clear'
   state.planMenu = false; // More menu open
   state.planDraft = null; // { session, days: [weekday], note, editDay } typed in the add / edit sheet, not saved yet
   state.planErr = '';
+  state.weeks = []; // Saved weeks (stage 4), loaded at boot
+  state.planName = ''; // the name typed in the save / rename sheet
+  state.planWeekId = null; // set while renaming a saved week
   state.planArea = null; // { area, days: [weekday], minutes, note } typed in the area plan sheet, not saved yet
 
   const note = () => String(document.getElementById('plan-note')?.value ?? state.planDraft?.note ?? '').slice(0, MAX_NOTE);
-  const closeSheet = () => { state.planSheet = null; state.planDraft = null; state.planArea = null; state.planErr = ''; };
+  const closeSheet = () => { state.planSheet = null; state.planDraft = null; state.planArea = null; state.planName = ''; state.planWeekId = null; state.planErr = ''; };
 
   // Save the new plan, then make it live. `undo` shows an Undo toast that restores the plan as it was.
   async function persist(next, msg, undo = true) {
@@ -31,6 +35,11 @@ export function createPlanActions({ state, today, savePlans, saveFail, inputValu
   const commit = (days, msg, undo = true) => persist(commitPlan(getWeekPlan(), today(), days), msg, undo);
   const commitAreas = (areas, msg, undo = true) => persist(commitPlan(getWeekPlan(), today(), undefined, areas), msg, undo);
   const areas = () => areasOf(getWeekPlan(), today());
+  async function putWeeks(list) {
+    try { if (state.storageOk) await saveWeeks(list); } catch (err) { state.msg = saveFail(err); return false; }
+    state.weeks = list;
+    return true;
+  }
   const areaNote = () => String(document.getElementById('plan-anote')?.value ?? state.planArea?.note ?? '').slice(0, MAX_NOTE);
   const areaMinutes = () => (inputValue ? inputValue('plan-amin') : String(document.getElementById('plan-amin')?.value ?? ''));
   const days = () => daysOf(getWeekPlan(), today());
@@ -142,6 +151,49 @@ export function createPlanActions({ state, today, savePlans, saveFail, inputValu
       const cur = areas();
       const next = dropAreaIn(cur, name);
       if (next !== cur) await commitAreas(next, '');
+    },
+
+    // Saved weeks (stage 4). The list saves first, then the screen changes.
+    planWeekSaveOpen: () => { state.planName = ''; state.planWeekId = null; state.planSheet = 'saveWeek'; state.planErr = ''; state.planMenu = false; },
+    planWeeksOpen: () => { state.planSheet = 'weeks'; state.planErr = ''; state.planMenu = false; },
+    planWeekRenameOpen: (el) => {
+      const w = state.weeks.find((x) => x.id === el.dataset.id);
+      if (!w) return;
+      state.planName = w.name; state.planWeekId = w.id; state.planSheet = 'saveWeek'; state.planErr = '';
+    },
+    planWeekSave: async () => {
+      const name = String(document.getElementById('plan-wname')?.value ?? state.planName ?? '');
+      state.planName = name;
+      const cur = getWeekPlan();
+      const r = state.planWeekId
+        ? renameWeek(state.weeks, state.planWeekId, name, Date.now())
+        : saveWeek(state.weeks, name, { days: planApplies(cur, today()) ? daysOf(cur, today()) : null, areas: areas() }, Date.now());
+      if (r.error) { state.planErr = r.error; return; }
+      if (!(await putWeeks(r.list))) return;
+      const renamed = Boolean(state.planWeekId);
+      closeSheet();
+      if (renamed) state.planSheet = 'weeks';
+      state.msg = renamed ? 'Renamed.' : `Saved ${r.list.find((w) => w.name === name.replace(/\s+/g, ' ').trim())?.name ?? 'the week'}.`;
+    },
+    planWeekUse: async (el) => {
+      const w = state.weeks.find((x) => x.id === el.dataset.id);
+      if (!w) return;
+      const a = weekToApply(w, (state.areas ?? []).map((x) => x.name));
+      const note = a.skipped.length ? ` Skipped ${a.skipped.join(', ')}: not in Learn.` : '';
+      const next = commitPlan(getWeekPlan(), today(), a.days, a.areas);
+      if (await persist(next, `Started ${w.name}.${note}`)) closeSheet();
+    },
+    planWeekDelete: async (el) => {
+      const prev = state.weeks;
+      const w = prev.find((x) => x.id === el.dataset.id);
+      if (!w || !(await putWeeks(deleteWeek(prev, w.id)))) return;
+      state.msg = `Deleted ${w.name}.`;
+      state.undo = { msg: state.msg, action: 'planWeeksUndo', prevWeeks: prev };
+    },
+    planWeeksUndo: async () => {
+      const prev = state.undo?.prevWeeks;
+      state.undo = null;
+      if (prev && await putWeeks(prev)) state.msg = 'Undone.';
     },
 
     // Toast Undo: put the plan back exactly as it was (a plan that did not exist before goes back to "no plan").

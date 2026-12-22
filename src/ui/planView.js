@@ -10,6 +10,7 @@ import { logicalDate } from '../logic/dates.js';
 import { getWeekPlan, hasPlan, planApplies, daysOf, itemCount, summary, STARTERS, WEEK_ORDER, DAY_NAMES, MAX_NOTE } from '../logic/weekPlan.js';
 import { esc, backButton } from './format.js';
 import { frame, sheetHead, areaSection, areaSheet } from './planAreaView.js';
+import { saveWeekSheet, weeksSheet, workTodos } from './planWeeksView.js';
 
 const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // by weekday, 0 = Sunday
 const PLUS = '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>';
@@ -113,11 +114,13 @@ function clearSheet(state) {
     <div class="pair"><button class="btn secondary" data-action="planSheetClose">Keep plan</button><button class="btn" data-action="planClear">Clear plan</button></div>`);
 }
 
-function moreMenu() {
+function moreMenu(live) {
   return `<div class="w2-menu-scrim" data-action="planMenuToggle"></div>
     <div class="w2-menu w2-menu-wide" role="menu" aria-label="More">
       <button class="w2-item" role="menuitem" data-action="planStartOpen"><b>Start a plan</b><small>Replace this week with a ready-made one</small></button>
-      <button class="w2-item danger" role="menuitem" data-action="planClearAsk"><b>Clear plan</b><small>Remove every planned session</small></button>
+      <button class="w2-item" role="menuitem" data-action="planWeekSaveOpen"><b>Save this week</b><small>Keep a copy to use again</small></button>
+      <button class="w2-item" role="menuitem" data-action="planWeeksOpen"><b>Saved weeks</b><small>Start from one you saved</small></button>
+      ${live ? '<button class="w2-item danger" role="menuitem" data-action="planClearAsk"><b>Clear plan</b><small>Remove every planned session</small></button>' : ''}
     </div>`;
 }
 
@@ -136,16 +139,18 @@ export function planPage(state) {
   const body = !live ? noPlanCard(state) : empty ? emptyPlanCard() : '';
   const sheet = state.planSheet === 'add' || state.planSheet === 'edit' ? itemSheet(state)
     : state.planSheet === 'start' ? startSheet(state) : state.planSheet === 'clear' ? clearSheet(state)
-    : state.planSheet === 'area' ? areaSheet(state) : '';
+    : state.planSheet === 'area' ? areaSheet(state)
+    : state.planSheet === 'saveWeek' ? saveWeekSheet(state) : state.planSheet === 'weeks' ? weeksSheet(state) : '';
   return `<div class="w2-page wp-page">
     <div class="backrow wp-top">${backButton('planClose', 'Back to templates')}
-      ${live ? `<button class="wp-more" data-action="planMenuToggle" aria-label="More" aria-haspopup="menu" aria-expanded="${Boolean(state.planMenu)}">${DOTS}</button>` : ''}</div>
+      <button class="wp-more" data-action="planMenuToggle" aria-label="More" aria-haspopup="menu" aria-expanded="${Boolean(state.planMenu)}">${DOTS}</button></div>
     <h2 class="subtitle">Weekly plan</h2>
     <p class="wp-banner">Changes start today. Earlier days stay as you logged them.</p>
     <h3 class="wp-h">Workout</h3><p class="wp-sub">${esc(sub)}</p>
     ${body}${list}
     ${areaSection(state, day)}
-  </div>${state.planMenu ? moreMenu() : ''}${sheet}`;
+    ${workTodos(state, day)}
+  </div>${state.planMenu ? moreMenu(live) : ''}${sheet}`;
 }
 
 /** A row that opens the plan: on the Templates page and in Settings. */

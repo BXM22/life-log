@@ -80,3 +80,10 @@
 .lp-row.done .lp-t b { font-weight: 600; }
 .lp-done { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 10px; background: var(--shade); color: var(--ink); font-size: 14px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .wp-area { transition: none; } .wp-area:active { transform: none; } }
+/* stage 4: Saved weeks and Work to-dos */
+.wp-start .btn + .pair { margin-top: 8px; }
+.wp-work { margin: 10px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); color: var(--ink); }
+.wp-work b { display: block; font-size: 16px; font-weight: 800; }
+.wp-work ul { margin: 6px 0 0; padding-left: 18px; }
+.wp-work li { margin: 4px 0; font-size: 15px; line-height: 21px; overflow-wrap: anywhere; }
+.wp-blocked { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--shade); color: var(--ink); font-size: 13px; font-weight: 700; }

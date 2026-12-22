@@ -38,6 +38,7 @@ import { createTodayWinActions } from './todayWinActions.js';
 import { setTemplate } from '../logic/template.js';
 import { setWeekPlan, normalizePlan } from '../logic/weekPlan.js';
 import { createPlanActions } from './planActions.js';
+import { normalizeWeeks } from '../logic/savedWeeks.js';
 import { normalizeTemplate } from '../logic/templateEdit.js';
 import { wipeOpts } from './exportWipeView.js';
 import { createSettingsActions } from './settingsActions.js';
@@ -46,7 +47,7 @@ import { createQuickWorkoutActions } from './quickWorkoutActions.js';
 import { backupActions } from './backupPanel.js';
 import { createSyncActions } from './syncActions.js';
 import { getConfig, disconnect, startAuth, finishAuthIfRedirected, upload } from '../dropbox/dropbox.js';
-import { loadAll, putEntries, wipeWithStats, confirmExportRecord, putHabit, deleteHabit, saveTemplate, clearTemplate, savePlans } from '../db/store.js';
+import { loadAll, putEntries, wipeWithStats, confirmExportRecord, putHabit, deleteHabit, saveTemplate, clearTemplate, savePlans, saveWeeks } from '../db/store.js';
 
 import { state, persistSettings, syncTheme, seedStarterHabits } from './appState.js';
 
@@ -104,7 +105,7 @@ async function setWorkoutHabit(done) {
 }
 const TYPING = 'textarea, select, input:not([type="checkbox"]):not([type="hidden"])';
 const brief = createBriefSync({ state, render: () => { if (state.tab === 'today' && !$app.querySelector(TYPING)) render(); } });
-const planActions = createPlanActions({ state, today, saveFail, savePlans, inputValue });
+const planActions = createPlanActions({ state, today, saveFail, savePlans, saveWeeks, inputValue });
 const actions = {
   ...brief.actions,
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
@@ -467,6 +468,7 @@ async function boot() {
     state.stats = saved.stats || null;
     setTemplate(normalizeTemplate(saved.template)); // null keeps the built-in plan
     setWeekPlan(normalizePlan(saved.plans)); // F66: no saved plan = the built-in week, as before
+    state.weeks = normalizeWeeks(saved.weeks); // F66 stage 4: Saved weeks
   } catch {
     state.storageOk = false;
     state.msg = 'Storage is unavailable here, so entries will not be saved.';
