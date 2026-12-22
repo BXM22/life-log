@@ -7,6 +7,7 @@ import { ICON } from './syncView.js';
 import { buildBackup, backupFilename, parseBackup, mergeBackup } from '../logic/backup.js';
 import { saveLastBackup } from '../logic/backupNudge.js';
 import { loadForBackup, applyRestore } from '../db/backupStore.js';
+import { getWeekPlan } from '../logic/weekPlan.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -42,7 +43,7 @@ function download(file) {
 // The database is the source of truth. If storage is unavailable, fall back to what is in memory.
 async function currentData(state) {
   if (state.storageOk) return loadForBackup();
-  return { entries: state.entries || [], habits: state.habits || [], exports: [] };
+  return { entries: state.entries || [], habits: state.habits || [], exports: [], plans: getWeekPlan(), weeks: state.weeks || [] };
 }
 
 export const backupActions = {

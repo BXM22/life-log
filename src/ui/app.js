@@ -382,6 +382,8 @@ const actions = {
       state.habits = r.merged.habits.sort((a, b) => a.name.localeCompare(b.name));
       state.exportedNames = r.merged.exports.map((x) => x.filename);
       state.lastExportAt = lastExportAt(r.merged.exports);
+      if (r.merged.plans?.versions?.length) setWeekPlan(r.merged.plans); // F66: restored plans and Saved weeks go live now
+      if (r.merged.weeks) state.weeks = r.merged.weeks;
     }
   },
 

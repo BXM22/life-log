@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildBackup, backupFilename, parseBackup, mergeBackup } from '../src/logic/backup.js';
+import { commitPlan, emptyPlan } from '../src/logic/weekPlan.js';
+import { saveWeek } from '../src/logic/savedWeeks.js';
 
 const entry = (id, updatedAt, extra = {}) => ({
   id, type: 'weigh_in', date: '2026-11-07', data: { weight_lb: 180 },
@@ -24,7 +26,7 @@ test('round trip: build, stringify, parse gives the same data', () => {
 
 test('rejects wrong schemaVersion, bad JSON and malformed entries', () => {
   assert.throws(() => parseBackup('{nope'), /not valid JSON/);
-  assert.throws(() => parseBackup(JSON.stringify({ schemaVersion: 2, entries: [] })), /Unsupported backup version 2/);
+  assert.throws(() => parseBackup(JSON.stringify({ schemaVersion: 3, entries: [] })), /Unsupported backup version 3/);
   assert.throws(() => parseBackup(JSON.stringify({ schemaVersion: 1 })), /missing its entries/);
   assert.throws(() => parseBackup(JSON.stringify({ schemaVersion: 1, entries: [{ id: 'x', type: 'bogus', date: '2026-11-07', data: {}, updatedAt: 1 }] })), /unknown type/);
   assert.throws(() => parseBackup(JSON.stringify({ schemaVersion: 1, entries: [entry('x', 1, { date: 'yesterday' })] })), /bad date/);
@@ -73,4 +75,55 @@ test('merge does not mutate its inputs', () => {
   const before = JSON.stringify([current, backup]);
   mergeBackup(current, backup);
   assert.equal(JSON.stringify([current, backup]), before);
+});
+
+// F66 stage 5: plans and Saved weeks ride along as optional fields; the file is version 2 only when it carries them.
+const planA = () => commitPlan(emptyPlan(), '2026-12-14', { 1: [{ session: 'upper_a' }] }, { Guitar: { 1: { minutes: 30 } } });
+const weekA = (now = 5) => saveWeek([], 'Busy week', { days: { 1: [{ session: 'upper_a' }] }, areas: {} }, now).list;
+
+test('a backup without plans or weeks stays version 1 and parses with empty plans', () => {
+  const b = buildBackup({ entries: [entry('a', 1)], habits: [], exports: [] }, 9);
+  assert.equal(b.schemaVersion, 1);
+  assert.equal('plans' in b, false);
+  const p = parseBackup(JSON.stringify(b));
+  assert.deepEqual(p.plans, { versions: [] });
+  assert.deepEqual(p.weeks, []);
+});
+
+test('plans and weeks round trip as version 2', () => {
+  const data = { entries: [], habits: [], exports: [], plans: planA(), weeks: weekA() };
+  const b = buildBackup(data, 9);
+  assert.equal(b.schemaVersion, 2);
+  const p = parseBackup(JSON.stringify(b));
+  assert.deepEqual(p.plans, data.plans);
+  assert.deepEqual(p.weeks, data.weeks);
+});
+
+test('an empty plan or week list does not make a version 2 file', () => {
+  assert.equal(buildBackup({ entries: [], plans: emptyPlan(), weeks: [] }, 1).schemaVersion, 1);
+});
+
+test('merge: plan versions are united (current wins on the same start date); weeks by id, newer wins', () => {
+  const cur = commitPlan(emptyPlan(), '2026-12-14', { 2: [{ session: 'lower' }] });
+  const incoming = commitPlan(commitPlan(emptyPlan(), '2026-12-14', { 1: [{ session: 'upper_a' }] }), '2026-12-21', { 3: [{ session: 'upper_b' }] });
+  const w1 = weekA(5);
+  const w2 = [{ ...w1[0], name: 'Renamed', updatedAt: 9 }];
+  const m = mergeBackup({ entries: [], habits: [], exports: [], plans: cur, weeks: w1 }, { entries: [], habits: [], exports: [], plans: incoming, weeks: w2 });
+  assert.deepEqual(m.plans.versions.map((v) => v.from), ['2026-12-14', '2026-12-21']);
+  assert.deepEqual(m.plans.versions[0].days, { 2: [{ session: 'lower' }] });
+  assert.deepEqual(m.weeks.map((w) => w.name), ['Renamed']);
+  const older = mergeBackup({ entries: [], weeks: w2 }, { entries: [], weeks: w1 });
+  assert.equal(older.weeks[0].name, 'Renamed');
+});
+
+test('merge never loses current plans when the backup has none', () => {
+  const m = mergeBackup({ entries: [], habits: [], exports: [], plans: planA(), weeks: weekA() }, parseBackup(JSON.stringify(buildBackup({ entries: [] }, 1))));
+  assert.equal(m.plans.versions.length, 1);
+  assert.equal(m.weeks.length, 1);
+});
+
+test('a bad plans or weeks field is dropped, not fatal', () => {
+  const p = parseBackup(JSON.stringify({ schemaVersion: 2, entries: [], plans: 'junk', weeks: [null, { id: 1 }] }));
+  assert.deepEqual(p.plans, { versions: [] });
+  assert.deepEqual(p.weeks, []);
 });

@@ -1,18 +1,28 @@
 // Backup and restore logic. Pure: no storage, no clock.
 //
-// A backup is plain JSON: { schemaVersion, createdAt, entries, habits, exports }.
+// A backup is plain JSON: { schemaVersion, createdAt, entries, habits, exports, plans?, weeks? }.
+// plans (the weekly plan) and weeks (Saved weeks) are optional and only written when there is something in them; a file that
+// carries them is schemaVersion 2, any other file stays 1. This app reads both, so old backups restore unchanged.
 // Restore never deletes: it merges by id and the newer updatedAt wins, so restoring an old
 // backup on top of newer data cannot lose anything, and restored entries keep exportedAt/exportId.
 
 import { toDateString } from './dates.js';
+import { normalizePlan, hasPlan } from './weekPlan.js';
+import { normalizeWeeks } from './savedWeeks.js';
 
 export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION_PLANS = 2;
 const ENTRY_TYPES = new Set(['habit_check', 'weigh_in', 'guitar', 'lift_set', 'meal', 'note', 'study', 'session']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** Build the backup object from everything saved on the phone. */
-export function buildBackup({ entries = [], habits = [], exports = [] }, now) {
-  return { schemaVersion: SCHEMA_VERSION, createdAt: now, entries, habits, exports };
+export function buildBackup({ entries = [], habits = [], exports = [], plans = null, weeks = [] }, now) {
+  const withPlans = hasPlan(plans);
+  const withWeeks = Array.isArray(weeks) && weeks.length > 0;
+  return {
+    schemaVersion: withPlans || withWeeks ? SCHEMA_VERSION_PLANS : SCHEMA_VERSION, createdAt: now, entries, habits, exports,
+    ...(withPlans ? { plans } : {}), ...(withWeeks ? { weeks } : {}),
+  };
 }
 
 /** life-log-backup-YYYY-MM-DD.json */
@@ -35,8 +45,8 @@ export function parseBackup(text) {
   let b;
   try { b = JSON.parse(text); } catch { throw new Error('That file is not a Life Log backup (not valid JSON).'); }
   if (!b || typeof b !== 'object' || Array.isArray(b)) throw new Error('That file is not a Life Log backup.');
-  if (b.schemaVersion !== SCHEMA_VERSION) {
-    throw new Error(`Unsupported backup version ${b.schemaVersion}. This app reads version ${SCHEMA_VERSION}.`);
+  if (b.schemaVersion !== SCHEMA_VERSION && b.schemaVersion !== SCHEMA_VERSION_PLANS) {
+    throw new Error(`Unsupported backup version ${b.schemaVersion}. This app reads versions ${SCHEMA_VERSION} and ${SCHEMA_VERSION_PLANS}.`);
   }
   if (!Array.isArray(b.entries)) throw new Error('Backup is missing its entries list.');
   b.entries.forEach(checkEntry);
@@ -48,7 +58,8 @@ export function parseBackup(text) {
   exports.forEach((x, i) => {
     if (!x || typeof x.filename !== 'string') throw new Error(`Backup export record ${i + 1} is invalid.`);
   });
-  return { schemaVersion: b.schemaVersion, createdAt: b.createdAt ?? null, entries: b.entries, habits, exports };
+  // Bad plans or weeks are dropped, never fatal: the entries are what matters.
+  return { schemaVersion: b.schemaVersion, createdAt: b.createdAt ?? null, entries: b.entries, habits, exports, plans: normalizePlan(b.plans), weeks: normalizeWeeks(b.weeks) };
 }
 
 /**
@@ -56,6 +67,8 @@ export function parseBackup(text) {
  * - entries: by id; the newer updatedAt wins; a tie keeps the current copy
  * - habits: union by id; current copy wins
  * - exports: union by filename; current copy wins
+ * - plans: plan versions united by start date; current copy wins on the same date
+ * - weeks: Saved weeks by id; the newer updatedAt wins; repeated names and the 30 limit are applied after
  * Nothing that exists now is ever removed.
  */
 export function mergeBackup(current, backup) {
@@ -68,5 +81,12 @@ export function mergeBackup(current, backup) {
   for (const h of backup.habits || []) if (!habits.has(h.id)) habits.set(h.id, h);
   const exports = new Map((current.exports || []).map((x) => [x.filename, x]));
   for (const x of backup.exports || []) if (!exports.has(x.filename)) exports.set(x.filename, x);
-  return { entries: [...entries.values()], habits: [...habits.values()], exports: [...exports.values()] };
+  const versions = new Map(normalizePlan(current.plans).versions.map((v) => [v.from, v]));
+  for (const v of normalizePlan(backup.plans).versions) if (!versions.has(v.from)) versions.set(v.from, v);
+  const weeks = new Map(normalizeWeeks(current.weeks).map((w) => [w.id, w]));
+  for (const w of normalizeWeeks(backup.weeks)) { const have = weeks.get(w.id); if (!have || w.updatedAt > have.updatedAt) weeks.set(w.id, w); }
+  return {
+    entries: [...entries.values()], habits: [...habits.values()], exports: [...exports.values()],
+    plans: normalizePlan({ versions: [...versions.values()] }), weeks: normalizeWeeks([...weeks.values()].sort((a, b) => b.updatedAt - a.updatedAt)),
+  };
 }
