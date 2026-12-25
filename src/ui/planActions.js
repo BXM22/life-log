@@ -8,6 +8,8 @@ import { getWeekPlan, setWeekPlan, commitPlan, daysOf, planApplies, addItem, rem
 import { areasOf, areaDaysOf, setAreaDays, dropAreaIn, renameAreaIn } from '../logic/areaPlan.js';
 import { saveWeek, renameWeek, deleteWeek, weekToApply } from '../logic/savedWeeks.js';
 import { sessionLabel } from './planView.js';
+import { parseFullBrief } from '../logic/brief.js';
+import { setWorkDay } from '../logic/workDays.js';
 
 export function createPlanActions({ state, today, savePlans, saveWeeks, saveFail, inputValue }) {
   state.planWin = false; // the Workout plan page is open (reached from Templates or Settings)
@@ -194,6 +196,13 @@ export function createPlanActions({ state, today, savePlans, saveWeeks, saveFail
       const prev = state.undo?.prevWeeks;
       state.undo = null;
       if (prev && await putWeeks(prev)) state.msg = 'Undone.';
+    },
+
+    // Brief work tasks on weekdays (localStorage only, like the brief's ticks). The same day again clears it.
+    workDay: (el) => {
+      const text = state.brief?.fullText;
+      const full = text ? parseFullBrief(text, today(), Date.now()) : null;
+      try { setWorkDay(localStorage, el.dataset.key, Number(el.dataset.day), full?.ok ? full : null); } catch { /* storage blocked */ }
     },
 
     // Toast Undo: put the plan back exactly as it was (a plan that did not exist before goes back to "no plan").

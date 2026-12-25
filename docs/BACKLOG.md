@@ -88,7 +88,7 @@ Smaller improvements to shipped features, from the design board ideas. Not mocke
 - [ ] F64 First-run picker (Could). Three steps for new installs (goal, theme and mode, done), Skip gives Balanced, Peach, Auto; existing installs get a What's New line; lifelog.appearance added to backup and restore. Needs F62 and F63. Plan in docs/APPEARANCE.md
 - [x] F65 Today polish, direction A (Should). Built 2026-11-22 (checked at 390 px in light and dark during F69; not yet on a phone). Habits move into the peach hero (counted once, on the first screen); workout card gets a Switch button that opens the Workout tab's Switch template sheet (today only, Undo) and Start workout plus Rest day on one row; Sync row and storage note become one outlined notice shown only when needed; Log, Learn and Notes share one panel with action-style empty summaries; Recent is a plain row. Type scale tokens (13, 15, 17, 22, 28, 48; nothing under 13 px), sentence case, no caps overlines, SVG chevrons. Plan in docs/screens/today.md (Planned section), mock-up on the Design canvas board A
 
-- [ ] F66 My schedules and templates (Should). Users build their own weekly schedule for any area and save any schedule as a template. A schedule is planned items on weekdays for one area; a template is a reusable copy not tied to dates, and editing a copy never edits the template. Build in three steps: (1) workouts first: replace the hardcoded SCHEDULE and SCHEDULE_3 in src/logic/template.js with a user-editable weekday map saved with the workout template (Upper/Lower stays the default), plus Save as template; (2) schedules and templates for any area, starter templates (workout, study, guitar, blank) offered per area, Today shows each area's planned items and tapping one opens the log form pre-filled; (3) schedules and templates added to the JSON backup (bump SCHEMA_VERSION) and export and import of one template as a small file. An unlogged planned item shows as Missed on History; pressing it marks it Skipped. F63 layouts stay independent and may only suggest starters. Spec in the F66 section of docs/SPEC.md (screens, wiring, user-centred rules and four open decisions; revised 2026-11-21); mock-ups on the Design canvas page "F66 Schedules". Not built.
+- [x] F66 My schedules and templates (Should). Users build their own weekly schedule for any area and save any schedule as a template. A schedule is planned items on weekdays for one area; a template is a reusable copy not tied to dates, and editing a copy never edits the template. Build in three steps: (1) workouts first: replace the hardcoded SCHEDULE and SCHEDULE_3 in src/logic/template.js with a user-editable weekday map saved with the workout template (Upper/Lower stays the default), plus Save as template; (2) schedules and templates for any area, starter templates (workout, study, guitar, blank) offered per area, Today shows each area's planned items and tapping one opens the log form pre-filled; (3) schedules and templates added to the JSON backup (bump SCHEMA_VERSION) and export and import of one template as a small file. An unlogged planned item shows as Missed on History; pressing it marks it Skipped. F63 layouts stay independent and may only suggest starters. Spec in the F66 section of docs/SPEC.md (screens, wiring, user-centred rules and four open decisions; revised 2026-11-21); mock-ups on the Design canvas page "F66 Schedules". Built 2026-12-22 in five stages as weekly plans with Saved weeks, not a template library: see "As built" in docs/F66-PLAN.md. Skip and Log it on History, starters and sharing a template as a file were not built.
 - [x] F67 Workout tab polish pass (Should). Faster set logging and an easier way to find the next exercise, on top of the shipped F53 layout. Today header has the rest pill, a Next up button and a Done fold; Exercise has Use last, Fill all as, rep chips and a pinned Log set bar; the Rest page has a Next card and a Start after each set switch; History has search and This week, Last week and Earlier chips; the Switch sheet has a Use button; Templates and Edit template have a More actions menu and move up and down buttons. Spec and wiring in the v3 polish pass section of docs/screens/workout.md. Shipped 2026-11-22 on the new lavender, mint, butter and charcoal palette (F69). Differences from the boards: template exercises reorder with up and down buttons, not a drag handle; the dark theme is derived (the boards only had light).
 - [x] F68 Log, Learn and Notes windows in the screen A style (Should). Even spacing (20 px edges and padding, 24 between sections, 16 between fields, 8 label to field and between chips), one header pattern, sentence case, one peach button per window; Log gets meal-type buttons and a saved weigh-in row; Learn gets area and minute chips, type row hidden for Guitar, a clearer More details fold and the area form in place; Notes gets a character count and a Nothing to send state. No data or action changes. Plan in docs/screens/today.md (F68 section), mock-ups on the Design canvas Today page, row "Log, Learn and Notes windows". Approved 2026-11-22
 - [x] F69 App-wide palette (Should). Lavender `#EEDEF6`, mint `#CCE5E3`, butter `#FEE1B6`, charcoal `#2F2F2F` on a cream `#FFF6E3` background, applied through the tokens in `forma.css` for light and dark; the old peach tokens are gone. Dark values are derived (purple-charcoal `#17141C`, butter primary button). Contrast checked at 4.5:1 for text and about 3:1 for control borders. Shipped 2026-11-22.
@@ -111,10 +111,10 @@ To-do list for the two designs settled on 2026-11-21. Each group ships on its ow
 
 - [x] F65: does `state.wSession` (the picked workout) reset the next day? No; now day-scoped with `wSessionDay`, cleared on tab change
 - [x] F65: can the Workout Switch template sheet open over the Today tab as-is? Yes through `sheetLayer`, after rows moved to `wSessionPick`
-- [ ] F66: how a planned item counts as done (any session in that area that day, or a `planItemId` link on the session)
-- [ ] F66: snapshot per date or versioned plans with a start date, so edits start today
-- [ ] F66: do auto-saved old plans count toward the 30-template limit, or go in a separate Earlier plans group?
-- [ ] F66: ticking a No target item logs a session with no minutes, or asks for minutes?
+- [x] F66: how a planned item counts as done: derived from logged entries (a live working set with that session, or a live session entry in that area that day), nothing stored
+- [x] F66: snapshot per date or versioned plans: versions with a start date, edits start today
+- [x] F66: auto-saved old plans: not built; start-dated versions keep the history
+- [x] F66: ticking a No target item: it opens the Learn form pre-filled; one-tap log only when a target exists
 
 ### F65 Today polish, direction A
 
@@ -130,31 +130,18 @@ To-do list for the two designs settled on 2026-11-21. Each group ships on its ow
 - [x] Tests pass (334)
 - [ ] Check by eye: the F49 screen flow still works, light and dark both readable (dark fix for the hero rows is in, unverified on a device)
 
-### F66 step 1: Workout plan
+### F66 weekly plans (built 2026-12-22)
 
-- [ ] User-editable weekday map for the Workout area, saved with the workout template (Upper/Lower stays the default); replaces `SCHEDULE` and `SCHEDULE_3`
-- [ ] Plan editor screen for Workout (compact empty days, "Changes start today" note, Clear plan with confirm and Undo)
-- [ ] Add a planned item sheet with the workout session picker
-- [ ] Save as template sheet; Template screen; Use a template sheet with "Save the old plan first"
-- [ ] Today workout card and Switch sheet read the plan ("from your plan", Planned tag)
-- [ ] Replace Settings > Lifting days per week with a link to the Workout plan editor; migrate the stored 3 or 4 into the plan (the row now lives in the Settings v2 Training group, `setPlanDays`)
-- [ ] Ways in: Workout > Templates and tags > Weekly plan, Settings > Weekly plans
+Details and commits: "As built" in docs/F66-PLAN.md.
 
-### F66 step 2: Any area
-
-- [ ] Plans and templates for every area; Weekly plans home (week strip, day panel, Plans by area, Saved templates)
-- [ ] Ready-made starters per area with a Suggested pick; Start a plan sheet with week previews
-- [ ] Add a planned item for Learn areas: recent focuses, minute chips, goal hint, Weekdays and Every day, day count on the button
-- [ ] Today > Planned today: tick logs the planned amount with Undo; Adjust opens Learn pre-filled (add a Learn pre-fill entry point)
-- [ ] History > Planned this week grid and Not logged list (Log it, Skip, Undo skip); per-day plan snapshots (goes in the History v2 This week card, `weekPanel.js`; F71 skipped the dashed ring for this reason)
-- [ ] Learn > My areas > Edit area > Weekly plan row
-- [ ] Tests for plan logic: done matching, skips, edits starting today, template copies staying independent
-
-### F66 step 3: Backup and sharing
-
-- [ ] Plans and templates in the JSON backup (bump SCHEMA_VERSION, merge by id, newest updatedAt wins); also templates and rest timer defaults, which the Sync v2 Backup page says are not included yet
-- [ ] Share a template as a file and import a template file
-- [ ] Update docs/SPEC.md F66 status, the screen docs and the CHANGELOG
+- [x] Stage 1: Workout plan (editor, Start a plan, Clear plan with Undo, Today and Workout read it; Settings lifting days stays until a plan exists)
+- [x] Stage 2: Learn-area plans (one item per area per day, Planned today block on Learn, planned line on the Today Learn row)
+- [x] Stage 3: History "Planned, not logged" list and "Not on this phone" for wiped days
+- [x] Stage 4: Saved weeks (save, use, rename, delete, 30 limit) and read-only Work to-dos
+- [x] Stage 5: plans and Saved weeks in the JSON backup (schemaVersion 2, still reads 1)
+- [ ] Skip and Log it on History (needs the Learn form to take a date)
+- [ ] Check by eye: Light theme, 320 px and a real phone
+- [ ] Share a Saved week as a file (not planned yet)
 
 ## Update 2026-11-22: Log, Learn and Notes windows (F68)
 

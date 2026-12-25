@@ -1,8 +1,8 @@
-# F66 Weekly plans: plan (Part 1 only)
+# F66 Weekly plans: plan and as-built
 
-Status: planning. No app code, tests, styles or stored data were changed. Baseline when this was written: clean `git status` on `feat/expedition-v2`, `npm test` 500 of 500 passing.
+Status: **built in five stages, shipped 2026-12-22** (see "As built" at the end). The text before that section is the Part 1 review written before the build; where it differs from "As built", "As built" is right. Baseline when Part 1 was written: `npm test` 500 of 500 passing.
 
-Parts 2 (mockup match) and 3 (staged build plan) are **not written**: `docs/expedition-v2/weekly-plans.md` and the Weekly plans screens do not exist yet. This file covers Part 1 only: do the changes make sense, and the ten conflicts.
+Parts 2 (mockup match) and 3 (staged build plan) were never written, because the mockups never existed. The build followed the Part 1 decisions and the stages listed under "As built".
 
 ## Facts from the code that drive the verdicts
 
@@ -105,17 +105,29 @@ Rule applied: keep every shipped feature that still does a job nothing else does
 | "Mark done on finish" | **Not built**; done is derived | One source of truth. |
 | Auto-saved old plans | **Not built**; start-dated versions keep history | Avoids a second history store and the 30 limit question. |
 
-### Backlog and spec lines this makes stale
+## As built
 
-Edit these when the build starts (not done now, because this session only writes this file):
+Five stages, each its own commit on `main`. Tests went from 500 to 546.
 
-- `docs/BACKLOG.md` F66 step 1: "Replace Settings > Lifting days per week with a link": change to "replace once a plan exists".
-- `docs/BACKLOG.md` F66 step 2: "Today > Planned today" becomes "a planned line on the Learn row"; "History > Planned this week grid" becomes "planned marks on the week card plus a Not logged list".
-- `docs/BACKLOG.md` "Decide first": tick all four F66 questions; "snapshot per date" is answered as start-dated versions.
-- `docs/SPEC.md` F66: add "Saved weeks", one item per area per day, and the wiped-through rule.
+| Stage | Commit | What shipped |
+| --- | --- | --- |
+| 1 Workout plan | `85ac001` | `src/logic/weekPlan.js` (start-dated versions, `plannedSessionFor`), Weekly plan page (Workout > Templates > Weekly plan), Start a plan, Clear plan with Undo, Today and Workout read the plan, `shownSessionId` so both tabs agree |
+| 2 Learn areas | `4c8c35e` | `src/logic/areaPlan.js`; one item per area per day (day, minutes, note); a "Planned today" block on Learn with one-tap log (when a target exists) or Adjust, which opens the Learn form pre-filled; a planned line on the Today Learn row; renaming or deleting an area rewrites the plan |
+| 3 History | `323caca` | `src/logic/notLogged.js`; a "Planned, not logged" list under the week card's habit grid; days on or before `wipedThrough` read "Not on this phone" |
+| 4 Saved weeks and work to-dos | `ad64afb` | `src/logic/savedWeeks.js`; More > Save this week and Saved weeks (use, rename, delete, each with Undo, max 30, unique names); a read-only Work to-dos block from the cached morning brief |
+| 5 Backup | `d4360c3` | `plans` and `weeks` as optional backup fields; schemaVersion 2 only when present; restore merges and never removes |
 
-## Not done
+Storage: `retained_stats` keys `plans` and `weeks`, so Wipe never touches them. Done is always derived from logged entries, never stored.
 
-- Part 2 (mockup match, Light and Dark, side-by-side checks) and Part 3 (data shape, screen map, stages, tests, undo, risks): blocked on the missing mockups.
-- The fresh-subagent review of the plan: skipped, because only Part 1 exists. Run it once Part 3 is written.
-- I did not run the app with demo data. The Part 1 verdicts come from reading the code.
+### Differences from the Part 1 plan and the old spec
+
+- **No template library, starters, area-by-area plan editors, Share as a file, or Settings > Weekly plans row.** The plan page is one page (Workout section, Learn areas section, Work to-dos). The way in is Workout > Templates > Weekly plan.
+- **"Template" is not used for plans.** Saved copies are Saved weeks. A Saved week keeps the Workout days and Learn-area items together, not one area at a time.
+- **Using a Saved week starts today** and never edits earlier days. A saved area that no longer exists in Learn is skipped, with a note.
+- **Not built:** Skip and Log it on History (the Learn form always logs for today, so past-day logging needs a date field first), Planned today list above habits, plan link in the Switch sheet, weekly review line, mark done on finish, auto-saved old plans.
+- **Work to-dos** come from the Dropbox morning brief and nothing is written back to Dropbox. Each task has Mon to Sun chips on the plan page; Today's work shows a "Planned for today" block for the chosen weekday. Matched by task text and saved in localStorage (`lifelog.workDays`) on this phone only, so they are not in backups. A task the brief stops listing drops off.
+- **Settings > Lifting days per week** stays until a plan exists, then the plan wins.
+
+### Not checked
+
+Light theme on the Saved weeks and Learn-area sheets, 320 px width, and a real phone. Everything was checked at 390 px in Dark with demo data in a clean browser profile.

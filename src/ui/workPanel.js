@@ -17,6 +17,24 @@ const chip = (text) => (text ? `<span class="tw-chip">${esc(text)}</span>` : '')
 const sec = (title, body) => (body ? `<div class="tw-sec"><h4 class="tw-sub">${esc(title)}</h4>${body}</div>` : '');
 const list = (items) => (items.length ? `<ul class="tw-list">${items.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '');
 
+import { loadWorkDays, plannedWorkFor } from '../logic/workDays.js';
+import { weekdayOf } from '../logic/weekPlan.js';
+
+/** Tasks the user put on today's weekday on the Weekly plan page. Same tick keys as the cards, so ticking one ticks both. */
+function plannedBlock(full, today, checks) {
+  let map = {};
+  try { map = loadWorkDays(localStorage); } catch { /* storage blocked */ }
+  const items = plannedWorkFor(full, map, weekdayOf(today));
+  if (!items.length) return '';
+  const rows = items.map((x) => {
+    const key = checkKey(full.forDate, x.card, x.index);
+    const on = checks[key] === true;
+    return `<button type="button" class="tw-check" role="checkbox" aria-checked="${on}" data-action="briefCheck" data-key="${esc(key)}">
+      <span class="tw-box" aria-hidden="true"></span><span class="tw-ctext"><span class="tw-short">${esc(x.item.short || x.item.task)}</span><span class="tw-why">${x.card === 'vrs' ? 'VRS' : 'Kumio'}</span></span></button>`;
+  }).join('');
+  return `<section class="tw-card" aria-label="Planned for today"><p class="tw-kicker">Planned for today</p><div class="tw-checks">${rows}</div></section>`;
+}
+
 const readChecks = () => {
   try { return loadChecks(localStorage); } catch { return {}; }
 };
@@ -117,6 +135,7 @@ export function workPanelHtml(state, {
     <header class="tw-head"><h2 class="tw-name">Today's work</h2>${full.updatedText ? `<span class="tw-updated">${esc(full.updatedText)}</span>` : ''}</header>
     ${full.stale && full.staleText ? `<p class="tw-stale" role="note">${esc(full.staleText)}</p>` : ''}
     ${b.error ? `<p class="tw-stale">${esc(b.error)}</p>` : ''}
+    ${plannedBlock(full, today, checks)}
     ${cards ? `<div class="tw-grid">${cards}</div>` : ''}
     ${inboxCard(full.inbox, b.inboxOpen === true)}
     <p class="tw-note">Ticks here are only for today. They never go into your log or exports.</p>

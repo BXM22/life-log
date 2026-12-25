@@ -419,11 +419,24 @@ There are 17 must-have features: 11 Must-M1 (v1) and 6 Must-M2. Everything else 
 | F31 | 3-day and 4-day schedule switch | Workouts | Should | M2 |
 | F32 | Calisthenics blocks and BJJ done check | Workouts | Should | M2 |
 | F33 | Weekly export reminder (banner on Today, plus a notification where supported) | Core | Should | M2 |
-| F66 | My schedules and templates: own weekly schedule for any area, save as template (proposed, see F66 section) | Core | Should | M5 |
+| F66 | Weekly plans: own weekly plan for Workout and Learn areas, Saved weeks (built 2026-12-22, see F66 section) | Core | Should | M5 |
 
-### F66 My schedules and templates (proposed)
+### F66 Weekly plans
 
-Status: not built. Features F34 to F65 are tracked in docs/BACKLOG.md; F66 gets a section here because it adds a data concept.
+Status: **built 2026-12-22** in five stages. The shipped design is the "As built" box below; the older text after it is the original proposal, kept for the reasoning, and is superseded where it differs. Features F34 to F65 are tracked in docs/BACKLOG.md; F66 gets a section here because it adds a data concept.
+
+**As built.**
+
+- A plan is a list of versions, each with a start date: `{ versions: [{ from, days, areas }] }`. A date uses the newest version that started on or before it, so a change always starts today and earlier days keep what was planned then. Stored in `retained_stats` key `plans`, so Wipe never removes it.
+- Workout `days` maps weekday (0 = Sunday) to sessions. Learn `areas` maps an area name to weekdays with minutes and a note. One planned item per area per day. With no plan, Workout behaves as before. Once a plan exists it beats "Set active".
+- "Done" is derived from logged entries, never stored. A planned past day with nothing logged shows under "Planned, not logged" on History; days on or before `wipedThrough` show "Not on this phone".
+- "Saved weeks" (not "templates") are named copies of the Workout days and Learn-area items, up to 30 with unique names, stored in `retained_stats` key `weeks`. Using one starts today, with Undo; an area that no longer exists in Learn is skipped with a note.
+- The plan page also shows the Next up work tasks from the morning brief. Each can be put on a weekday (saved on this phone only, matched by task text, `lifelog.workDays`); Today's work then shows it under "Planned for today" on that day. Nothing is written back to Dropbox.
+- Backup: optional `plans` and `weeks` fields, schemaVersion 2 only when present; the app reads 1 and 2. Restore merges plan versions by start date and weeks by id (newer wins) and never removes either.
+- Not built: starters, a template library, per-area editors, Share as a file, Skip and Log it on History, Planned today above habits.
+- Files: `src/logic/weekPlan.js`, `areaPlan.js`, `notLogged.js`, `savedWeeks.js`, `src/ui/planView.js`, `planAreaView.js`, `planWeeksView.js`, `planActions.js`. Tests: `weekPlan`, `areaPlan`, `notLogged`, `savedWeeks`, `backup`.
+
+**Original proposal (superseded where it differs).**
 
 **Why.** The weekly workout schedule is hardcoded (SCHEDULE and SCHEDULE_3 in src/logic/template.js) and study areas have no schedule. Anyone should be able to plan their own week for workouts, study topics or any area, and reuse a plan as a template.
 

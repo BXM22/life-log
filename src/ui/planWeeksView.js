@@ -8,6 +8,11 @@ import { esc } from './format.js';
 import { frame, sheetHead } from './planAreaView.js';
 import { weekSummary, MAX_WEEK_NAME } from '../logic/savedWeeks.js';
 import { parseFullBrief } from '../logic/brief.js';
+import { WEEK_ORDER, DAY_NAMES } from '../logic/weekPlan.js';
+import { loadWorkDays, workKey } from '../logic/workDays.js';
+
+const LETTERS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']; // by weekday, 0 = Sunday
+const readDays = () => { try { return loadWorkDays(localStorage); } catch { return {}; } };
 
 export function saveWeekSheet(state) {
   const renaming = Boolean(state.planWeekId);
@@ -39,6 +44,14 @@ export function workTodos(state, day) {
   if (!b.ok) return `${head}<p class="wp-sub2">Your work to-dos come from the morning brief in Dropbox. Connect Dropbox and tap Sync now on Today to see them here.</p>`;
   const groups = [['Kumio', b.kumio?.nextUp], ['VRS', b.vrs?.nextUp]].filter(([, l]) => l?.length);
   if (!groups.length) return `${head}<p class="wp-sub2">Nothing in Next up in today's brief.</p>`;
-  const body = groups.map(([name, items]) => `<div class="wp-work"><b>${name}</b><ul>${items.map((n) => `<li>${esc(n.short || n.task)}${n.blocked ? ' <span class="wp-blocked">Blocked</span>' : ''}</li>`).join('')}</ul></div>`).join('');
-  return `${head}<p class="wp-sub2">From your morning brief${b.stale ? ' (older brief)' : ''}. Tick them off on Today.</p>${body}`;
+  const days = readDays();
+  const chips = (card, n) => {
+    const key = workKey(card, n.task);
+    return `<div class="wp-chips" role="group" aria-label="Plan ${esc(n.short || n.task)} for a day">${WEEK_ORDER.map((d) => {
+      const on = days[key] === d;
+      return `<button class="wp-chip${on ? ' on' : ''}" data-action="workDay" data-key="${esc(key)}" data-day="${d}" aria-pressed="${on}" aria-label="${DAY_NAMES[d]}">${LETTERS[d]}</button>`;
+    }).join('')}</div>`;
+  };
+  const body = groups.map(([name, items]) => `<div class="wp-work"><b>${name}</b><ul>${items.map((n) => `<li><span>${esc(n.short || n.task)}${n.blocked ? ' <span class="wp-blocked">Blocked</span>' : ''}</span>${chips(name.toLowerCase(), n)}</li>`).join('')}</ul></div>`).join('');
+  return `${head}<p class="wp-sub2">From your morning brief${b.stale ? ' (older brief)' : ''}. Pick a day and it shows in Today's work on that day. Tick it off there.</p>${body}`;
 }

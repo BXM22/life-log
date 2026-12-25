@@ -87,3 +87,6 @@
 .wp-work ul { margin: 6px 0 0; padding-left: 18px; }
 .wp-work li { margin: 4px 0; font-size: 15px; line-height: 21px; overflow-wrap: anywhere; }
 .wp-blocked { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--shade); color: var(--ink); font-size: 13px; font-weight: 700; }
+.wp-work li { display: flex; flex-direction: column; gap: 6px; margin: 10px 0; list-style: none; }
+.wp-work ul { padding-left: 0; }
+.wp-work .wp-chips { flex-wrap: wrap; }
