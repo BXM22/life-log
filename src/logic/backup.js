@@ -1,27 +1,38 @@
 // Backup and restore logic. Pure: no storage, no clock.
 //
-// A backup is plain JSON: { schemaVersion, createdAt, entries, habits, exports, plans?, weeks? }.
+// A backup is plain JSON: { schemaVersion, createdAt, entries, habits, exports, plans?, weeks?, appearance? }.
 // plans (the weekly plan) and weeks (Saved weeks) are optional and only written when there is something in them; a file that
 // carries them is schemaVersion 2, any other file stays 1. This app reads both, so old backups restore unchanged.
+// appearance (palette, Today goal and layout) is written only when it differs from the default. It does not raise the version,
+// because an older app ignores keys it does not know.
 // Restore never deletes: it merges by id and the newer updatedAt wins, so restoring an old
 // backup on top of newer data cannot lose anything, and restored entries keep exportedAt/exportId.
 
 import { toDateString } from './dates.js';
 import { normalizePlan, hasPlan } from './weekPlan.js';
 import { normalizeWeeks } from './savedWeeks.js';
+import { normalizeAppearance } from './appearance.js';
 
 export const SCHEMA_VERSION = 1;
 export const SCHEMA_VERSION_PLANS = 2;
 const ENTRY_TYPES = new Set(['habit_check', 'weigh_in', 'guitar', 'lift_set', 'meal', 'note', 'study', 'session']);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** The palette, goal and layout someone chose, or null when all three are still the default (or the value is unusable). */
+export function chosenAppearance(raw) {
+  const { palette, goal, layout } = normalizeAppearance(raw);
+  const def = normalizeAppearance(null);
+  return palette === def.palette && goal === def.goal && layout === def.layout ? null : { palette, goal, layout };
+}
+
 /** Build the backup object from everything saved on the phone. */
-export function buildBackup({ entries = [], habits = [], exports = [], plans = null, weeks = [] }, now) {
+export function buildBackup({ entries = [], habits = [], exports = [], plans = null, weeks = [], appearance = null }, now) {
+  const look = chosenAppearance(appearance);
   const withPlans = hasPlan(plans);
   const withWeeks = Array.isArray(weeks) && weeks.length > 0;
   return {
     schemaVersion: withPlans || withWeeks ? SCHEMA_VERSION_PLANS : SCHEMA_VERSION, createdAt: now, entries, habits, exports,
-    ...(withPlans ? { plans } : {}), ...(withWeeks ? { weeks } : {}),
+    ...(withPlans ? { plans } : {}), ...(withWeeks ? { weeks } : {}), ...(look ? { appearance: look } : {}),
   };
 }
 
@@ -58,17 +69,18 @@ export function parseBackup(text) {
   exports.forEach((x, i) => {
     if (!x || typeof x.filename !== 'string') throw new Error(`Backup export record ${i + 1} is invalid.`);
   });
-  // Bad plans or weeks are dropped, never fatal: the entries are what matters.
-  return { schemaVersion: b.schemaVersion, createdAt: b.createdAt ?? null, entries: b.entries, habits, exports, plans: normalizePlan(b.plans), weeks: normalizeWeeks(b.weeks) };
+  // Bad plans, weeks or appearance are dropped, never fatal: the entries are what matters.
+  return { schemaVersion: b.schemaVersion, createdAt: b.createdAt ?? null, entries: b.entries, habits, exports, plans: normalizePlan(b.plans), weeks: normalizeWeeks(b.weeks), appearance: chosenAppearance(b.appearance) };
 }
 
 /**
- * Merge a parsed backup into the current data. Returns new { entries, habits, exports }.
+ * Merge a parsed backup into the current data. Returns new { entries, habits, exports, plans, weeks, appearance }.
  * - entries: by id; the newer updatedAt wins; a tie keeps the current copy
  * - habits: union by id; current copy wins
  * - exports: union by filename; current copy wins
  * - plans: plan versions united by start date; current copy wins on the same date
  * - weeks: Saved weeks by id; the newer updatedAt wins; repeated names and the 30 limit are applied after
+ * - appearance: the backup's look applies only when this phone still has the default palette, goal and layout; onboarded is always true after a restore
  * Nothing that exists now is ever removed.
  */
 export function mergeBackup(current, backup) {
@@ -88,5 +100,6 @@ export function mergeBackup(current, backup) {
   return {
     entries: [...entries.values()], habits: [...habits.values()], exports: [...exports.values()],
     plans: normalizePlan({ versions: [...versions.values()] }), weeks: normalizeWeeks([...weeks.values()].sort((a, b) => b.updatedAt - a.updatedAt)),
+    appearance: { ...normalizeAppearance(chosenAppearance(current.appearance) || chosenAppearance(backup.appearance)), onboarded: true },
   };
 }

@@ -111,3 +111,31 @@ test('stGoSync leaves settings for the Sync tab', () => {
   assert.equal(state.tab, 'export');
   assert.equal(state.stPage, null);
 });
+
+test('appearance: palettes are radios, goal buttons call setGoal, layout row shows the goal or Custom', () => {
+  let html = settingsView(base()); // no state.appearance yet: defaults
+  assert.equal((html.match(/data-action="setPalette"/g) || []).length, 5);
+  assert.match(html, /role="radio" data-action="setPalette" value="expedition" aria-checked="true" tabindex="0"/);
+  assert.match(html, /role="radio" data-action="setPalette" value="sage" aria-checked="false" tabindex="-1"/);
+  assert.match(html, /data-action="setGoal" value="balanced" aria-checked="true"/);
+  assert.match(html, /data-page="layout".*?class="st-val">Balanced</);
+  html = settingsView(base({ appearance: { palette: 'mono', goal: 'learning', layout: { order: ['log'], hidden: [] }, onboarded: true } }));
+  assert.match(html, /data-action="setPalette" value="mono" aria-checked="true"/);
+  assert.match(html, /data-action="setGoal" value="learning" aria-checked="true"/);
+  assert.match(html, /data-page="layout".*?class="st-val">Custom</);
+});
+
+test('setPalette keeps the other choices, syncs the theme and ignores unknown ids; stOpen accepts layout', () => {
+  const state = base({ appearance: { palette: 'expedition', goal: 'habits', layout: null, onboarded: true } });
+  let synced = 0;
+  const a = createSettingsActions({ state, syncTheme: () => { synced += 1; } });
+  a.setPalette({ value: 'lavender' });
+  a.setPalette({ value: 'nope' });
+  assert.deepEqual(state.appearance, { palette: 'lavender', goal: 'habits', layout: null, onboarded: true });
+  assert.equal(synced, 1);
+  const bare = base();
+  createSettingsActions({ state: bare }).setPalette({ value: 'sage' });
+  assert.equal(bare.appearance.palette, 'sage');
+  a.stOpen({ dataset: { page: 'layout' } });
+  assert.equal(state.stPage, 'layout');
+});

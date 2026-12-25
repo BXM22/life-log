@@ -57,3 +57,21 @@ test('watchSystemTheme: no-ops unless theme is system; unsubscribes cleanly', ()
   stop();
   assert.equal(removed, 1);
 });
+
+test('applyTheme: palette sets data-palette and its bar color; expedition and unknown ids remove it', () => {
+  let color = null;
+  const doc = {
+    documentElement: { dataset: {}, style: {} },
+    querySelector: (sel) => (sel.includes('theme-color') ? { setAttribute: (_k, v) => { color = v; } } : null),
+  };
+  applyTheme('dark', doc, null, 'ocean');
+  assert.equal(doc.documentElement.dataset.palette, 'ocean');
+  assert.equal(doc.documentElement.dataset.theme, 'dark');
+  assert.equal(color, '#23343E');
+  applyTheme('light', doc, null, 'nope');
+  assert.equal('palette' in doc.documentElement.dataset, false);
+  assert.equal(color, THEME_COLORS.light);
+  applyTheme('light', doc, null, 'sage');
+  applyTheme('light', doc, null);
+  assert.equal('palette' in doc.documentElement.dataset, false);
+});

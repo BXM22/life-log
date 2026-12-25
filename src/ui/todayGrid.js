@@ -1,5 +1,5 @@
-// TODAY top row (Morning Brief layout): Readiness hero, Body & practice, Habits, Sync.
-//   html:    todayGridHtml(state, { day, now })
+// TODAY cards: Habits (with the Readiness ring and weather), Body & practice, Sync. todayView.js puts them in layout order.
+//   html:    habitsCard(state, day), bodyCard(state, day), syncCard(state, now) ('' when nothing waits)
 //   actions: toggleHabit, openManageHabits, syncNow (existing handlers; no new actions)
 //   styles:  src/styles/today-grid.css (all classes start with .tg-)
 
@@ -17,8 +17,6 @@ function toDate(iso) {
   return new Date(y, (m || 1) - 1, d || 1, 12);
 }
 
-/** "Monday, Dec 7" */
-export const longDate = (iso) => toDate(iso).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 /** "Dec 7" */
 const shortDate = (iso) => toDate(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 /** "Mon" */
@@ -38,7 +36,7 @@ export function weatherLine(w) {
   return parts.join(' · ');
 }
 
-function ring(pct, size = 64) {
+function ring(pct, size = 36) {
   const r = 26;
   const c = 2 * Math.PI * r;
   const p = Math.max(0, Math.min(100, num(pct) ?? 0));
@@ -50,27 +48,11 @@ function ring(pct, size = 64) {
   </svg>`;
 }
 
-function heroCard(state, day) {
-  const { done = 0, total = 0, pct = 0 } = habitShare(state.entries, state.habits, day) || {};
-  const wx = weatherLine(state.briefWeather);
-  const label = total ? `${done} of ${total} habits done` : 'No habits yet';
-  return `<section class="tg-card tg-hero" aria-label="Readiness">
-    ${kicker('Readiness')}
-    <h2 class="tg-title">${esc(longDate(day))}</h2>
-    <div class="tg-ring-row" role="img" aria-label="${esc(label)}">
-      ${ring(pct)}
-      <div class="tg-ring-txt"><span class="tg-ring-pct">${Math.round(num(pct) ?? 0)}%</span>
-        <span class="tg-ring-sub">${total ? `${done}/${total} habits` : 'No habits yet'}</span></div>
-    </div>
-    ${wx ? `<p class="tg-wx">${esc(wx)}</p>` : ''}
-  </section>`;
-}
-
 function stat(k, v, s) {
   return `<div class="tg-stat"><span class="tg-stat-k">${esc(k)}</span><span class="tg-stat-v">${esc(v)}</span>${s ? `<span class="tg-stat-s">${esc(s)}</span>` : ''}</div>`;
 }
 
-function bodyCard(state, day) {
+export function bodyCard(state, day) {
   const b = bodyStats(state.entries, day, state.stats) || {};
   const goal = num(b.goal) ?? 170;
   const toGoal = num(b.toGoal);
@@ -101,7 +83,7 @@ function dots(state, habit, day) {
   return `<span class="tg-dots" role="group" aria-label="${esc(`${habit.name}, last 7 days`)}">${items}</span>`;
 }
 
-function habitsCard(state, day) {
+export function habitsCard(state, day) {
   const manage = `<button class="tg-manage" data-action="openManageHabits"><span>Manage habits</span>${chevronRight}</button>`;
   if (!state.habits.length) {
     return `<section class="tg-card tg-habits" aria-label="Habits">${kicker('Habits')}
@@ -119,26 +101,20 @@ function habitsCard(state, day) {
   const { done = 0, total = 0, pct = 0 } = habitShare(state.entries, state.habits, day) || {};
   const wx = weatherLine(state.briefWeather);
   return `<section class="tg-card tg-habits" aria-label="Habits">${kicker('Habits')}
-    <div class="tg-habhead"><span class="tg-mini" role="img" aria-label="${esc(`${Math.round(num(pct) ?? 0)} percent of habits done`)}">${ring(pct, 36)}</span>
+    <div class="tg-habhead"><span class="tg-mini" role="img" aria-label="${esc(`${Math.round(num(pct) ?? 0)} percent of habits done`)}">${ring(pct)}</span>
       <h2 class="tg-title">${done} of ${total} done</h2>${wx ? `<span class="tg-wx tg-wx-in">${esc(wx)}</span>` : ''}</div>
     <ul class="tg-habit-list">${rows}</ul>${manage}</section>`;
 }
 
-function syncCard(state, now) {
+/** Shows only when something is waiting to be exported. */
+export function syncCard(state, now) {
   const s = syncStats({ entries: state.entries, lastExportAt: state.lastExportAt, now }) || {};
   const n = num(s.unexportedDays) ?? 0;
-  const pending = n > 0 ? `${n} ${n === 1 ? 'day' : 'days'} not exported` : 'Everything exported';
-  return `<section class="tg-card tg-sync${n > 0 ? '' : ' is-idle'}" aria-label="Sync">
+  if (n <= 0) return '';
+  return `<section class="tg-card tg-sync" aria-label="Sync">
     ${kicker('Sync')}
     <h2 class="tg-title">${esc(s.agoText || 'Never synced')}</h2>
-    <p class="tg-sync-n${n > 0 ? ' is-pending' : ''}">${esc(pending)}</p>
+    <p class="tg-sync-n is-pending">${n} ${n === 1 ? 'day' : 'days'} not exported</p>
     <button class="btn" data-action="syncNow">Sync now</button>
   </section>`;
-}
-
-/** The four-card top row of the Today tab. `day` is the logical ISO date, `now` is ms. */
-export function todayGridHtml(state, { day, now } = {}) {
-  const s = { ...state, entries: state?.entries || [], habits: state?.habits || [] };
-  const t = now ?? Date.now();
-  return `<div class="tg-grid">${heroCard(s, day)}${bodyCard(s, day)}${habitsCard(s, day)}${syncCard(s, t)}</div>`;
 }

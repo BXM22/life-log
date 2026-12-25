@@ -144,3 +144,4 @@ html:has(.win-learn-timer) { --topfill: #0D0807; }
 .today-top .syncchip, .today-top .syncchip * { white-space: nowrap; }
 .today-top .syncchip { width: max-content; font-size: 12.5px; padding-left: 10px; padding-right: 10px; gap: 6px; }
 .today-top .syncchip > * { flex: none; }
+@media (max-width: 350px) { .today-top .syncchip { white-space: normal; text-align: left; } } /* 320 px phones: two lines, not spilling out */

@@ -2,6 +2,7 @@
 // these into its action table. State used: state.quick, state.sections.
 
 import { buildQuickEntry, QUICK_FIELDS, NEW_AREA } from '../logic/quickAdd.js';
+import { layoutFor } from '../logic/goals.js';
 import { addArea } from '../logic/areas.js';
 import { workoutContext } from './workoutNavActions.js';
 import { currentIndex } from './workoutToday.js';
@@ -29,7 +30,8 @@ export function createTodayActions({ state, saveEntries, saveFail, inputValue, t
       state.sections = { ...(state.sections || {}), [k]: !(state.sections || {})[k] };
     },
 
-    openQuick: () => { state.quick = { kind: 'weight', draft: {} }; state.msg = ''; },
+    // Opens on the kind the goal logs most (Balanced: weight).
+    openQuick: () => { state.quick = { kind: layoutFor(state.appearance).quick, draft: {} }; state.msg = ''; },
     closeQuick: () => { state.quick = null; },
     quickKind: (el) => { state.quick = { kind: el.dataset.kind, draft: {} }; },
     // Session form helpers: keep what is typed, then change one thing and re-render.

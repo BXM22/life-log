@@ -5,7 +5,8 @@
 //         weightPage(state, today)         the Weight page (state.histWin === 'weight')
 //         streaksPanel(state, today)       Streaks card (current and best per habit)
 //         weightSpark(state, today)        tiny sparkline for the Weight row on the root ('' when no data)
-//   actions used: hvEditWeigh data-id (historyActions.js), closeHistWin (app.js)
+//   actions used: hvEditWeigh data-id, nlLog, nlSkip, nlUnskip (historyActions.js), closeHistWin (app.js)
+//   Planned, not logged rows are styled in src/styles/expedition-tempo.css (.nl-*)
 
 import { weekDates, habitGrid, weightTrend, GOAL_WEIGHT } from '../logic/weekView.js';
 import { allStreaks } from '../logic/streaks.js';
@@ -34,12 +35,24 @@ export function gapText(latest) {
   return `${fmt1(Math.abs(gap))} lb ${gap > 0 ? 'above' : 'below'} your ${GOAL_WEIGHT} lb goal`;
 }
 
+const NL_WORD = { wiped: 'Not on this phone', skipped: 'Skipped', notlogged: 'Not logged' };
+
+/** One planned item: Learn areas can be logged late or skipped, workouts only skipped. A wiped day has no actions. */
+function notLoggedRow(x) {
+  const at = new Date(`${x.date}T12:00:00`);
+  const name = `${x.label}, ${at.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`;
+  const btn = (action, text, data) => `<button class="nl-btn" data-action="${action}" data-date="${x.date}"${data} aria-label="${text}: ${esc(name)}">${text}</button>`;
+  const id = ` data-kind="${x.kind}" data-label="${esc(x.label)}"`;
+  const btns = x.status === 'skipped' ? btn('nlUnskip', 'Undo skip', id)
+    : x.status === 'notlogged' ? `${x.kind === 'area' ? btn('nlLog', 'Log it', ` data-area="${esc(x.label)}" data-min="${x.minutes ?? ''}"`) : ''}${btn('nlSkip', 'Skip', id)}` : '';
+  return `<li class="hv-nl-row nl-row"><span class="hv-nl-d">${esc(at.toLocaleDateString('en-US', { weekday: 'short' }))}</span><span class="nl-t"><b>${esc(x.label)}</b><small>${NL_WORD[x.status]}</small></span>${btns ? `<span class="nl-btns">${btns}</span>` : ''}</li>`;
+}
+
 /** F66: planned items from earlier days this week with nothing logged. '' when there are none. */
 function notLoggedBlock(state, dates, today) {
-  const list = notLoggedFor(getWeekPlan(), state.entries, dates, today, state.stats?.wipedThrough ?? null);
+  const list = notLoggedFor(getWeekPlan(), state.entries, dates, today, state.stats?.wipedThrough ?? null, state.planSkips ?? []);
   if (!list.length) return '';
-  const rows = list.map((x) => `<li class="hv-nl-row"><span class="hv-nl-d">${esc(new Date(`${x.date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short' }))}</span><span class="hv-nl-t">${esc(x.label)}</span><span class="hv-nl-s">${x.status === 'wiped' ? 'Not on this phone' : 'Not logged'}</span></li>`).join('');
-  return `<h4 class="hv-nl-h">Planned, not logged</h4><ul class="hv-nl">${rows}</ul>`;
+  return `<h4 class="hv-nl-h">Planned, not logged</h4><ul class="hv-nl">${list.map(notLoggedRow).join('')}</ul>`;
 }
 
 export function weekPanel(state, today) {

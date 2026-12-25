@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Life Log">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <script>
-    // Apply theme before CSS paints to avoid a light flash when dark is preferred.
+    // Apply theme and color palette before CSS paints, so neither one flashes. Bar colors match src/logic/palettes.js (tested).
     (function () {
       try {
         var raw = JSON.parse(localStorage.getItem('lifelog.settings') || 'null');
@@ -18,8 +18,13 @@
         var effective = dark ? 'dark' : 'light';
         document.documentElement.dataset.theme = effective;
         document.documentElement.style.colorScheme = effective;
+        var bars = { expedition: ['#7A7553', '#2C3331'], sage: ['#677963', '#29352D'], ocean: ['#537B86', '#23343E'], lavender: ['#786E8A', '#342E3D'], mono: ['#737373', '#313131'] };
+        var palette = 'expedition';
+        try { palette = (JSON.parse(localStorage.getItem('lifelog.appearance') || 'null') || {}).palette; } catch (e) { /* corrupt: expedition */ }
+        if (!Object.prototype.hasOwnProperty.call(bars, palette)) palette = 'expedition';
+        if (palette !== 'expedition') document.documentElement.dataset.palette = palette;
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', effective === 'dark' ? '#2C3331' : '#7A7553');
+        if (meta) meta.setAttribute('content', bars[palette][dark ? 1 : 0]);
         var bar = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
         if (bar) bar.setAttribute('content', effective === 'dark' ? 'black-translucent' : 'default');
       } catch (e) { /* storage blocked or corrupt: stay light */ }
@@ -58,6 +63,11 @@
   <link rel="stylesheet" href="src/styles/expedition-workout.css">
   <link rel="stylesheet" href="src/styles/expedition-history.css">
   <link rel="stylesheet" href="src/styles/expedition-sync.css">
+  <link rel="stylesheet" href="src/styles/expedition-tempo.css">
+  <link rel="stylesheet" href="src/styles/expedition-care.css">
+  <link rel="stylesheet" href="src/styles/expedition-layout.css">
+  <link rel="stylesheet" href="src/styles/expedition-firstrun.css">
+  <link rel="stylesheet" href="src/styles/expedition-palettes.css">
 </head>
 <body>
   <main id="app" aria-live="polite"></main>

@@ -40,6 +40,7 @@ export const LAYERS = {
     ['svPage', 'svBack'],
   ],
   settings: [
+    ['goalAsk', 'goalAskClose'],
     ['stSheet', 'stSheetClose'],
     ['syncModal', 'closeModal'],
     ['stPage', 'stBack'],
@@ -51,6 +52,7 @@ const isOpen = (v) => v != null && v !== false && v !== '';
 
 /** The top-most open layer on the current tab as { field, action }, or null when the tab shows its main screen. */
 export function topLayer(state) {
+  if (state.firstRun) return state.firstRun.step > 1 ? { field: 'firstRun', action: 'frBack' } : null;
   for (const [field, action] of LAYERS[state.tab] ?? []) {
     if (isOpen(state[field])) return { field, action };
   }
@@ -59,7 +61,7 @@ export function topLayer(state) {
 
 // Short-lived things that never survive leaving a tab: menus, sheets, confirms, inline edits.
 export const TRANSIENT = ['wMenu', 'wSheet', 'wSheetPick', 'wAct', 'wActForm', 'plates', 'qwSetMenu', 'qwEditSet', 'qwConfirmDelete',
-  'planSheet', 'planMenu', 'quick', 'hvAsk', 'editId', 'libAsk', 'syncModal', 'stSheet', 'stDayPick'];
+  'planSheet', 'planMenu', 'quick', 'hvAsk', 'editId', 'libAsk', 'syncModal', 'stSheet', 'stDayPick', 'goalAsk'];
 
 // Pages a tab can have open. Tapping the tab you are already on clears these too (back to that tab's main screen).
 export const PAGES = ['planWin', 'todayWin', 'manageHabits', 'restOpen', 'wEx', 'tWin', 'libWin', 'libEdit', 'tScreen', 'tplDraft', 'tEdit',

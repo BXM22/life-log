@@ -124,7 +124,8 @@ Storage: `retained_stats` keys `plans` and `weeks`, so Wipe never touches them. 
 - **No template library, starters, area-by-area plan editors, Share as a file, or Settings > Weekly plans row.** The plan page is one page (Workout section, Learn areas section, Work to-dos). The way in is Workout > Templates > Weekly plan.
 - **"Template" is not used for plans.** Saved copies are Saved weeks. A Saved week keeps the Workout days and Learn-area items together, not one area at a time.
 - **Using a Saved week starts today** and never edits earlier days. A saved area that no longer exists in Learn is skipped, with a note.
-- **Not built:** Skip and Log it on History (the Learn form always logs for today, so past-day logging needs a date field first), Planned today list above habits, plan link in the Switch sheet, weekly review line, mark done on finish, auto-saved old plans.
+- **Added 2026-12-24:** Skip and Log it on History, and sharing a Saved week as a file.
+- **Not built:** Planned today list above habits, plan link in the Switch sheet, weekly review line, mark done on finish, auto-saved old plans.
 - **Work to-dos** come from the Dropbox morning brief and nothing is written back to Dropbox. Each task has Mon to Sun chips on the plan page; Today's work shows a "Planned for today" block for the chosen weekday. Matched by task text and saved in localStorage (`lifelog.workDays`) on this phone only, so they are not in backups. A task the brief stops listing drops off.
 - **Settings > Lifting days per week** stays until a plan exists, then the plan wins.
 

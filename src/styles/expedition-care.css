@@ -1,0 +1,36 @@
+/* Lighter week card (F45), rest tokens (F44) and Add a shared week. Loaded last. Tokens only, so every palette follows. */
+.care-title { margin: 0; color: var(--text); font-size: 17px; line-height: 23px; font-weight: 600; text-wrap: balance; }
+.care-text { margin: 6px 0 0; color: var(--text); font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.care-text.dim { color: var(--dim); }
+#app .care-card > .btn { margin: 14px 0 0; }
+.care-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+#app .care-btns .btn { flex: 1 1 auto; width: auto; margin: 0; padding: 0 16px; }
+.care-note { overflow-wrap: anywhere; }
+
+/* Rest tokens on History > Habits */
+.care-tokens { margin-top: 12px; }
+.care-tokenhead { display: flex; align-items: center; gap: 10px; }
+.care-tokenhead .hv-sec { margin: 0 auto 0 0; }
+.care-pips { display: flex; gap: 5px; }
+.care-pips i { width: 12px; height: 12px; border: 1.5px solid var(--dim); border-radius: 50%; box-sizing: border-box; }
+.care-pips i.on { background: var(--accent); border-color: var(--accent); }
+.care-balance { color: var(--text); font-size: 15px; line-height: 22px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.care-list { list-style: none; margin: 10px 0 0; padding: 0; }
+.care-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--hairline); }
+.care-rowtext { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.care-rowtext b { display: block; color: var(--text); font-size: 16px; line-height: 22px; font-weight: 500; }
+.care-rowtext small { display: block; color: var(--dim); font-size: 14px; line-height: 20px; font-weight: 400; }
+#app .care-row .btn:not(.w2-next) { flex: none; width: auto; min-height: 44px; margin: 0; padding: 0 14px; font-size: 15px; }
+.care-more { margin: 4px 0 0; border-top: 1px solid var(--hairline); }
+.care-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; color: var(--text); font-size: 15px; font-weight: 500; cursor: pointer; list-style: none; }
+.care-more summary::-webkit-details-marker { display: none; }
+.care-more summary::after { content: ''; width: 8px; height: 8px; margin-right: 4px; border: solid var(--dim); border-width: 0 1.8px 1.8px 0; transform: rotate(45deg); }
+.care-more[open] summary::after { transform: rotate(225deg); }
+.care-more .care-list { margin: 0; }
+.care-line { margin: 14px 0; }
+
+/* Saved weeks: the actions of one week sit 8 px apart; adding a shared week is set off below the list. */
+.wp-start > .btn + .btn { margin-top: 8px; }
+.care-import { margin: 24px 0 0; padding: 0 0 8px; border-top: 1px solid var(--hairline); }
+.care-import .field { width: 100%; padding: 12px; }
+.care-import .btn { width: 100%; margin: 0; }

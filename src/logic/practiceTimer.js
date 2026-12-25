@@ -4,6 +4,10 @@
 //
 // practice: { startAt, focus, area, type }   startAt is epoch ms while running, null when idle.
 // A timer stored before areas existed has no area/type: it loads as Guitar / practice.
+// bpm is only there once the metronome has ticked in this practice: the last tempo it ticked at (F46).
+// timerMetric(areas, name) is the metric label the timer offers for its area.
+
+import { clampBpm } from './metronome.js';
 
 export const PRACTICE_KEY = 'lifelog.practice';
 export const MAX_PRACTICE_MINUTES = 600; // matches the session form's upper limit
@@ -22,6 +26,7 @@ export function loadPractice(storage) {
         focus: String(p.focus ?? '').slice(0, 40),
         area: String(p.area ?? '').trim().slice(0, 60) || DEFAULT_AREA,
         type: String(p.type ?? '').trim() || DEFAULT_TYPE,
+        ...(typeof p.bpm === 'number' ? { bpm: clampBpm(p.bpm) } : {}),
       };
     }
   } catch { /* missing or corrupt: start idle */ }
@@ -30,7 +35,7 @@ export function loadPractice(storage) {
 
 export function savePractice(storage, p) {
   if (p.startAt == null) storage.removeItem(PRACTICE_KEY);
-  else storage.setItem(PRACTICE_KEY, JSON.stringify({ startAt: p.startAt, focus: p.focus, area: p.area, type: p.type }));
+  else storage.setItem(PRACTICE_KEY, JSON.stringify({ startAt: p.startAt, focus: p.focus, area: p.area, type: p.type, bpm: p.bpm }));
 }
 
 /** A running timer from now. */
@@ -40,6 +45,13 @@ export const startPractice = (now, focus = '', area = DEFAULT_AREA, type = DEFAU
   area: String(area || DEFAULT_AREA),
   type: String(type || DEFAULT_TYPE),
 });
+
+/** The area's own metric label; Guitar without one still offers Best BPM. '' for no metric. */
+export function timerMetric(areas, name) {
+  const key = String(name ?? '').toLowerCase();
+  const area = (areas ?? []).find((a) => String(a.name).toLowerCase() === key);
+  return area?.metricLabel || (key === 'guitar' ? 'Best BPM' : '');
+}
 
 /** Whole seconds since start, never negative. 0 when idle. */
 export const elapsedSeconds = (p, now) => (typeof p.startAt === 'number' ? Math.max(0, Math.floor((now - p.startAt) / 1000)) : 0);

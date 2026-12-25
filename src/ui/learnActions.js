@@ -2,8 +2,12 @@
 
 import { addArea, updateArea, removeArea, buildLearnEntry, STARTER_AREAS, AREA_TYPES } from '../logic/areas.js';
 import { deleteEntry } from '../logic/entries.js';
+import { pastDay } from '../logic/notLogged.js';
+
+const dayName = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
 
 // F66 stage 2 adds planLog (one tap logs a planned item's target), planFill (opens the form for a planned item) and planLogUndo.
+// F66 Log it: state.learn.date (YYYY-MM-DD, or null for today) is the day logSession logs for; learnDateClear goes back to today.
 // `planAreas` = { renamed(from, to), removed(name) } keeps the weekly plan's items in step with an area's name.
 export function createLearnActions({ state, saveEntries, saveFail, inputValue, today, persistAreas, planAreas = {} }) {
   const learn = () => {
@@ -22,6 +26,13 @@ export function createLearnActions({ state, saveEntries, saveFail, inputValue, t
     l.draft = { minutes: get('learn-min', 'minutes'), metric: get('learn-metric', 'metric'), focus: get('learn-focus', 'focus'), notes: get('learn-notes', 'notes') };
   };
 
+  // Whatever is typed goes into the draft as it is typed, so no redraw (a timer button, another tab) can lose it.
+  const FIELDS = { 'learn-min': 'minutes', 'learn-metric': 'metric', 'learn-focus': 'focus', 'learn-notes': 'notes' };
+  globalThis.document?.addEventListener?.('input', (ev) => {
+    const k = FIELDS[ev.target?.id];
+    if (k) { const l = learn(); l.draft = { ...l.draft, [k]: ev.target.value }; }
+  });
+
   return {
     // Area chips carry data-area; the drop-down (more than 6 areas) carries value.
     pickArea: (el) => { keepTyped(); const l = learn(); l.area = (el.dataset && el.dataset.area) || el.value; l.draft.metric = ''; }, // the metric belongs to one area
@@ -35,13 +46,21 @@ export function createLearnActions({ state, saveEntries, saveFail, inputValue, t
       const area = list.find((a) => a.name === l.area) || list[0];
       if (!area) { state.msg = 'Add an area first.'; return; }
       const raw = { minutes: inputValue('learn-min'), metric: inputValue('learn-metric'), focus: inputValue('learn-focus'), notes: inputValue('learn-notes') };
-      const r = buildLearnEntry(area, { type: l.type, ...raw }, today(), Date.now());
+      const day = l.date || today();
+      if (day !== today() && !pastDay(day, today())) {
+        Object.assign(l, { date: null, draft: raw });
+        state.msg = 'That day has not happened yet. The form is back on today.';
+        return;
+      }
+      const r = buildLearnEntry(area, { type: l.type, ...raw }, day, Date.now());
       if (r.error) { l.draft = raw; state.msg = r.error; return; } // keep what was typed
       try { await saveEntries([r.entry]); } catch (err) { l.draft = raw; state.msg = saveFail(err); return; }
       state.entries.push(r.entry); // save first, mutate after
       l.draft = null;
-      state.msg = r.message;
+      l.date = null;
+      state.msg = day !== today() ? r.message.replace(/\.$/, ` for ${dayName(day)}.`) : r.message;
     },
+    learnDateClear: () => { keepTyped(); learn().date = null; },
 
     toggleLearn: (el) => {
       const s = el.dataset.section;

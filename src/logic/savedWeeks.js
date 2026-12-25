@@ -2,12 +2,20 @@
 // can be reused. Using one copies it (starting today); editing the plan afterwards never edits the saved week. Pure.
 //   week { id, name, updatedAt, days: { 0..6: [{ session, note? }] } | null, areas: { [area]: { 0..6: { minutes?, note? } } } }
 // `days: null` means the week holds no Workout plan, so using it leaves the current Workout plan alone.
+//
+// Sharing: weekFile(week) -> { name, text } and importWeek(list, text) -> { list, week } or { error }.
+//   A file is { kind: 'life-log-week', version: 1, week }. Nothing in it is trusted: it goes through the same cleaning as
+//   stored weeks, gets a new id, and a number after its name when that name is taken.
 
-import { cleanAreas, itemCount, DAY_NAMES } from './weekPlan.js';
+import { cleanAreas, itemCount, DAY_NAMES, MAX_NOTE, MAX_PER_DAY } from './weekPlan.js';
 import { newId } from './entries.js';
 
 export const MAX_WEEKS = 30;
 export const MAX_WEEK_NAME = 60;
+export const WEEK_KIND = 'life-log-week';
+export const WEEK_VERSION = 1;
+export const MAX_WEEK_FILE = 100 * 1024; // bytes
+const MAX_SESSION_ID = 120;
 export { DAY_NAMES };
 
 const clean = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -17,8 +25,12 @@ function cleanDays(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const out = {};
   for (let d = 0; d <= 6; d += 1) {
-    const list = (Array.isArray(raw[d]) ? raw[d] : []).filter((it) => it && typeof it.session === 'string' && it.session)
-      .map((it) => (it.note ? { session: it.session, note: String(it.note) } : { session: it.session }));
+    const list = (Array.isArray(raw[d]) ? raw[d] : []).filter((it) => it && typeof it.session === 'string' && it.session && it.session.length <= MAX_SESSION_ID)
+      .slice(0, MAX_PER_DAY)
+      .map((it) => {
+        const note = typeof it.note === 'string' ? clean(it.note).slice(0, MAX_NOTE) : '';
+        return note ? { session: it.session, note } : { session: it.session };
+      });
     if (list.length) out[d] = list;
   }
   return Object.keys(out).length ? out : null;
@@ -84,4 +96,36 @@ export function weekSummary(week) {
   if (s) parts.push(`${s} ${s === 1 ? 'session' : 'sessions'}`);
   if (a) parts.push(`${a} ${a === 1 ? 'area' : 'areas'}`);
   return parts.join(', ');
+}
+
+/** The file for one saved week: { name, text }. */
+export function weekFile(week) {
+  const slug = clean(week.name).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+  const { id, name, updatedAt, days, areas } = week;
+  return { name: `life-log-week-${slug || 'plan'}.json`, text: JSON.stringify({ kind: WEEK_KIND, version: WEEK_VERSION, week: { id, name, updatedAt, days, areas } }, null, 2) };
+}
+
+/** "Busy week", then "Busy week (2)", "Busy week (3)", always within the length limit. */
+function freeName(list, raw) {
+  const base = clean(raw).slice(0, MAX_WEEK_NAME).trim() || 'Shared week';
+  for (let n = 1; ; n += 1) {
+    const tail = n === 1 ? '' : ` (${n})`;
+    const name = `${base.slice(0, MAX_WEEK_NAME - tail.length).trim()}${tail}`;
+    if (!list.some((w) => same(w.name, name))) return name;
+  }
+}
+
+/** Add the week in a shared file to the list. Returns { list, week } (newest first) or { error }. */
+export function importWeek(list, text, now = Date.now()) {
+  let f = null;
+  try { f = JSON.parse(text); } catch { return { error: 'That file is not a saved week. Pick a file that starts with life-log-week.' }; }
+  if (!f || typeof f !== 'object' || f.kind !== WEEK_KIND) {
+    return { error: f && typeof f === 'object' && 'schemaVersion' in f ? 'That is a full backup. Restore it from the Sync tab instead.' : 'That file is not a saved week. Pick a file that starts with life-log-week.' };
+  }
+  if (f.version !== WEEK_VERSION) return { error: 'That week was saved by a different version of Life Log. Update the app on both phones and share it again.' };
+  if (list.length >= MAX_WEEKS) return { error: `You can keep ${MAX_WEEKS} saved weeks. Delete one first.` };
+  const w = f.week && typeof f.week === 'object' ? f.week : {};
+  const [week] = normalizeWeeks([{ id: newId(), name: freeName(list, typeof w.name === 'string' ? w.name : ''), updatedAt: now, days: w.days, areas: w.areas }]);
+  if (!week) return { error: 'There is nothing planned in that file.' };
+  return { list: [week, ...list], week };
 }

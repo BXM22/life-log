@@ -1,12 +1,15 @@
 // SETTINGS tab, v2 (docs/screens/settings.md "v2 update"). One calm root screen, pages for Rest timer and Dropbox,
 // a sheet for New day starts at. Settings live on this device (see logic/settings.js). Styles: src/styles/w3-settings.css (.st-).
-//   html:    settingsView(state)
+//   html:    settingsView(state); lookPicker, modeControl, radioAttrs, appearanceOf and GOAL_LABEL are shared with the first run page
 //   actions: existing, in app.js: setTheme | setKeep | setPlanDays (buttons carry value=), setExportReminder | setAutoSync (switches),
 //            install | disconnect | openDropbox | connect | closeModal; restAuto (restActions.js)
+//            setPalette (value = palette id, settingsActions.js) | setGoal (value = goal id, Today layout actions)
 //            new, in settingsActions.js: stOpen | stBack | stDayOpen | stDayPick | stDayUse | stSheetClose | stRestLen | stRestCustom | stGoSync
-//   state:   stPage (null | 'rest' | 'dropbox'), stSheet (null | 'dayStart'), stDayPick
+//   state:   stPage (null | 'layout' | 'rest' | 'dropbox'), stSheet (null | 'dayStart'), stDayPick, appearance (logic/appearance.js)
 
 import { KEEP_OPTIONS, DAY_START_OPTIONS, PLAN_DAYS_OPTIONS, THEME_OPTIONS } from '../logic/settings.js';
+import { GOAL_IDS, normalizeAppearance } from '../logic/appearance.js';
+import { PALETTES } from '../logic/palettes.js';
 import { reminderNotifySupported } from '../logic/exportReminder.js';
 import { installMessage } from '../logic/install.js';
 import { fmt, DEFAULT_SECONDS } from '../logic/rest.js';
@@ -14,12 +17,16 @@ import { getConfig, isConnected } from '../dropbox/dropbox.js';
 import { esc } from './format.js';
 import { dropboxModal } from './exportWipeView.js';
 import { backButton } from './templateTagsView.js';
+import { todayLayoutPage, goalAskSheet } from './todayLayoutView.js';
 import { UPDATES, RECENT_UPDATES_SHOWN } from '../logic/updates.js';
 import { getWeekPlan, planApplies, summary } from '../logic/weekPlan.js';
 import { logicalDate } from '../logic/dates.js';
 
 export const REST_LENGTHS = [45, 60, 90, 120, 180];
 const THEME_LABEL = { system: 'Match phone', light: 'Dawn', dark: 'Night' };
+export const GOAL_LABEL = { balanced: 'Balanced', fitness: 'Fitness', learning: 'Learning', habits: 'Habits' };
+/** The saved look, or the defaults when state has none yet. */
+export const appearanceOf = (state) => state.appearance || normalizeAppearance(null);
 export const hourLabel = (h) => (h === 0 ? 'Midnight' : `${h}:00 AM`);
 const planText = (n) => (n === 3 ? 'Tue Upper A, Thu Lower, Sat Upper B' : 'Tue Upper A, Thu Lower, Sat Upper B, Sun Upper C');
 // With a weekly plan the week follows the plan; the lifting-days setting then only suggests a starting week.
@@ -29,6 +36,9 @@ const liftHint = (state) => (planApplies(getWeekPlan(), logicalDate(Date.now(), 
 const svg = (d) => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 const ICON = {
   theme: svg('<circle cx="12" cy="12" r="8"/><path d="M12 4v16a8 8 0 0 0 0-16z" fill="currentColor" stroke="none"/>'),
+  palette: svg('<path d="M3 18l5-7 4 5 3-4 6 6z"/><circle cx="16.5" cy="6.5" r="2.5"/>'),
+  goal: svg('<path d="M6 21V4M6 5h11l-2.5 3.5L17 12H6"/>'),
+  layout: svg('<rect x="4" y="4" width="16" height="6" rx="2"/><path d="M4 14.5h16M4 19h10"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   keep: svg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
   lift: svg('<path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/>'),
@@ -50,6 +60,20 @@ const linkRow = (icon, label, value, attrs) => `<button class="st-row st-link" $
 const seg = (action, list, current, label, fmtFn = String) => `<div class="st-seg" role="group" aria-label="${esc(label)}">${list.map((v) =>
   `<button class="st-seg-btn" data-action="${action}" value="${esc(String(v))}" aria-pressed="${v === current}">${esc(fmtFn(v))}</button>`).join('')}</div>`;
 
+// A button with radio meaning. Arrow keys and focus: keepGroupFocus in settingsActions.js.
+export const radioAttrs = (action, value, on) => `role="radio" data-action="${action}" value="${esc(value)}" aria-checked="${on}" tabindex="${on ? 0 : -1}"`;
+
+// One palette as a small picture: its own sky, two ridges and a sun. The chosen one gets a ring and its sun carries a check.
+const lookVars = (p) => Object.entries(p.swatch).map(([k, v]) => `--${k}:${v}`).join(';');
+const lookTile = (p, on) => `<button class="lk-tile" ${radioAttrs('setPalette', p.id, on)} style="${lookVars(p)}"><span class="lk-art" aria-hidden="true">
+  <svg viewBox="0 0 120 48" preserveAspectRatio="none" focusable="false"><path class="lk-ridge" d="M0 34l18-12 14 8 22-18 20 16 16-8 30 14v14H0z"/><path class="lk-near" d="M0 42l26-9 24 7 30-10 40 10v8H0z"/></svg>
+  <i class="lk-sun">${on ? '<svg viewBox="0 0 24 24" focusable="false"><path d="M6.5 12.5l3.6 3.6 7.4-8"/></svg>' : ''}</i></span><span class="lk-name">${esc(p.label)}</span></button>`;
+export const lookPicker = (state) => {
+  const { palette } = appearanceOf(state);
+  return `<div class="lk-grid" role="radiogroup" aria-label="Color palette">${PALETTES.map((p) => lookTile(p, p.id === palette)).join('')}</div>`;
+};
+export const modeControl = (state) => seg('setTheme', THEME_OPTIONS, state.theme, 'Theme', (t) => THEME_LABEL[t] || t);
+
 const segRow = (icon, label, sub, control) => `<div class="st-row st-stack"><div class="st-rowhead"><span class="st-ico">${icon}</span><span class="st-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>${control}</div>`;
 
 const switchRow = (icon, label, sub, action, on, disabled = false) => `<label class="st-row st-switchrow${disabled ? ' off' : ''}"><span class="st-ico">${icon}</span><span class="st-text"><b>${esc(label)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span><input type="checkbox" role="switch" class="st-switch" data-action="${action}" aria-label="${esc(label)}" ${on ? 'checked' : ''} ${disabled ? 'disabled' : ''}></label>`;
@@ -66,10 +90,14 @@ const shortDate = (ms) => new Date(ms).toLocaleDateString('en-US', { month: 'sho
 function rootView(state) {
   const msg = installMessage(state.installKind);
   const connected = isConnected();
-  const theme = `<section class="st-hero" aria-label="Appearance">
-      <div class="st-rowhead"><span class="st-ico">${ICON.theme}</span><span class="st-text"><b>Theme</b><small>Match phone follows your phone. Dawn and Night stay fixed.</small></span></div>
-      ${seg('setTheme', THEME_OPTIONS, state.theme, 'Theme', (t) => THEME_LABEL[t] || t)}
-    </section>`;
+  const look = appearanceOf(state);
+  const goals = `<div class="st-seg st-goals" role="radiogroup" aria-label="Today goal">${GOAL_IDS.map((id) =>
+    `<button class="st-seg-btn" ${radioAttrs('setGoal', id, id === look.goal)}>${esc(GOAL_LABEL[id])}</button>`).join('')}</div>`;
+  const appearance = group('Appearance', `
+      ${segRow(ICON.palette, 'Color palette', '', lookPicker(state))}
+      ${segRow(ICON.theme, 'Theme', 'Match phone follows your phone. Dawn and Night stay fixed.', modeControl(state))}
+      ${segRow(ICON.goal, 'Today goal', 'Sets what comes first on Today', goals)}
+      ${linkRow(ICON.layout, 'Today layout', look.layout ? 'Custom' : GOAL_LABEL[look.goal], 'data-action="stOpen" data-page="layout"')}`);
   const day = group('Your day', `
       ${linkRow(ICON.sun, 'New day starts at', hourLabel(state.dayStartHour), 'data-action="stDayOpen" aria-haspopup="dialog"')}
       ${segRow(ICON.keep, 'Keep after a wipe', 'Days that stay on this phone', seg('setKeep', KEEP_OPTIONS, state.keepDays, 'Keep days after a wipe', (d) => (d === 1 ? '1 day' : `${d} days`)))}`)
@@ -85,7 +113,7 @@ function rootView(state) {
   const updates = UPDATES.slice(0, RECENT_UPDATES_SHOWN);
   const news = group("What's new", updates.map((u) =>
     `<div class="st-row st-news"><time datetime="${esc(u.date)}">${esc(shortDate(`${u.date}T12:00:00`))}</time><p>${esc(u.text)}</p></div>`).join(''), updates.length);
-  return `<div class="st-page">${theme}${day}${training}${backup}
+  return `<div class="st-page">${appearance}${day}${training}${backup}
     <div class="st-device"><span class="st-ico">${ICON.phone}</span><p>Your data stays on this phone until you export it.${storage ? ` ${storage}` : ''}</p></div>
     ${state.installKind === 'prompt' ? '<button class="btn st-primary" data-action="install">Add to Home Screen</button>' : ''}
     ${news}</div>${state.stSheet === 'dayStart' ? daySheet(state) : ''}`;
@@ -151,7 +179,8 @@ function dropboxView(state) {
 }
 
 export function settingsView(state) {
+  if (state.stPage === 'layout') return todayLayoutPage(state);
   if (state.stPage === 'rest') return restView(state);
   if (state.stPage === 'dropbox') return dropboxView(state);
-  return `${rootView(state)}${state.syncModal === 'dropbox' && !isConnected() ? dropboxModal() : ''}`;
+  return `${rootView(state)}${goalAskSheet(state)}${state.syncModal === 'dropbox' && !isConnected() ? dropboxModal() : ''}`;
 }

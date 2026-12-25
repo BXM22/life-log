@@ -6,20 +6,22 @@
 //     anchors: { [name]: { date, streak } }   // streak ending on the latest done date
 //     lastSets:{ [focus]: { date, minutes, best_bpm } },
 //     weighIns:[ { date, weight_lb } ]        // last 7 days with a weigh-in
-//     records: top 5 per personal-record list (see records.js) )
+//     records: top 5 per personal-record list (see records.js)
+//     tokens:  rest tokens earned and spent, plus recent done days (see restTokens.js; missing in older records) }
 // "name" is a habit name, or GUITAR for guitar practice days.
 
 import { addDays } from './dates.js';
 import { guitarView } from './sessions.js';
 import { currentStreak } from './habits.js';
 import { emptyRecords, mergeRecords } from './records.js';
+import { emptyTokens, retainTokens } from './restTokens.js';
 
 export const GUITAR = '__guitar__';
 const MAX_WEIGH_INS = 7;
 
 // wipedThrough: the newest date a Wipe has removed entries for (F66). A planned day on or before it with nothing logged
 // reads "Not on this phone", never "Not logged". Set by the wipe action; computeStats only carries it forward.
-export const emptyStats = () => ({ key: 'stats', updatedAt: 0, best: {}, anchors: {}, lastSets: {}, lastLifts: {}, weighIns: [], records: emptyRecords(), wipedThrough: null });
+export const emptyStats = () => ({ key: 'stats', updatedAt: 0, best: {}, anchors: {}, lastSets: {}, lastLifts: {}, weighIns: [], records: emptyRecords(), wipedThrough: null, tokens: emptyTokens() });
 
 const alive = (e) => !e.deletedAt;
 
@@ -58,8 +60,9 @@ function streakEndingAt(dates, name, end) {
 /**
  * New stats from every current entry plus the previous stats. Never loses information:
  * best streaks only grow, anchors and last sets only move forward in time.
+ * habits and today (the logical date) let finished weeks be judged for rest tokens before their entries go.
  */
-export function computeStats(entries, prev = emptyStats(), now = 0) {
+export function computeStats(entries, prev = emptyStats(), now = 0, { habits = null, today = null } = {}) {
   const base = { ...emptyStats(), ...prev };
   const best = { ...base.best };
   const anchors = { ...base.anchors };
@@ -108,7 +111,9 @@ export function computeStats(entries, prev = emptyStats(), now = 0) {
 
   const records = mergeRecords(base.records, entries);
 
-  return { key: 'stats', updatedAt: now, best, anchors, lastSets, lastLifts, weighIns, records, wipedThrough: base.wipedThrough ?? null };
+  const tokens = retainTokens(base.tokens, entries, { habits, today });
+
+  return { key: 'stats', updatedAt: now, best, anchors, lastSets, lastLifts, weighIns, records, wipedThrough: base.wipedThrough ?? null, tokens };
 }
 
 /**

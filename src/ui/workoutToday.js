@@ -1,7 +1,8 @@
 // WORKOUT v3 Today page (board 14): header with rest pill and menu, template card, Next up button, Warm-up + Activities card,
 // Up next list with a Done fold.
 //   html: todayPage(state) (no rest bar, menus or sheets; the integrator appends them)
-//   actions used: wDoneToggle (state.wDoneOpen), restOpen (via restChip), wOpenEx (data-i), wMenuToggle, wSheetOpen (data-sheet = switch | warm | add), aOpen / aManage / aNew (activities)
+//   actions used: wDoneToggle (state.wDoneOpen), restOpen (via restChip), wOpenEx (data-i), wMenuToggle, wSheetOpen (data-sheet = switch | warm | add), aOpen / aManage / aNew (activities),
+//   deloadStart / deloadDismiss / deloadEnd (deloadCard.js)
 
 import { logicalDate } from '../logic/dates.js';
 import { setsFor, lastWorking } from '../logic/workout.js';
@@ -14,6 +15,7 @@ import { esc } from './format.js';
 import { EQUIP_TEXT } from './templateView.js';
 import { workoutContext } from './workoutNavActions.js';
 import { restChip } from './restView.js';
+import { deloadCard } from './deloadCard.js';
 import { swapIcon } from './icons.js';
 import { switchedFrom } from '../logic/workout.js';
 
@@ -159,6 +161,7 @@ export function todayPage(state) {
       ${prog.total ? `<div class="w2-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${prog.total}" aria-valuenow="${prog.done}"><i style="width:${pct}%"></i></div>
       <p class="w2-sub w2-setcount">${prog.done} of ${prog.total} sets</p>` : ''}
     </section>
+    ${deloadCard(state, day)}
     <section class="w2-card w2-warmcard"><h2 class="w2-label">Warm-up and activities</h2>${warm}${activitiesCard(state, day, list.findIndex((x) => x.kind === 'cali'), true)}</section>
     ${body}
   </div>`;

@@ -4,11 +4,13 @@
 // Input ids stay w-i, r-i, s-i, sd-i, ld-i because logSet and the plate calculator read them.
 
 import { logicalDate } from '../logic/dates.js';
-import { lastWorking, progressionPrompt, repCeiling, setText, setsFor, suggestWarmup } from '../logic/workout.js';
+import { progressionPrompt, repCeiling, setText, setsFor, suggestWarmup } from '../logic/workout.js';
 import { backCue, trimmedFor, trimmedTarget } from '../logic/workoutExtras.js';
 import { setDots, setsComplete } from '../logic/workoutPlan.js';
 import { bestSet, recentBest } from '../logic/records.js';
 import { prsOn } from '../logic/progress.js';
+import { prefillFor } from '../logic/deload.js';
+import { deloadNote } from './deloadCard.js';
 import { restChip } from './restView.js';
 import { esc, backButton } from './format.js';
 import { editForm } from './historyView.js';
@@ -43,8 +45,11 @@ export function exercisePage(state) {
   const cali = kind === 'cali' || ex.equipment === 'calisthenics';
   const extra = kind === 'extra';
   const d = state.wDraft?.[i] ?? {};
-  const last = lastWorking(state.entries, state.stats, ex.name);
-  const warm = suggestWarmup(last);
+  // `last` is the real last set; `fill` is what the boxes start from (lower during a lighter week, back to usual after it).
+  const pre = prefillFor(state.entries, state.stats, ex.name, state.deload, day);
+  const { last } = pre;
+  const fill = pre.base ? { ...pre.base, weight: pre.weight } : null;
+  const warm = suggestWarmup(fill);
   const pr = bestSet(state.entries, state.stats, ex.name);
   const trimmed = trimmedFor(state.wTrims, day, ex.name, ex.target);
   const target = ex.target ? `${esc(trimmedTarget(ex.target, trimmed))}${trimmed ? ` (was ${esc(ex.target)})` : ''}` : '-';
@@ -53,14 +58,14 @@ export function exercisePage(state) {
 
   const weightLabel = ex.mode === 'weight' && !cali ? 'Weight (lb)' : 'Weight (lb, optional)';
   const loadSel = cali
-    ? `<label class="lbl" for="ld-${i}">Weight type</label><select id="ld-${i}" class="field" aria-label="Weight type">${[['resistance', 'Added weight'], ['assisted', 'Assisted weight']].map(([v, t]) => `<option value="${v}" ${(d.ld ?? last?.load ?? 'resistance') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`
+    ? `<label class="lbl" for="ld-${i}">Weight type</label><select id="ld-${i}" class="field" aria-label="Weight type">${[['resistance', 'Added weight'], ['assisted', 'Assisted weight']].map(([v, t]) => `<option value="${v}" ${(d.ld ?? fill?.load ?? 'resistance') === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`
     : '';
   const sideSel = ex.perSide
     ? `<label class="lbl" for="sd-${i}">Side</label><select id="sd-${i}" class="field" aria-label="Side"><option value="L" ${d.sd === 'R' ? '' : 'selected'}>Left</option><option value="R" ${d.sd === 'R' ? 'selected' : ''}>Right</option></select>`
     : '';
   const second = ex.mode === 'timed'
-    ? stepper('s', 'seconds', i, 'Seconds', d.s ?? last?.seconds ?? '', 'inputmode="numeric" step="1"')
-    : stepper('r', 'reps', i, 'Reps', d.r ?? last?.reps ?? '', 'inputmode="numeric" step="1"');
+    ? stepper('s', 'seconds', i, 'Seconds', d.s ?? fill?.seconds ?? '', 'inputmode="numeric" step="1"')
+    : stepper('r', 'reps', i, 'Reps', d.r ?? fill?.reps ?? '', 'inputmode="numeric" step="1"');
 
   const complete = !state.wMore?.[i] && setsComplete(ex, state.entries, day, state.wTrims);
   const dots = setDots(ex, state.entries, day, state.wTrims);
@@ -74,7 +79,8 @@ export function exercisePage(state) {
   const recentRow = recent.length >= 2
     ? `<p class="w2-recent"><span class="w2-cl">Recent</span>${recent.map((r) => `<span>${esc(r.date.slice(5))} <b>${esc(r.text)}</b></span>`).join('')}${trend}</p>`
     : '';
-  const tryTip = kind !== 'extra' && progressionPrompt(last, ex) ? `<p class="w2-try"><b>Try today</b> ${esc(progressionPrompt(last, ex))}</p>` : '';
+  const prompt = kind !== 'extra' && pre.mode !== 'light' ? progressionPrompt(pre.base, ex) : null; // no push for more in a lighter week
+  const tryTip = prompt ? `<p class="w2-try"><b>Try today</b> ${esc(prompt)}</p>` : '';
   const cue = state.wCues?.[i] && backCue(ex.name) ? `<p class="w2-cue"><b>Back cue</b> ${esc(backCue(ex.name))}</p>` : '';
 
   const platesOpen = state.plates?.i === i;
@@ -91,8 +97,8 @@ export function exercisePage(state) {
     ? `<section class="w2-last"><div class="w2-lasttxt"><span class="w2-cl">Last time</span><b>${lastText}</b><small>${esc(last.date.slice(5))}</small></div><button class="w2-use" data-action="wUseLast" data-i="${i}" aria-label="Use last time's weight and reps">Use</button></section>`
     : '<section class="w2-last"><div class="w2-lasttxt"><span class="w2-cl">Last time</span><b>No history</b></div></section>';
 
-  const curReps = String(d.r ?? last?.reps ?? '');
-  const base = Number(curReps) || last?.reps || repCeiling(ex.target) || 0;
+  const curReps = String(d.r ?? fill?.reps ?? '');
+  const base = Number(curReps) || fill?.reps || repCeiling(ex.target) || 0;
   const repChips = ex.mode === 'timed' || !base
     ? ''
     : `<div class="w2-repchips" role="group" aria-label="Rep shortcuts">${[-2, -1, 0, 1, 2].map((k) => base + k).filter((v) => v > 0).map((v) => `<button class="w2-rchip" data-action="wRepChip" data-i="${i}" data-v="${v}" aria-pressed="${String(v) === curReps}">${v}</button>`).join('')}</div>`;
@@ -113,7 +119,7 @@ export function exercisePage(state) {
       </section>`
     : `<section class="w2-card w2-log">
       <div class="w2-logtop">${setNum}${restChip(state)}</div>
-      ${stepper('w', 'weight', i, weightLabel, d.w ?? last?.weight ?? '', 'inputmode="decimal" step="0.5"')}
+      ${stepper('w', 'weight', i, weightLabel, d.w ?? fill?.weight ?? '', 'inputmode="decimal" step="0.5"')}
       ${second}
       ${repChips}
       ${loadSel}${sideSel}
@@ -137,7 +143,7 @@ export function exercisePage(state) {
       ${cell('Warm-up', warm ? `${warm} lb` : '-')}
       ${cell('PR', pr ? esc(pr.text) : '-', pr ? (pr.est1rm ? `est. 1RM ${pr.est1rm}` : esc(pr.date.slice(5))) : 'No history')}
     </div>
-    ${recentRow}${tryTip}${cue}
+    ${recentRow}${deloadNote(pre)}${tryTip}${cue}
     ${logCard}
     ${plates}
     ${extra ? `<button class="btn ${ex.done ? 'secondary' : ''}" data-action="toggleExtraDone" data-name="${esc(ex.name)}">${ex.done ? 'Mark not done' : 'Mark done'}</button>` : ''}

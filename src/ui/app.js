@@ -2,7 +2,7 @@ import { buildExport } from '../logic/exportBuilder.js';
 import { mergeRecords, recordsMarkdown } from '../logic/records.js';
 import { markExported, planWipe } from '../logic/wipeEligibility.js';
 import { logicalDate } from '../logic/dates.js';
-import { addHabit, toggleCheck, toggleRestDay, isChecked } from '../logic/habits.js';
+import { toggleCheck, toggleRestDay, isChecked } from '../logic/habits.js';
 import { computeStats, emptyStats } from '../logic/retainedStats.js';
 import { tabSwitchReset } from '../logic/backNav.js';
 import { createBackNav } from './backNav.js';
@@ -41,7 +41,12 @@ import { createPlanActions } from './planActions.js';
 import { normalizeWeeks } from '../logic/savedWeeks.js';
 import { normalizeTemplate } from '../logic/templateEdit.js';
 import { wipeOpts } from './exportWipeView.js';
-import { createSettingsActions } from './settingsActions.js';
+import { createSettingsActions, keepGroupFocus } from './settingsActions.js';
+import { createFirstRunActions } from './firstRunActions.js';
+import { shouldShowFirstRun } from '../logic/firstRun.js';
+import { isSeeded } from '../logic/settings.js';
+import { createTodayLayoutActions } from './todayLayoutActions.js';
+import { createRestTokensActions } from './restTokensActions.js';
 import { createHistoryActions } from './historyActions.js';
 import { createQuickWorkoutActions } from './quickWorkoutActions.js';
 import { backupActions } from './backupPanel.js';
@@ -105,7 +110,7 @@ async function setWorkoutHabit(done) {
 }
 const TYPING = 'textarea, select, input:not([type="checkbox"]):not([type="hidden"])';
 const brief = createBriefSync({ state, render: () => { if (state.tab === 'today' && !$app.querySelector(TYPING)) render(); } });
-const planActions = createPlanActions({ state, today, saveFail, savePlans, saveWeeks, inputValue });
+const planActions = createPlanActions({ state, today, saveFail, savePlans, saveWeeks, inputValue, download });
 const actions = {
   ...brief.actions,
   ...createWorkoutActions({ state, saveEntries, saveFail, inputValue, today, onWorkingSet: rest.startIfAuto }),
@@ -121,11 +126,14 @@ const actions = {
   ...createPlatesActions({ state, inputValue }),
   ...rest.actions,
   ...createSyncActions({ state, onChange: () => render() }),
-  ...createSettingsActions({ state, persist: persistSettings }),
+  ...createSettingsActions({ state, persist: persistSettings, syncTheme }),
+  ...createFirstRunActions({ state, syncTheme, persistSettings }),
+  ...createTodayLayoutActions({ state }),
+  ...createRestTokensActions({ state, saveEntries, saveFail, today }),
   ...createHistoryActions({ state, today, saveEntries, saveFail }),
   ...practice.actions,
   ...createTodayActions({ state, saveEntries, saveFail, inputValue, today, persistAreas }),
-  ...createManageHabitsActions({ state }),
+  ...createManageHabitsActions({ state, today, saveFail, inputValue, putHabit, deleteHabit }),
   ...createLearnActions({ state, saveEntries, saveFail, inputValue, today, persistAreas, planAreas: { renamed: planActions.planAreaRenamed, removed: planActions.planAreaRemoved } }),
   syncNow: () => syncNow(),
   ...createTodayWinActions({ state }),
@@ -238,23 +246,6 @@ const actions = {
     try { await saveEntries([gone]); } catch (err) { state.msg = saveFail(err); return; }
     state.entries = state.entries.map((x) => (x.id === e.id ? gone : x));
     state.msg = 'Deleted.';
-  },
-
-  addHabit: async () => {
-    const r = addHabit(state.habits, inputValue('habitName'));
-    if (r.error) { state.msg = r.error; return; }
-    try { if (state.storageOk) await putHabit(r.habit); } catch (e) { state.msg = saveFail(e); return; }
-    state.habits = r.habits;
-    state.msg = `Added ${r.habit.name}.`;
-  },
-
-  deleteHabit: async (el) => {
-    const habit = state.habits.find((h) => h.id === el.dataset.habit);
-    if (!habit) return;
-    if (!window.confirm(`Remove ${habit.name} from the list? Past check-ins stay in your log.`)) return;
-    try { if (state.storageOk) await deleteHabit(habit.id); } catch (e) { state.msg = saveFail(e); return; }
-    state.habits = state.habits.filter((h) => h.id !== habit.id);
-    state.msg = `Removed ${habit.name}.`;
   },
 
   toggleHabit: async (el) => {
@@ -384,6 +375,7 @@ const actions = {
       state.lastExportAt = lastExportAt(r.merged.exports);
       if (r.merged.plans?.versions?.length) setWeekPlan(r.merged.plans); // F66: restored plans and Saved weeks go live now
       if (r.merged.weeks) state.weeks = r.merged.weeks;
+      if (r.merged.appearance) { state.appearance = r.merged.appearance; syncTheme(); }
     }
   },
 
@@ -392,7 +384,7 @@ const actions = {
     if (plan.count === 0) return;
     if (state.keepDays === 0 && !window.confirm(`Keep window is 0. This wipes ALL ${plan.count} exported entries, including today. Continue?`)) return;
     // Compute the facts that must outlive these entries BEFORE deleting, from every entry we hold.
-    const stats = computeStats(state.entries, state.stats || emptyStats(), Date.now());
+    const stats = computeStats(state.entries, state.stats || emptyStats(), Date.now(), { habits: state.habits, today: today() });
     // F66: remember the newest day Wipe has cleared, so a planned day with nothing logged there reads "Not on this phone".
     if (plan.range && (!stats.wipedThrough || plan.range.to > stats.wipedThrough)) stats.wipedThrough = plan.range.to;
     try {
@@ -413,6 +405,7 @@ const actions = {
 // ---- views ----
 const backNav = createBackNav({ state, actions, render });
 shell.attachBackNav(backNav);
+keepGroupFocus($app);
 
 async function dispatch(el) {
   const fn = actions[el.dataset.action];
@@ -430,7 +423,7 @@ $app.addEventListener('click', (ev) => {
 // Escape closes the open dropdown first, then a Quick workout set menu or set edit (F78), then the open sheet (Workout v2).
 document.addEventListener('keydown', (ev) => {
   if (ev.key !== 'Escape') return;
-  if (state.wMenu) { actions.wMenuClose(); render(); } else if (state.qwSetMenu) { actions.qwSetMenuClose(); render(); } else if (state.qwEditSet) { actions.qwEditCancel(); render(); } else if (state.wSheet) { actions.wSheetClose(); render(); } else if (state.stSheet) { actions.stSheetClose(); render(); } else if (state.syncModal) { actions.closeModal(); render(); } else if (state.tab === 'history' && state.editId) { actions.cancelEdit(); render(); }
+  if (state.wMenu) { actions.wMenuClose(); render(); } else if (state.qwSetMenu) { actions.qwSetMenuClose(); render(); } else if (state.qwEditSet) { actions.qwEditCancel(); render(); } else if (state.wSheet) { actions.wSheetClose(); render(); } else if (state.goalAsk) { actions.goalAskClose(); render(); } else if (state.stSheet) { actions.stSheetClose(); render(); } else if (state.syncModal) { actions.closeModal(); render(); } else if (state.tab === 'history' && state.editId) { actions.cancelEdit(); render(); }
 });
 $app.addEventListener('scroll', rest.onScroll, true); // the rest-time wheels scroll without a re-render
 document.addEventListener('visibilitychange', () => { if (!document.hidden) rest.resume(); });
@@ -475,6 +468,10 @@ async function boot() {
     state.storageOk = false;
     state.msg = 'Storage is unavailable here, so entries will not be saved.';
   }
+  // F64: the first run page, new installs only. Checked before seeding, which marks this phone as set up.
+  let seeded = true;
+  try { seeded = isSeeded(localStorage); } catch { /* storage blocked: treat as set up */ }
+  if (state.storageOk && shouldShowFirstRun({ appearance: state.appearance, seeded, entryCount: state.entries.length })) state.firstRun = { step: 1 };
   await seedStarterHabits();
   try { maybeNotify({ enabled: state.exportReminder, lastAt: state.lastExportAt, storage: localStorage }); } catch { /* optional */ }
   try {

@@ -138,3 +138,36 @@ test('a field that is not on screen keeps its earlier draft value', () => {
   assert.equal(t.state.learn.draft.minutes, '30');
   assert.equal(t.state.learn.draft.focus, 'songs');
 });
+
+test('logSession logs for the earlier day once, then the form is back on today', async () => {
+  const t = setup({ inputs: { 'learn-min': '30' } });
+  t.state.learn.date = '2026-11-17';
+  await t.a.logSession();
+  assert.equal(t.saved[0].date, '2026-11-17');
+  assert.equal(t.state.learn.date, null);
+  assert.equal(t.state.msg, 'Saved 30 min of Guitar for Tuesday, Nov 17.');
+  await t.a.logSession();
+  assert.equal(t.saved[1].date, '2026-11-19');
+  assert.equal(t.state.msg, 'Saved 30 min of Guitar.');
+});
+
+test('logSession refuses a future date and keeps the day when a save fails', async () => {
+  const t = setup({ inputs: { 'learn-min': '30' } });
+  t.state.learn.date = '2026-11-20';
+  await t.a.logSession();
+  assert.equal(t.saved.length, 0);
+  assert.equal(t.state.learn.date, null);
+  assert.equal(t.state.learn.draft.minutes, '30');
+  const f = setup({ fail: true, inputs: { 'learn-min': '30' } });
+  f.state.learn.date = '2026-11-17';
+  await f.a.logSession();
+  assert.equal(f.state.learn.date, '2026-11-17');
+});
+
+test('learnDateClear goes back to today and keeps what was typed', () => {
+  const t = setup({ inputs: { 'learn-min': '25' } });
+  t.state.learn.date = '2026-11-17';
+  t.a.learnDateClear();
+  assert.equal(t.state.learn.date, null);
+  assert.equal(t.state.learn.draft.minutes, '25');
+});

@@ -1,6 +1,7 @@
 // Habit logic. Pure: no storage, no clock. Callers pass `now` and the logical `date`.
 //
-// A habit is { id, name }. The id is the normalized name, so the same name cannot exist twice.
+// A habit is { id, name, since? }. since is the date it was added (missing on older habits; rest tokens use it). The id is the normalized name, so the same name cannot exist twice.
+// A check with rest: true is a rest day; with token: true as well it was paid for with a rest token (restTokens.js).
 // A check is a habit_check entry with a stable id per habit + date, so toggling updates one entry.
 //
 // Export safety: an entry that was already exported is never hidden by deletedAt (the vault copy
@@ -25,13 +26,13 @@ export const checkId = (habit, date) => `hc-${habit.id}-${date}`;
 export const STARTER_HABITS = ['Guitar', 'Coding', 'Workout'];
 export const starterHabits = () => STARTER_HABITS.map((name) => ({ id: habitId(name), name }));
 
-/** Add a habit. Returns { habits, habit } or { error }. Does not mutate. */
-export function addHabit(habits, rawName) {
+/** Add a habit; `since` is today's date, when known. Returns { habits, habit } or { error }. Does not mutate. */
+export function addHabit(habits, rawName, since = null) {
   const name = normalizeName(rawName);
   if (!name) return { error: `Enter a habit name, 1 to ${MAX_HABIT_NAME} characters.` };
   const id = habitId(name);
   if (habits.some((h) => h.id === id)) return { error: `${name} is already on the list.` };
-  const habit = { id, name };
+  const habit = since ? { id, name, since } : { id, name };
   return { habits: [...habits, habit], habit };
 }
 

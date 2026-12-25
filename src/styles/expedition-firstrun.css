@@ -1,0 +1,38 @@
+/* First run page (F64). Load after expedition-sync.css and before expedition-palettes.css. The page has no picture, only the
+   haze and contour lines, so the palette and mode show on the whole screen as they are picked. All selectors start with .fr- */
+#app:has(.fr-page) { padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+html:has(.fr-page) { --topfill: var(--haze-1); }
+.fr-page { position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: calc(100vh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); min-height: calc(100dvh - 56px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); color: var(--text); }
+.fr-page::before { content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100vh + env(safe-area-inset-top)); height: calc(100lvh + env(safe-area-inset-top)); pointer-events: none; background: linear-gradient(180deg, var(--haze-1) 0%, var(--haze-2) 34%, var(--haze-3) 70%, var(--haze-4) 100%); }
+.fr-page::after { content: ''; position: fixed; z-index: -1; top: calc(-1 * env(safe-area-inset-top)); left: 0; width: 100%; height: calc(100lvh + env(safe-area-inset-top)); pointer-events: none; background: url(../../art/logcontour.png) -480px 0 / 1500px auto no-repeat; opacity: .13; }
+
+.fr-bar { display: flex; align-items: center; justify-content: space-between; min-height: 46px; margin-bottom: 28px; }
+.fr-skip { min-width: 46px; min-height: 46px; margin-right: -12px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; color: var(--text); font: inherit; font-size: 16px; font-weight: 500; cursor: pointer; }
+.fr-progress { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 13px; line-height: 18px; }
+.fr-marks { display: flex; gap: 6px; }
+.fr-marks i { width: 24px; height: 4px; border-radius: 2px; background: var(--haze-4); }
+.fr-marks i.on { background: var(--accent); }
+.fr-page h1 { margin: 0; text-transform: none; text-wrap: balance; }
+.fr-page h1:focus { outline: none; }
+.fr-page .fr-lede { margin: 8px 0 24px; max-width: 34ch; font-size: 16px; line-height: 24px; color: var(--text); }
+
+.fr-goals { display: flex; flex-direction: column; margin-bottom: 28px; padding: 0 16px; border-radius: var(--r-card); background: var(--panel); }
+.fr-goal { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; min-height: 72px; margin: 0; padding: 12px 0; border: 0; border-bottom: 1px solid var(--hairline); background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.fr-goal:last-child { border-bottom: 0; }
+.fr-goal-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fr-goal b { font-size: 17px; line-height: 24px; font-weight: 500; }
+.fr-goal small { font-weight: 400; font-size: 14px; line-height: 20px; color: var(--dim); }
+.fr-goal i { flex: none; width: 24px; height: 24px; border: 2px solid var(--check-border); border-radius: 50%; transition: border-width 150ms ease-out, border-color 150ms ease-out; }
+.fr-goal[aria-checked="true"] i { border: 7px solid var(--accent); }
+
+.fr-look { margin-bottom: 28px; }
+.fr-board { padding: 16px; border-radius: var(--r-card); background: var(--panel); }
+.fr-mode { margin-top: 16px; }
+.fr-mode .st-seg { background: var(--panel); }
+.fr-mode p { margin: 10px 0 0; font-size: 14px; line-height: 20px; }
+
+.fr-page button.btn.fr-next { width: 100%; margin-top: auto; }
+.fr-goal:active, .fr-skip:active { opacity: .7; }
+.fr-goal:focus-visible, .fr-skip:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+@media (max-height: 700px) { .fr-bar { margin-bottom: 8px; } .fr-page .fr-lede { margin-bottom: 16px; } }
+@media (prefers-reduced-motion: reduce) { .fr-goal i { transition: none; } }

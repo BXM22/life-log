@@ -8,6 +8,7 @@ import { buildBackup, backupFilename, parseBackup, mergeBackup } from '../logic/
 import { saveLastBackup } from '../logic/backupNudge.js';
 import { loadForBackup, applyRestore } from '../db/backupStore.js';
 import { getWeekPlan } from '../logic/weekPlan.js';
+import { saveAppearance } from '../logic/appearance.js';
 
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -40,10 +41,10 @@ function download(file) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// The database is the source of truth. If storage is unavailable, fall back to what is in memory.
+// The database is the source of truth. If storage is unavailable, fall back to what is in memory. The look is always in state.
 async function currentData(state) {
-  if (state.storageOk) return loadForBackup();
-  return { entries: state.entries || [], habits: state.habits || [], exports: [], plans: getWeekPlan(), weeks: state.weeks || [] };
+  if (state.storageOk) return { ...await loadForBackup(), appearance: state.appearance };
+  return { appearance: state.appearance, entries: state.entries || [], habits: state.habits || [], exports: [], plans: getWeekPlan(), weeks: state.weeks || [] };
 }
 
 export const backupActions = {
@@ -73,7 +74,7 @@ export const backupActions = {
     }
   },
 
-  /** Restore from the chosen file. Returns { msg, merged? }; merged is set only on success. */
+  /** Restore from the chosen file. Returns { msg, merged? }; merged is set only on success. merged.appearance is saved here; app.js puts it on screen. */
   async restore(state) {
     const input = document.getElementById('restoreFile');
     const file = input && input.files && input.files[0];
@@ -90,6 +91,7 @@ export const backupActions = {
     } catch (err) {
       return { msg: `Restore failed to save (${err && err.name}: ${err && err.message}). Nothing changed.` };
     }
+    try { saveAppearance(localStorage, merged.appearance); } catch { /* storage blocked */ }
     return { msg: `Restored from ${file.name}: ${merged.entries.length} entries, ${merged.habits.length} habits.`, merged };
   },
 };

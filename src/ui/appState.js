@@ -3,6 +3,7 @@ import { loadAutoSync } from '../logic/autoSync.js';
 import { loadAreas } from '../logic/areas.js';
 import { loadSettings, saveSettings, normalizeSettings } from '../logic/settings.js';
 import { applyTheme, watchSystemTheme } from '../logic/theme.js';
+import { loadAppearance, normalizeAppearance } from '../logic/appearance.js';
 import { loadReminderEnabled } from '../logic/exportReminder.js';
 import { loadRest } from '../logic/rest.js';
 import { isSeeded, markSeeded } from '../logic/settings.js';
@@ -15,9 +16,10 @@ export const persistSettings = () => {
 };
 let stopThemeWatch = () => {};
 export const syncTheme = () => {
-  applyTheme(state.theme);
+  const apply = () => applyTheme(state.theme, undefined, undefined, state.appearance.palette);
+  apply();
   stopThemeWatch();
-  stopThemeWatch = watchSystemTheme(state.theme, () => applyTheme(state.theme));
+  stopThemeWatch = watchSystemTheme(state.theme, apply);
 };
 
 export const state = {
@@ -30,6 +32,9 @@ export const state = {
   dayStartHour: settings.dayStartHour,
   planDays: settings.planDays, // 3 or 4 lifting days a week, see logic/template.js scheduleFor
   theme: settings.theme, // system | light | dark — see logic/theme.js
+  appearance: (() => { try { return loadAppearance(localStorage); } catch { return normalizeAppearance(null); } })(), // palette, Today goal and layout, see logic/appearance.js
+  goalAsk: null, // goal id waiting for "replace my layout?"
+  firstRun: null, // { step } while the first run page is showing
   editId: null, // id of the entry being edited on the History tab
   histWin: null, // History own window: null | 'lifts' | 'entries' | 'weight' | 'habits'
   hvQuery: '', hvFilter: 'all', hvAsk: null, // History v2: All entries search, filter chip, delete awaiting confirm

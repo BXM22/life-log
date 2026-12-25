@@ -1,8 +1,8 @@
 // F66 stage 4 views: the Saved weeks sheets and the read-only Work to-dos block on the Weekly plan page.
 //   saveWeekSheet(state)   name a copy of the current plan (also used to rename)
-//   weeksSheet(state)      the list of saved weeks: Use, Rename, Delete
+//   weeksSheet(state)      the list of saved weeks: Use, Share as file, Rename, Delete; and Add from a file
 //   workTodos(state, day)  the morning brief's Next up tasks, view only ('' with no brief)
-// Actions: planWeekSaveOpen | planWeekSave | planWeeksOpen | planWeekUse | planWeekRenameOpen | planWeekDelete (planActions.js).
+// Actions: planWeekSaveOpen | planWeekSave | planWeeksOpen | planWeekUse | planWeekRenameOpen | planWeekDelete | weekShare | weekImport (planActions.js).
 
 import { esc } from './format.js';
 import { frame, sheetHead } from './planAreaView.js';
@@ -30,10 +30,18 @@ export function weeksSheet(state) {
   const list = Array.isArray(state.weeks) ? state.weeks : [];
   const rows = list.map((w) => `<div class="wp-start"><b>${esc(w.name)}</b><small>${esc(weekSummary(w))}</small>
       <button class="btn" data-action="planWeekUse" data-id="${esc(w.id)}">Use this week</button>
+      <button class="btn secondary" data-action="weekShare" data-id="${esc(w.id)}" aria-label="Share ${esc(w.name)} as a file">Share as file</button>
       <div class="pair"><button class="btn secondary" data-action="planWeekRenameOpen" data-id="${esc(w.id)}">Rename</button>
         <button class="btn secondary" data-action="planWeekDelete" data-id="${esc(w.id)}" aria-label="Delete ${esc(w.name)}">Delete</button></div></div>`).join('');
   const body = list.length ? rows : '<p class="w2-sub">Nothing saved yet. Open More and choose Save this week to keep one.</p>';
-  return frame('Saved weeks', `${sheetHead('Saved weeks')}<p class="w2-sub">Using one starts it today. Earlier days stay as they were.</p>${body}`);
+  // The reason a file was refused sits at the top: the sheet scrolls back there after every action.
+  // A file input does not dispatch actions, so the button reads it, as Restore does on the Sync tab.
+  const err = state.planErr ? `<p class="wp-err" role="alert">${esc(state.planErr)}</p>` : '';
+  const add = `<section class="care-import"><h3 class="wp-group">Add a shared week</h3>
+      <label class="lbl" for="weekFile">Choose a life-log-week file</label>
+      <input id="weekFile" class="field sv-file" type="file" accept="application/json,.json">
+      <button class="btn secondary" data-action="weekImport">Add from a file</button></section>`;
+  return frame('Saved weeks', `${sheetHead('Saved weeks')}<p class="w2-sub">Using one starts it today. Earlier days stay as they were.</p>${err}${body}${add}`);
 }
 
 /** Next up tasks from the cached morning brief, for planning beside the week. Read only: ticking stays on Today. */

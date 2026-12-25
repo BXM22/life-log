@@ -2,10 +2,14 @@
 //   html:    learnView(state, day)
 //   actions: closeTodayWin, pickArea, pickType, learnMin, learnFocus, logSession, practiceStart, practiceStop,
 //            practiceDiscard, toggleLearn,
+//            learnDateClear (shown while the form logs for an earlier day, state.learn.date),
+//            metroToggle, metroStep data-d (timer card, only when the area's metric is a tempo; F46),
 //            openAreaEdit, addStarterArea, saveArea, deleteArea, closeAreaEdit, planLog, planFill (F66 stage 2, Planned today)
 import { esc } from './format.js';
 import { sessionOf } from '../logic/sessions.js';
-import { clock, elapsedSeconds, practiceMinutes } from '../logic/practiceTimer.js';
+import { clock, elapsedSeconds, practiceMinutes, timerMetric } from '../logic/practiceTimer.js';
+import { DEFAULT_BPM, MIN_BPM, MAX_BPM, isBpmLabel } from '../logic/metronome.js';
+import { pastDay } from '../logic/notLogged.js';
 import { todayByArea, minutesToday, weekMinutes, areaOfEntry, AREA_TYPES } from '../logic/areas.js';
 import { winHeader, winSection, chipRow } from './winParts.js';
 import { plannedToday } from './planAreaView.js';
@@ -13,6 +17,7 @@ import { plannedToday } from './planAreaView.js';
 const ART = { guitar: 'strings', coding: 'keys', kumio: 'night', vrs: 'roof' };
 const artOf = (name) => ART[String(name).toLowerCase()] || 'hills';
 const NUMW = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const longDay = (d) => new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
 const word = (n) => NUMW[n] || String(n);
 const PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>';
 const PLUS = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
@@ -74,19 +79,41 @@ function editPanel(areas, name) {
   return winSection({ title: cur ? 'Edit area' : 'New area', body });
 }
 
+/** Tempo stepper and tick button. The dot is pulsed by practiceActions.js on each beat (never with reduced motion). */
+function metroCard(state, label) {
+  const m = state.metro || { bpm: DEFAULT_BPM, on: false, note: '' };
+  const step = (d) => `<button class="mt-step" data-action="metroStep" data-d="${d}" aria-label="${Math.abs(d)} BPM ${d < 0 ? 'slower' : 'faster'}">${d < 0 ? '\u2212' : '+'}${Math.abs(d)}</button>`;
+  return `<div class="mt" role="group" aria-label="Metronome">
+      <div class="mt-row">${step(-5)}${step(-1)}
+        <span class="mt-num"><input id="metro-bpm" type="number" inputmode="numeric" min="${MIN_BPM}" max="${MAX_BPM}" step="1" value="${esc(m.bpm)}" aria-label="Tempo in BPM"><label for="metro-bpm" aria-hidden="true"><i id="metro-dot"></i>BPM</label></span>
+        ${step(1)}${step(5)}</div>
+      <button class="mt-go${m.on ? ' on' : ''}" id="metro-toggle" data-action="metroToggle">${m.on ? 'Stop tick' : 'Start tick'}</button>
+      <p class="mt-note" id="metro-note" role="status">${esc(m.note || `Once it has ticked, its tempo is saved as ${label} unless you type one below.`)}</p>
+    </div>`;
+}
+
+/** Says which earlier day the form logs for, with the way back to today. */
+function dayBanner(date, running) {
+  return `<section class="ld" aria-label="Logging for an earlier day">
+      <p class="ld-t">Logging for <b>${esc(longDay(date))}</b></p>
+      ${running ? '<p class="ld-s">The running timer still logs for today.</p>' : ''}
+      <button class="ld-back" data-action="learnDateClear">Log for today instead</button>
+    </section>`;
+}
+
 /** Soft-peach card shown only while the timer runs. An interval repaints #practice-time. */
 function timerCard(state, areas, fallbackArea) {
   const p = state.practice;
   const secs = elapsedSeconds(p, Date.now());
   const name = p.area || (fallbackArea ? fallbackArea.name : '');
-  const a = areas.find((x) => x.name === name);
-  const label = (a && a.metricLabel) || (name === 'Guitar' ? 'Best BPM' : '');
+  const label = timerMetric(areas, name);
   const metric = label
-    ? field(`${label} (optional)`, 'pt-metric', '<input id="pt-metric" class="field" type="number" inputmode="decimal" step="any">') : '';
+    ? field(`${label} (optional)`, 'pt-metric', `<input id="pt-metric" class="field" type="number" inputmode="decimal" step="any" value="${esc(p.metric ?? '')}">`) : '';
   return `<div class="panel timercard win-learn-timer">
       <h2>Timer running${name ? `: ${esc(name)}` : ''}</h2>
       <div class="big win-learn-clock" id="practice-time" role="timer">${clock(secs)}</div><span class="win-learn-state" aria-hidden="true">running</span>
       <p class="note">Practising${p.focus ? `: ${esc(p.focus)}` : ''}. Stopping logs ${practiceMinutes(secs)} min.</p>
+      ${isBpmLabel(label) ? metroCard(state, label) : ''}
       ${metric}
       <div class="win-learn-btns">
         <button class="btn win-learn-dark" data-action="practiceStop">Stop and log</button>
@@ -131,6 +158,7 @@ export function learnView(state, day) {
   const area = areas.find((a) => a.name === l.area) || areas[0] || null;
   const type = AREA_TYPES.includes(l.type) ? l.type : 'practice';
   const d = l.draft || {};
+  const past = pastDay(l.date, day); // null = the form logs for today
   const total = minutesToday(state.entries, day);
   const chips = todayByArea(state.entries, day).map((r) => `${r.area} ${r.minutes} min`);
 
@@ -151,7 +179,7 @@ export function learnView(state, day) {
       ${field('Notes (optional)', 'learn-notes', `<input id="learn-notes" class="field" maxlength="500" value="${esc(d.notes ?? '')}" autocomplete="off">`)}`;
   const hint = area && area.metricLabel ? `${area.metricLabel}, focus and notes` : 'Focus and notes';
 
-  const log = winSection({ title: 'Log a session', body: `
+  const log = winSection({ title: past ? `Log a session for ${new Date(`${past}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' })}` : 'Log a session', body: `
       <div class="win-field"><span class="win-learn-lbl">Area</span>${areaPick}</div>
       <div class="win-field"><span class="win-learn-lbl">Type</span>${typePick}</div>
       ${field('Minutes', 'learn-min', `<input id="learn-min" class="field" type="number" inputmode="numeric" step="1" value="${esc(d.minutes ?? '')}">`)}
@@ -169,9 +197,10 @@ export function learnView(state, day) {
   const plus = running || l.edit ? '' : `<button class="back-link win-action" data-action="openAreaEdit" data-area="" aria-label="New area">${PLUS}</button>`;
   return `<div class="win win-learnpage">${winHeader({ title: 'Learn', headline: learnHeadline(state, areas, day), summary: `${total} minutes today`, chips, art, action: plus })}
     ${running ? timerCard(state, areas, area) : ''}
+    ${past ? `${dayBanner(past, running)}${log}` : ''}
     ${l.edit ? '' : areaCards(state, areas, area, day, running)}
-    ${l.edit ? '' : plannedToday(state, day)}
-    ${log}
+    ${l.edit || past ? '' : plannedToday(state, day)}
+    ${past ? '' : log}
     ${l.edit ? editPanel(areas, l.edit.name) : areaRows(state, areas, day)}
     ${recent}</div>`;
 }

@@ -9,6 +9,7 @@ import { habitHeatmap } from '../logic/progress.js';
 import { esc } from './format.js';
 import { pageHead } from './historyWindows.js';
 import { streaksPanel } from './weekPanel.js';
+import { restTokensPanel } from './restTokensView.js';
 import { islandHtml, islandSentence } from './islandHtml.js';
 import { islandRows } from '../logic/islandLog.js';
 import { islandSummary } from '../logic/islandField.js';
@@ -60,5 +61,5 @@ export function habitMap(state, today) {
 
 export function habitsPage(state, today) {
   const sky = state.habits?.length ? `<div class="hv-aerial">${islandHtml(state, 'aerial', today, { text: false })}</div>` : '';
-  return `<div class="hv-page hv-habits">${sky}${pageHead('Habits', null, 'Days you log become islands')}${habitMap(state, today)}${streaksPanel(state, today)}<div class="hv-gap"></div>${heatmapCard(state, today)}</div>`;
+  return `<div class="hv-page hv-habits">${sky}${pageHead('Habits', null, 'Days you log become islands')}${habitMap(state, today)}${streaksPanel(state, today)}${restTokensPanel(state, today)}<div class="hv-gap"></div>${heatmapCard(state, today)}</div>`;
 }

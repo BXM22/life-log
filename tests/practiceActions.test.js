@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 
 const store = new Map();
 globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
-globalThis.document = { getElementById: () => null };
+globalThis.document = { getElementById: () => null, querySelector: () => null };
 let confirmAnswer = true;
 globalThis.window = { confirm: () => confirmAnswer };
 
@@ -106,4 +106,83 @@ test('discard confirms, goes idle and persists', () => {
   assert.equal(state.practice.startAt, null);
   assert.equal(state.msg, 'Practice discarded.');
   assert.equal(store.get(PRACTICE_KEY), undefined);
+});
+
+// ---- metronome (F46) ----
+const { BPM_KEY } = await import('../src/logic/metronome.js');
+class FakeAudio {
+  constructor() { FakeAudio.last = this; this.state = 'suspended'; this.currentTime = 0; this.destination = {}; this.beats = []; this.resumed = 0; }
+  resume() { this.resumed++; this.state = 'running'; return Promise.resolve(); }
+  createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {}, disconnect() {} }; }
+  createOscillator() { return { frequency: {}, connect() {}, start: (t) => this.beats.push(t), stop() {} }; }
+}
+const withAudio = (Ctx, fn) => async () => { window.AudioContext = Ctx; try { await fn(); } finally { delete window.AudioContext; } };
+
+test('the metronome is off until tapped, ticks, and its tempo is saved as the BPM', withAudio(FakeAudio, async () => {
+  FakeAudio.last = null;
+  const { state, api, saved } = make();
+  api.actions.practiceStart();
+  assert.equal(state.metro.on, false);
+  assert.equal(FakeAudio.last, null);
+  api.actions.metroStep({ dataset: { d: '5' } });
+  assert.equal(state.metro.bpm, 85);
+  assert.equal(store.get(BPM_KEY), '85');
+  api.actions.metroToggle();
+  assert.equal(state.metro.on, true);
+  assert.ok(FakeAudio.last.resumed && FakeAudio.last.beats.length === 1);
+  api.actions.metroStep({ dataset: { d: '-1' } });
+  api.actions.metroToggle();
+  assert.equal(state.metro.on, false);
+  api.actions.metroStep({ dataset: { d: '5' } }); // never ticked at 89
+  await api.actions.practiceStop();
+  assert.equal(saved[0].data.metric, 84);
+}));
+
+test('a typed metric wins; an unused metronome saves no BPM', withAudio(FakeAudio, async () => {
+  const typed = make({ inputs: { 'pt-metric': '140' } });
+  typed.api.actions.practiceStart();
+  typed.api.actions.metroToggle();
+  await typed.api.actions.practiceStop();
+  assert.equal(typed.saved[0].data.metric, 140);
+  assert.equal(typed.state.metro.on, false);
+  const unused = make();
+  unused.api.actions.practiceStart();
+  unused.api.actions.metroStep({ dataset: { d: '5' } });
+  await unused.api.actions.practiceStop();
+  assert.equal(unused.saved[0].data.metric, null);
+}));
+
+test('discard stops the tick; no tick without a timer or for a non-BPM area', withAudio(FakeAudio, () => {
+  const { state, api } = make();
+  api.actions.metroToggle();
+  assert.equal(state.metro.on, false);
+  api.actions.practiceStart();
+  api.actions.metroToggle();
+  api.actions.practiceDiscard();
+  assert.equal(state.metro.on, false);
+  state.learn = { area: 'Coding' };
+  api.actions.practiceStart();
+  api.actions.metroToggle();
+  assert.equal(state.metro.on, false);
+  api.actions.practiceDiscard();
+}));
+
+test('without AudioContext it says so, stays off and saves no BPM', async () => {
+  const { state, api, saved } = make();
+  api.actions.practiceStart();
+  api.actions.metroToggle();
+  assert.equal(state.metro.on, false);
+  assert.match(state.metro.note, /cannot play/);
+  await api.actions.practiceStop();
+  assert.equal(saved[0].data.metric, null);
+});
+
+test('metroSet clamps the typed tempo; a used tempo survives a reload', () => {
+  const { state, api } = make({ stored: { startAt: Date.now(), focus: '', area: 'Guitar', type: 'practice', bpm: 96 } });
+  assert.equal(state.practice.bpm, 96);
+  const el = { value: '999' };
+  api.actions.metroSet(el);
+  assert.equal(el.value, '300');
+  api.actions.metroSet({ value: '' });
+  assert.equal(state.metro.bpm, 300);
 });

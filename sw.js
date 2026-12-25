@@ -1,7 +1,7 @@
 // Life Log service worker: cache-first app shell so the app opens offline.
 // Shell files are fetched network-first (cache is the offline fallback), so deploys
 // show up on the next open without re-adding the bookmark. Bump CACHE only to drop stale entries.
-const CACHE = 'life-log-shell-v125';
+const CACHE = 'life-log-shell-v126';
 const FONT_CACHE = 'life-log-fonts-v1';
 
 const SHELL = [
@@ -184,6 +184,26 @@ const SHELL = [
   'src/ui/practiceActions.js',
   'src/ui/weekPanel.js',
   'src/ui/workoutExtrasActions.js',
+  'src/logic/appearance.js',
+  'src/logic/deload.js',
+  'src/logic/firstRun.js',
+  'src/logic/goals.js',
+  'src/logic/metronome.js',
+  'src/logic/palettes.js',
+  'src/logic/planSkips.js',
+  'src/logic/restTokens.js',
+  'src/styles/expedition-care.css',
+  'src/styles/expedition-firstrun.css',
+  'src/styles/expedition-layout.css',
+  'src/styles/expedition-palettes.css',
+  'src/styles/expedition-tempo.css',
+  'src/ui/deloadCard.js',
+  'src/ui/firstRunActions.js',
+  'src/ui/firstRunView.js',
+  'src/ui/restTokensActions.js',
+  'src/ui/restTokensView.js',
+  'src/ui/todayLayoutActions.js',
+  'src/ui/todayLayoutView.js',
   'icons/icon-192.png',
   'icons/icon-512.png',
   'icons/apple-touch-icon.png',

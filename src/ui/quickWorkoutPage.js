@@ -14,6 +14,7 @@ import { lastWorking, setsFor, setText } from '../logic/workout.js';
 import { loadRun, runElapsed, clockText, durationText, quickSummary, quickSynced, quickSets } from '../logic/quickRun.js';
 import { isConnected } from '../dropbox/dropbox.js';
 import { prsOn } from '../logic/progress.js';
+import { prefillFor } from '../logic/deload.js';
 import { isChecked } from '../logic/habits.js';
 import { workoutContext } from './workoutNavActions.js';
 import { libraryDatalist } from './libraryActions.js';
@@ -35,9 +36,10 @@ const fmtLb = (n) => `${Math.round(n).toLocaleString('en-US')}<small> lb</small>
 const val = (v) => (v == null ? '' : String(v));
 
 /** Prefill: what you typed, else the last set today, else your last working set ever. */
-function prefill(state, i, ex, today) {
+function prefill(state, i, ex, today, day) {
   const draft = state.wDraft?.[i] ?? {};
-  const last = today.length ? today[today.length - 1].data : lastWorking(state.entries, state.stats, ex.name);
+  const pre = prefillFor(state.entries, state.stats, ex.name, state.deload, day); // lower during a lighter week (F45)
+  const last = today.length ? today[today.length - 1].data : pre.base && { ...pre.base, weight: pre.weight };
   return {
     w: draft.w ?? val(last?.weight),
     r: draft.r ?? val(last?.reps),
@@ -80,7 +82,7 @@ function exCard(state, x, day) {
   const menuN = today.findIndex((e) => e.id === state.qwSetMenu) + 1;
   const editN = today.findIndex((e) => e.id === state.qwEditSet) + 1;
   const editing = editN ? today[editN - 1] : null;
-  const v = editing ? fromEntry(editing.data) : prefill(state, i, ex, today);
+  const v = editing ? fromEntry(editing.data) : prefill(state, i, ex, today, day);
   const cali = ex.equipment === 'calisthenics';
   const inputs = [];
   if (ex.mode !== 'bodyweight' || cali) inputs.push(field(`w-${i}`, cali ? 'Added lb' : 'Weight lb', v.w, 'type="number" inputmode="decimal" min="0" max="1000" step="2.5"'));
@@ -91,7 +93,7 @@ function exCard(state, x, day) {
   const load = cali ? `<input type="hidden" id="ld-${i}" value="${esc(v.ld)}">` : '';
   const sets = today.length
     ? `<ol class="qw-sets" aria-label="${esc(ex.name)} sets">${today.map((e, k) => setChip(e, k + 1, { open: k + 1 === menuN, editing: k + 1 === editN })).join('')}</ol>${menuN ? setMenu(today[menuN - 1], menuN, i) : ''}`
-    : `<p class="qw-hint">${lastWorking(state.entries, state.stats, ex.name) ? 'Filled in from last time.' : 'No sets yet.'}</p>`;
+    : `<p class="qw-hint">${lastWorking(state.entries, state.stats, ex.name) ? (prefillFor(state.entries, state.stats, ex.name, state.deload, day).mode === 'light' ? 'Filled in for your lighter week.' : 'Filled in from last time.') : 'No sets yet.'}</p>`;
   const edit = x.kind === 'extra'
     ? `<button class="qw-iconbtn" data-action="editExtraOpen" data-name="${esc(ex.name)}" aria-label="Edit ${esc(ex.name)}">${PEN}</button>` : '';
   return `<article class="qw-ex" aria-label="${esc(ex.name)}">

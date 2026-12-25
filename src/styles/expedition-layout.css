@@ -1,0 +1,36 @@
+/* Goal layouts (F63). Loaded last. All classes start with .tl-. Tokens only.
+   On Today: the lead line and the "nothing to show" line. In Settings: the Today layout page and the goal question. */
+
+/* Lead line: a trail walked so far (solid), the rest still to go (dotted), and the numbers under it. No card. */
+.today .tl-lead { padding: 0 2px 2px; }
+.tl-lead p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; margin: 0; font-size: 16px; line-height: 22px; color: var(--text); font-variant-numeric: tabular-nums; }
+.tl-lead .tl-side { font-size: 13px; color: var(--dim); }
+.tl-trail { position: relative; display: block; height: 12px; margin: 0 0 6px; }
+.tl-trail::before { content: ''; position: absolute; top: 5px; left: 0; right: 0; border-top: 2px dotted var(--dim); opacity: .6; }
+.tl-trail::after { content: ''; position: absolute; top: 5px; left: 0; width: var(--at, 0%); height: 2px; border-radius: 1px; background: var(--accent); }
+
+.tl-none { padding: 24px 0; text-align: center; }
+.tl-none p { margin: 0 0 16px; font-size: 16px; line-height: 22px; }
+
+/* Today layout page */
+.tl-page { animation: none; } /* it redraws on every tap, so the shared page fade would flicker */
+.tl-intro { margin: 0 0 16px; font-size: 15px; line-height: 22px; }
+.tl-list { margin: 0; list-style: none; }
+.tl-row { display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 6px 0; background: var(--panel); }
+.tl-row + .tl-row { border-top: 1px solid var(--hairline); }
+.tl-name { flex: 1; min-width: 0; font-size: 16px; line-height: 20px; font-weight: 500; color: var(--text); }
+.tl-row.is-off .tl-name { color: var(--dim); font-weight: 400; }
+.tl-move { display: grid; flex: none; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-chip); background: var(--shade); color: var(--text); cursor: pointer; transition: background-color 150ms ease-out; }
+.tl-move:active { background: var(--panel-2); }
+.tl-move:disabled { background: transparent; color: var(--dim); opacity: .45; cursor: default; }
+.tl-move:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.tl-show { display: grid; flex: none; place-items: center; min-height: 44px; margin-left: 4px; cursor: pointer; }
+.tl-page button.btn.tl-reset { width: 100%; margin-top: 20px; }
+
+@media (max-width: 359px) {
+  .tl-list { padding: 0 12px; }
+  .tl-row { gap: 6px; }
+  .tl-name { font-size: 15px; }
+  .tl-show { margin-left: 2px; }
+}
+@media (prefers-reduced-motion: reduce) { .tl-move { transition: none; } }

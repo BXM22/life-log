@@ -11,6 +11,7 @@ import { historyView, historyHeadline } from './historyView.js';
 import { prBanner } from './progressView.js';
 import { settingsView } from './settingsView.js';
 import { workoutView } from './workoutView.js';
+import { firstRunView } from './firstRunView.js';
 import { todayView } from './todayView.js';
 import { positionWheels, restPage } from './restView.js';
 import { exportView, wipeView, svSubpage, syncHeadline } from './exportWipeView.js';
@@ -56,6 +57,7 @@ export function createShell({ state, $app, today }) {
   }
 
   function render() {
+    if (state.firstRun) { clearTimeout(toastTimer); $app.innerHTML = firstRunView(state); sync(); return; }
     state.storageLine = storageLine();
     refreshInstall();
     const views = { today: todayView, workout: workoutView, history: historyView, export: exportView, wipe: wipeView, settings: settingsView };

@@ -127,3 +127,32 @@ test('a bad plans or weeks field is dropped, not fatal', () => {
   assert.deepEqual(p.plans, { versions: [] });
   assert.deepEqual(p.weeks, []);
 });
+
+// F62 to F64: the chosen look is an optional field that does not change the version.
+const DEF = { palette: 'expedition', goal: 'balanced', layout: null };
+const roundTrip = (appearance) => parseBackup(JSON.stringify(buildBackup({ entries: [], appearance }, 1)));
+
+test('appearance is written only when it differs from the default, and never raises the version', () => {
+  for (const a of [undefined, null, { ...DEF, onboarded: true }]) assert.equal('appearance' in buildBackup({ entries: [], appearance: a }, 1), false);
+  const b = buildBackup({ entries: [], appearance: { ...DEF, palette: 'ocean', onboarded: true } }, 1);
+  assert.equal(b.schemaVersion, 1);
+  assert.deepEqual(b.appearance, { ...DEF, palette: 'ocean' });
+});
+
+test('bad appearance is dropped, not fatal', () => {
+  for (const bad of ['junk', 5, null, [], { palette: 'neon' }, { layout: { order: 'x' } }]) {
+    assert.equal(parseBackup(JSON.stringify({ schemaVersion: 1, entries: [], appearance: bad })).appearance, null);
+  }
+  assert.deepEqual(parseBackup(JSON.stringify({ schemaVersion: 1, entries: [], appearance: { palette: 'neon', goal: 'habits' } })).appearance, { ...DEF, goal: 'habits' });
+});
+
+test('restore applies the backup look only on a phone that still has the default one', () => {
+  const file = roundTrip({ ...DEF, palette: 'sage', goal: 'fitness', layout: { order: ['log', 'work'], hidden: ['work'] } });
+  const onto = (appearance) => mergeBackup({ entries: [], appearance }, file).appearance;
+  assert.equal(onto(undefined).palette, 'sage');
+  assert.equal(onto({ ...DEF, onboarded: true }).goal, 'fitness');
+  assert.deepEqual(onto(null).layout.hidden, ['work']);
+  assert.equal(onto(null).onboarded, true);
+  assert.deepEqual(onto({ ...DEF, goal: 'learning', onboarded: true }), { ...DEF, goal: 'learning', onboarded: true });
+  assert.deepEqual(mergeBackup({ entries: [], appearance: { ...DEF, palette: 'mono' } }, roundTrip(null)).appearance, { ...DEF, palette: 'mono', onboarded: true });
+});

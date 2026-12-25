@@ -1,6 +1,8 @@
-// TODAY tab (Morning Brief layout): top cards (Readiness, Body & practice, Habits, Sync), workout card, Today's work panel, Log/Learn/Notes panel, Recent row.
+// TODAY tab. A list of sections in the order the goal or the user's own layout sets (layoutFor in logic/goals.js):
+// habits, body, sync, workout, work, log, learn, notes, recent. Neighboring log, learn and notes share one tile panel.
 //   html:    todayView(state)
-//   actions: toggleHabit, toggleRestDay, openManageHabits, openTodayWin, wSheetOpen, wSessionClear, syncNow, tab, demo
+//   state:   appearance (optional; without it the Balanced layout is used)
+//   actions: toggleHabit, toggleRestDay, openManageHabits, openTodayWin, wSheetOpen, wSessionClear, syncNow, tab, demo, stOpen
 
 import { logicalDate } from '../logic/dates.js';
 import { isChecked, isRestDay } from '../logic/habits.js';
@@ -11,6 +13,7 @@ import { runElapsed, clockText, durationText } from '../logic/quickRun.js';
 import { recentHeader, logSummary, learnSummary, notesSummary } from '../logic/todayWin.js';
 import { getWeekPlan } from '../logic/weekPlan.js';
 import { plannedLine } from '../logic/areaPlan.js';
+import { layoutFor, leadFacts } from '../logic/goals.js';
 import { esc } from './format.js';
 import { chevronRight, swapIcon } from './icons.js';
 import { todayWindow } from './todayWindows.js';
@@ -18,7 +21,7 @@ import { quickAddButton, quickAddSheet } from './quickAddView.js';
 import { manageHabitsSheet } from './manageHabitsView.js';
 import { sheetLayer } from './workoutSheets.js';
 import { workPanelHtml } from './workPanel.js';
-import { todayGridHtml } from './todayGrid.js';
+import { habitsCard, bodyCard, syncCard } from './todayGrid.js';
 import { islandHtml } from './islandHtml.js';
 
 const today = (state) => logicalDate(Date.now(), state.dayStartHour);
@@ -75,18 +78,28 @@ const ICONS = {
 
 // The Learn row: today's minutes, plus what the weekly plan still has for today (F66 stage 2).
 function learnText(state, day, running) {
-  const base = learnSummary(state.entries, day, running);
+  let base = learnSummary(state.entries, day, running);
+  if (layoutFor(state.appearance).lead === 'learn') base = base.replace(/^\d+ min today: /, ''); // the line above already has the minutes
   const planned = running ? '' : plannedLine(getWeekPlan(), state.entries, day);
   if (!planned) return base;
   return base === learnSummary([], day) ? planned : `${base}. ${planned}`;
 }
 
-function rowsPanel(state, day) {
-  const p = state.practice;
-  const running = p && p.startAt != null ? (p.area || true) : false;
-  const row = (win, title, text) => `<button class="prow" data-action="openTodayWin" data-win="${win}">${ICONS[win]}
+const timerRunning = (state) => state.practice?.startAt != null;
+const quickRunning = (state, day) => Boolean(state.qwRun && state.qwRun.day === day && !state.qwRun.finishedAt);
+
+const TILES = {
+  log: (state, day) => ['Log', logSummary(state.entries, day)],
+  learn: (state, day) => ['Learn', learnText(state, day, timerRunning(state) ? (state.practice.area || true) : false)],
+  notes: (state) => ['Notes', notesSummary(state.entries)],
+};
+
+function tilesPanel(state, day, ids) {
+  return `<div class="panel prows">${ids.map((win) => {
+    const [title, text] = TILES[win](state, day);
+    return `<button class="prow" data-action="openTodayWin" data-win="${win}">${ICONS[win]}
     <span class="prow-txt"><span class="prow-t">${title}</span><span class="prow-s">${esc(text)}</span></span>${chevronRight}</button>`;
-  return `<div class="panel prows">${row('log', 'Log', logSummary(state.entries, day))}${row('learn', 'Learn', learnText(state, day, running))}${row('notes', 'Notes', notesSummary(state.entries))}</div>`;
+  }).join('')}</div>`;
 }
 
 function recentRow(recent) {
@@ -94,16 +107,47 @@ function recentRow(recent) {
   return `<button class="recent" data-tab="history" data-action="tab"><span class="recent-t">Recent entries</span><span class="recent-n">${esc(recentHeader(recent.length))}</span>${chevronRight}</button>`;
 }
 
+// The goal's metric as one line over a trail: solid up to where you are, dotted for the rest. No trail without a stored target.
+// The Habits card already opens with its own count, so that lead only needs the line when the card is hidden.
+function leadLine(state, day, lead, shown) {
+  if (lead === 'habits' && shown.includes('habits')) return '';
+  const f = leadFacts(lead, state, day);
+  if (!f) return '';
+  const trail = f.share == null ? '' : `<span class="tl-trail" style="--at:${Math.round(f.share * 100)}%" aria-hidden="true"></span>`;
+  return `<div class="tl-lead">${trail}<p><span>${esc(f.text)}</span>${f.side ? `<span class="tl-side">${esc(f.side)}</span>` : ''}</p></div>`;
+}
+
+const NOTHING = `<div class="tl-none"><p>Nothing to show on Today right now.</p>
+    <button class="btn secondary" data-action="stOpen" data-page="layout">Choose sections in Settings</button></div>`;
+
+/** Section ids to show, in order. Something in progress always shows, even when its section is hidden. */
+function shownSections(state, day, { order, hidden }) {
+  const busy = { workout: quickRunning(state, day), learn: timerRunning(state) };
+  return order.filter((id) => !hidden.includes(id) || busy[id]);
+}
+
 export function todayView(state) {
   if (state.todayWin) return `${todayWindow(state, today(state))}${quickAddSheet(state)}`; // Log, Learn or Notes window
   const day = today(state);
-  const recent = liveEntries(state.entries);
-  const id = workout.shownSessionId(workout.pickedFor(state, day), day, state.planDays); // today's pick (incl. a quick workout), else the plan, active template or schedule (null on a rest day)
-  const s = id && sessionById(id);
-  return `<div class="today">${todayGridHtml(state, { day, now: Date.now() })}
-    ${workoutCard(state, s, day)}
-    ${workPanelHtml(state)}
-    ${rowsPanel(state, day)}
-    ${recentRow(recent)}</div>
+  const layout = layoutFor(state.appearance);
+  const shown = shownSections(state, day, layout);
+  const section = {
+    habits: () => habitsCard(state, day),
+    body: () => bodyCard(state, day),
+    sync: () => syncCard(state, Date.now()),
+    workout: () => {
+      const id = workout.shownSessionId(workout.pickedFor(state, day), day, state.planDays); // today's pick (incl. a quick workout), else the plan, active template or schedule (null on a rest day)
+      return workoutCard(state, id && sessionById(id), day);
+    },
+    work: () => workPanelHtml(state),
+    recent: () => recentRow(liveEntries(state.entries)),
+  };
+  const parts = []; // HTML strings, or an array of tile ids still being collected
+  for (const id of shown) {
+    const last = parts[parts.length - 1];
+    if (!TILES[id]) { const html = section[id](); if (html) parts.push(html); } else if (Array.isArray(last)) last.push(id); else parts.push([id]);
+  }
+  const body = parts.map((p) => (Array.isArray(p) ? tilesPanel(state, day, p) : p)).join('\n    ');
+  return `<div class="today">${leadLine(state, day, layout.lead, shown)}${body || NOTHING}</div>
     ${quickAddButton()}${quickAddSheet(state)}${manageHabitsSheet(state)}${sheetLayer(state)}`;
 }

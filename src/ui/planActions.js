@@ -3,15 +3,26 @@
 // Changes always start today: they replace (or add) the version that starts today, so earlier days keep what they had.
 // Stage 2 adds Learn-area plans: planAreaOpen | planAreaDay | planAreaMin | planAreaSave | planAreaRemove, and planAreaRenamed /
 // planAreaRemoved, which learnActions.js calls when an area is renamed or deleted so its plan items follow (areas are stored by name).
+// Saved weeks as files: weekShare (data-id) | weekImport (reads #weekFile). `download` saves a File when the share sheet cannot.
 
 import { getWeekPlan, setWeekPlan, commitPlan, daysOf, planApplies, addItem, removeItem, starterDays, STARTERS, MAX_NOTE } from '../logic/weekPlan.js';
 import { areasOf, areaDaysOf, setAreaDays, dropAreaIn, renameAreaIn } from '../logic/areaPlan.js';
-import { saveWeek, renameWeek, deleteWeek, weekToApply } from '../logic/savedWeeks.js';
+import { saveWeek, renameWeek, deleteWeek, weekToApply, weekFile, importWeek, MAX_WEEK_FILE } from '../logic/savedWeeks.js';
+import { sessionById } from '../logic/template.js';
 import { sessionLabel } from './planView.js';
 import { parseFullBrief } from '../logic/brief.js';
 import { setWorkDay } from '../logic/workDays.js';
 
-export function createPlanActions({ state, today, savePlans, saveWeeks, saveFail, inputValue }) {
+function saveFile(file) {
+  const url = URL.createObjectURL(file);
+  const a = Object.assign(document.createElement('a'), { href: url, download: file.name });
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export function createPlanActions({ state, today, savePlans, saveWeeks, saveFail, inputValue, download = saveFile }) {
   state.planWin = false; // the Workout plan page is open (reached from Templates or Settings)
   state.planSheet = null; // null | 'add' | 'edit' | 'start' | 'clear'
   state.planMenu = false; // More menu open
@@ -191,6 +202,38 @@ export function createPlanActions({ state, today, savePlans, saveWeeks, saveFail
       if (!w || !(await putWeeks(deleteWeek(prev, w.id)))) return;
       state.msg = `Deleted ${w.name}.`;
       state.undo = { msg: state.msg, action: 'planWeeksUndo', prevWeeks: prev };
+    },
+    // Hand one saved week over as a file: the share sheet when it takes files, else a download.
+    weekShare: async (el) => {
+      const w = state.weeks.find((x) => x.id === el.dataset.id);
+      if (!w) return;
+      const { name, text } = weekFile(w);
+      const file = new File([text], name, { type: 'application/json' });
+      try {
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], title: w.name });
+          state.msg = `Shared ${w.name}.`;
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') { state.msg = ''; return; } // closed the share sheet: nothing went wrong
+      }
+      try { download(file); state.msg = `Saved ${name} to your downloads.`; } catch { state.msg = 'Could not make the file. Nothing changed.'; }
+    },
+    weekImport: async () => {
+      state.msg = '';
+      const file = document.getElementById('weekFile')?.files?.[0];
+      if (!file) { state.planErr = 'Choose a file first.'; return; }
+      if (file.size > MAX_WEEK_FILE) { state.planErr = 'That file is too big to be a saved week.'; return; }
+      let text;
+      try { text = await file.text(); } catch { state.planErr = 'Could not read that file. Choose it again.'; return; }
+      const r = importWeek(state.weeks, text, Date.now());
+      if (r.error) { state.planErr = r.error; return; }
+      if (!(await putWeeks(r.list))) return;
+      state.planErr = '';
+      // Templates stay on the phone they were made on, so a shared week can point at one that is not here.
+      const lost = Object.values(r.week.days ?? {}).flat().filter((it) => !sessionById(it.session)).length;
+      state.msg = `Added ${r.week.name}.${lost ? ` ${lost} ${lost === 1 ? 'session uses a template' : 'sessions use templates'} not on this phone.` : ''}`;
     },
     planWeeksUndo: async () => {
       const prev = state.undo?.prevWeeks;

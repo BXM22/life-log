@@ -1,0 +1,79 @@
+/* Color palettes (F62). Load after every other expedition file. Expedition itself has no block here: without data-palette
+   on <html> none of this applies and the app looks as it always did. Values match src/logic/palettes.js (tested).
+   good, warn, danger, wipe and heat-hot stay the same in every palette. Pictures and the --topfill that matches them stay too. */
+html[data-palette="sage"] {
+  --haze-1: #677963; --haze-2: #4A5C4C; --haze-3: #2B3B31; --haze-4: #18271F;
+  --panel: #354639; --panel-2: #25352B; --field: #1F2F26; --shade: #48594A; --lav: #405243;
+  --text: #FFFCF3; --dim: #D7DDC9; --accent: #E8EEDA; --on-accent: #18271F;
+  --line: #8A917A; --hairline: #536553; --check-border: #BAC1AA; --peach-mid: #71826B; --bar-metal: #AAB099;
+}
+html[data-palette="sage"][data-theme="dark"] {
+  --haze-1: #29352D; --haze-2: #19231E; --haze-3: #121815; --haze-4: #080D0B;
+  --panel: #1D2822; --panel-2: #161C19; --field: #131816; --shade: #2C3830; --lav: #253029;
+  --text: #FFFCF3; --dim: #C9CFBB; --accent: #E8EEDA; --on-accent: #161C19;
+  --line: #71826B; --hairline: #3B483E; --check-border: #9DA38D; --peach-mid: #5A6C59; --bar-metal: #989F88;
+}
+html[data-palette="ocean"] {
+  --haze-1: #537B86; --haze-2: #3B5C69; --haze-3: #223A48; --haze-4: #122533;
+  --panel: #2A4553; --panel-2: #1D3442; --field: #182D3B; --shade: #395966; --lav: #33515F;
+  --text: #FFFCF3; --dim: #C9DEE4; --accent: #DAEFF4; --on-accent: #122533;
+  --line: #7A9298; --hairline: #436572; --check-border: #AAC3C9; --peach-mid: #5B848E; --bar-metal: #99B2B8;
+}
+html[data-palette="ocean"][data-theme="dark"] {
+  --haze-1: #23343E; --haze-2: #15222C; --haze-3: #10171D; --haze-4: #070D12;
+  --panel: #182731; --panel-2: #141B21; --field: #11181D; --shade: #263741; --lav: #1F2F3A;
+  --text: #FFFCF3; --dim: #BCD0D5; --accent: #DAEFF4; --on-accent: #141B21;
+  --line: #5B848E; --hairline: #334852; --check-border: #8DA5AB; --peach-mid: #486C78; --bar-metal: #88A0A7;
+}
+html[data-palette="lavender"] {
+  --haze-1: #786E8A; --haze-2: #5A516A; --haze-3: #3B3247; --haze-4: #271F31;
+  --panel: #453C52; --panel-2: #352C40; --field: #2E2639; --shade: #584F67; --lav: #50475F;
+  --text: #FFFCF3; --dim: #DED6E8; --accent: #EEE7F9; --on-accent: #271F31;
+  --line: #91899D; --hairline: #635A74; --check-border: #C2B9CE; --peach-mid: #807793; --bar-metal: #B1A8BD;
+}
+html[data-palette="lavender"][data-theme="dark"] {
+  --haze-1: #342E3D; --haze-2: #231D2B; --haze-3: #18151C; --haze-4: #0D0A11;
+  --panel: #282230; --panel-2: #1C1820; --field: #18151D; --shade: #373140; --lav: #302A38;
+  --text: #FFFCF3; --dim: #CFC8D9; --accent: #EEE7F9; --on-accent: #1C1820;
+  --line: #807793; --hairline: #474152; --check-border: #A49CB0; --peach-mid: #6A617B; --bar-metal: #A097AB;
+}
+html[data-palette="mono"] {
+  --haze-1: #737373; --haze-2: #565656; --haze-3: #373737; --haze-4: #232323;
+  --panel: #414141; --panel-2: #313131; --field: #2B2B2B; --shade: #545454; --lav: #4C4C4C;
+  --text: #FAFAFA; --dim: #DADADA; --accent: #EAEAEA; --on-accent: #232323;
+  --line: #8D8D8D; --hairline: #5F5F5F; --check-border: #BDBDBD; --peach-mid: #7C7C7C; --bar-metal: #ACACAC;
+}
+html[data-palette="mono"][data-theme="dark"] {
+  --haze-1: #313131; --haze-2: #202020; --haze-3: #161616; --haze-4: #0C0C0C;
+  --panel: #252525; --panel-2: #1A1A1A; --field: #171717; --shade: #343434; --lav: #2D2D2D;
+  --text: #FAFAFA; --dim: #CCCCCC; --accent: #EAEAEA; --on-accent: #1A1A1A;
+  --line: #7C7C7C; --hairline: #444444; --check-border: #A0A0A0; --peach-mid: #666666; --bar-metal: #9B9B9B;
+}
+
+/* The other token names are copies of the ones above, the same way expedition.css pairs them. */
+html[data-palette] {
+  --bg: var(--haze-4); --bg-top: var(--haze-1); --ink: var(--text); --on-ink: var(--on-accent);
+  --muted: var(--dim); --text-dim: var(--dim); --soft: var(--shade); --peach-soft: var(--shade); --pill: var(--shade); --mint: var(--shade); --mint-mid: var(--peach-mid);
+  --lav-line: var(--hairline); --border: var(--hairline); --card: var(--panel); --card-border: var(--panel); --switch-knob: var(--panel);
+}
+
+/* Screens that set their own warm colors (Today, Log, Learn, Notes, History) pick up the palette here. Text and accent come from <html>. */
+html[data-palette] :is(.today, .win) { --text: inherit; --dim: inherit; --accent: inherit; --on-accent: inherit; }
+html[data-palette] .today { --text-dim: inherit; --panel: color-mix(in srgb, var(--haze-4) 62%, transparent); --field: color-mix(in srgb, var(--haze-4) 55%, transparent); }
+html[data-palette] .win { --panel: inherit; }
+html[data-palette] .hv-page:not(.hv-habits):not(:has(.hv-peak)) { --panel: color-mix(in srgb, var(--haze-4) 62%, transparent); --field: color-mix(in srgb, var(--haze-4) 55%, transparent); }
+html[data-palette] .today::before,
+html[data-palette] .win-learnpage:not(:has(.win-learn-timer))::before,
+html[data-palette] .hv-page:not(.hv-habits):not(:has(.hv-peak))::before { background: linear-gradient(180deg, var(--haze-1) 0%, var(--haze-2) 34%, var(--haze-3) 70%, var(--haze-4) 100%); }
+html[data-palette]:has(.today),
+html[data-palette]:has(.hv-page):not(:has(.hv-peak)):not(:has(.hv-habits)),
+html[data-palette]:has(.win-learnpage):not(:has(.win-learn-timer)):not(:has(.win-head[data-art="strings"])) { --topfill: var(--haze-1); }
+html[data-palette] .today .recent:has(+ .wcard) { background: var(--lav); box-shadow: 0 -10px 0 -4px var(--card); }
+html[data-palette] .today .wcard { background: linear-gradient(180deg, var(--soft), var(--card)); } /* --soft and --card, because .today makes --shade and --panel see-through */
+html[data-palette] :is(.today-top .syncchip, .qa-fab) { background: var(--bg); }
+/* Sync: the picture keeps its colors and fades into the palette instead of into brown. */
+html[data-palette] .sv-top { --art-base: var(--haze-4); --fade: linear-gradient(180deg, rgba(20, 15, 10, .25) 0, rgba(20, 15, 10, 0) calc(var(--h) * .26), rgba(20, 15, 10, .1) calc(var(--h) * .5), var(--haze-2) var(--h), var(--haze-4) calc(var(--h) + 400px)); }
+/* Log, Notes and the practice timer: the same fade, on the same kind of dark base. */
+html[data-palette] .win:not(.win-learnpage)::before, html[data-palette] .win-learnpage:has(.win-learn-timer)::before { background: var(--haze-4); }
+html[data-palette] .win .win-head[data-art]::before { background: linear-gradient(180deg, rgba(20, 14, 8, 0) 0, rgba(20, 14, 8, 0) 40%, color-mix(in srgb, var(--haze-4) 72%, transparent) 78%, var(--haze-4) 100%), var(--art) center 30% / cover no-repeat; }
+html[data-palette] .win :is(.btn.secondary, .win-log-learn, .win-learn-out) { background: color-mix(in srgb, var(--haze-4) 80%, transparent); }

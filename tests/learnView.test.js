@@ -132,3 +132,24 @@ test('session entries count in Today, week progress and recent sessions', () => 
   assert.match(h, /30 minutes today/);
   assert.match(h, /2026-11-15 Coding<\/span><span>50 min/);
 });
+
+test('a past date is named, has a way back and hides Planned today; today and future dates show nothing', () => {
+  const h = learnView({ ...base, learn: { date: '2026-11-14' }, practice: { startAt: Date.now(), focus: '', area: 'Guitar', type: 'practice' } }, day);
+  assert.match(h, /Logging for <b>Saturday, November 14<\/b>/);
+  assert.match(h, /data-action="learnDateClear">Log for today instead/);
+  assert.match(h, /running timer still logs for today/);
+  assert.match(h, /Log a session for Saturday/);
+  assert.doesNotMatch(h, /Planned today/);
+  assert.equal(h.match(/id="learn-min"/g).length, 1);
+  for (const date of [day, '2026-11-20', null]) assert.doesNotMatch(learnView({ ...base, learn: { date } }, day), /learnDateClear/);
+});
+
+test('the metronome shows only on a running timer whose area is measured in BPM', () => {
+  const run = (area) => ({ ...base, metro: { bpm: 92, on: true, note: '' }, practice: { startAt: Date.now(), focus: '', area, type: 'practice' } });
+  assert.doesNotMatch(learnView(base, day), /metroToggle/);
+  assert.doesNotMatch(learnView(run('Coding'), day), /metroToggle/);
+  const h = learnView(run('Guitar'), day);
+  assert.match(h, /data-action="metroToggle">Stop tick/);
+  assert.match(h, /id="metro-bpm"[^>]*value="92"/);
+  assert.match(h, /data-action="metroStep" data-d="-1" aria-label="1 BPM slower"/);
+});

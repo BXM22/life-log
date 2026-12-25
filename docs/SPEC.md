@@ -433,7 +433,8 @@ Status: **built 2026-12-22** in five stages. The shipped design is the "As built
 - "Saved weeks" (not "templates") are named copies of the Workout days and Learn-area items, up to 30 with unique names, stored in `retained_stats` key `weeks`. Using one starts today, with Undo; an area that no longer exists in Learn is skipped with a note.
 - The plan page also shows the Next up work tasks from the morning brief. Each can be put on a weekday (saved on this phone only, matched by task text, `lifelog.workDays`); Today's work then shows it under "Planned for today" on that day. Nothing is written back to Dropbox.
 - Backup: optional `plans` and `weeks` fields, schemaVersion 2 only when present; the app reads 1 and 2. Restore merges plan versions by start date and weeks by id (newer wins) and never removes either.
-- Not built: starters, a template library, per-area editors, Share as a file, Skip and Log it on History, Planned today above habits.
+- Added 2026-12-24: share a Saved week as a file; Skip and Log it on History (Log it for Learn areas only).
+- Not built: starters, a template library, per-area editors, Planned today above habits.
 - Files: `src/logic/weekPlan.js`, `areaPlan.js`, `notLogged.js`, `savedWeeks.js`, `src/ui/planView.js`, `planAreaView.js`, `planWeeksView.js`, `planActions.js`. Tests: `weekPlan`, `areaPlan`, `notLogged`, `savedWeeks`, `backup`.
 
 **Original proposal (superseded where it differs).**

@@ -1,4 +1,6 @@
-# Appearance: color themes and goal layouts (plan)
+# Appearance: color themes and goal layouts
+
+> **Built 2026-12-24.** The code is right where it differs from the plan below: palettes in `src/logic/palettes.js` and `src/styles/expedition-palettes.css` (Expedition, Sage, Ocean, Lavender, Mono; no Peach), goals in `src/logic/goals.js`, storage in `src/logic/appearance.js` (`palette`, `goal`, `layout`, `onboarded`; the mode stays in `lifelog.settings`), first run in `src/ui/firstRunView.js`. The token tables below were never used.
 
 > **Update 2026-11-22:** the shipped default palette is now lavender, mint, butter and charcoal on cream (F69, `docs/screens/workout.md`, Color palette). The Peach row below describes the previous default; use it as the starting point when F62 themes are built, with the new palette as the default.
 

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- feat: UI backlog (F44, F45, F46, F62, F63, F64 and the F66 leftovers). Cache v126, tests 551 to 651 (2026-12-24)
+  - Palettes (F62): Expedition (default, unchanged), Sage, Ocean, Lavender and Mono, each for Dawn and Night, as `data-palette` on `<html>` (`logic/palettes.js`, `expedition-palettes.css`, contrast tested). Pictures keep their colors.
+  - Today goals and layout (F63): `logic/goals.js` presets, Settings > Today layout to move, hide and reset sections. Balanced matches the old Today exactly. A running workout or timer always shows.
+  - First run (F64): goal, look, done; new installs only. Choices are in `lifelog.appearance` and an optional `appearance` field in the backup (no schemaVersion change); restore never replaces a look you already chose.
+  - Metronome (F46): in the practice timer for areas whose metric is BPM; the tempo that ticked is saved as best BPM unless you type one.
+  - Log it and Skip (F66): on History's "Planned, not logged" list. Log it opens Learn for that day (Learn areas only); skips are kept on this phone (`lifelog.planSkips`).
+  - Rest tokens (F44): one per full Monday to Sunday week, at most 3, spent on a missed day from the last 7. Kept in retained stats, so Wipe does not remove them; not in the JSON backup.
+  - Lighter week (F45): offered after 6 full weeks of rising lifts, about 10% lower starting weights for 7 days, also in quick workouts. Rule in the header of `logic/deload.js`.
+  - Share a Saved week as a file and add one from a file.
+  - fix: at 320 px the Sunday column on History and the Export due chip no longer spill out.
 - feat: Plan work to-dos on weekdays (F66 follow-up). On the Weekly plan page each Next up task from the morning brief has Mon to Sun chips (tap the same day again to clear); Today's work shows a Planned for today block with the tasks set for that weekday, and ticking one there ticks it on its card. Matched by task text and saved on this phone only (localStorage lifelog.workDays, not in entries, exports or backups); a task the brief stops listing drops off. Tests 546 to 551; cache v125 (2026-12-22)
 - docs: What's new entry for weekly plans (F66); cache v124 (2026-12-22)
 - feat: Weekly plan and Saved weeks are in the backup file (F66 stage 5). A backup carries `plans` and `weeks` as optional fields and is schemaVersion 2 only when it has them; any other backup stays version 1, and the app now reads versions 1 and 2, so old backups restore unchanged (an older copy of the app will refuse a version 2 file). Restore merges: plan versions united by start date (current wins on the same date), Saved weeks by id with the newer updatedAt winning, then the 30 limit and unique names apply; it never removes a plan or a week. Bad plan data in a file is dropped, never fatal. Tests 540 to 546; cache v123 (2026-12-22)
